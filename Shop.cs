@@ -131,48 +131,7 @@ namespace TeamRpg
 
                 else if (input == "4")
                 {
-                    Console.Clear();
-
-                    // 육군 이등별 직업일 때 다른 텍스트 표시
-                    if (player.Job == "육군 이등별")
-                    {
-                        Console.ForegroundColor = ConsoleColor.DarkGray;
-                        Console.WriteLine("[나레이션] 상점 주인이 즉시 자세를 고쳐 경례 자세를 취합니다.");
-                        Console.ResetColor();
-
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 특수 작전 정보를 요청하셨습니까!", 30);
-                        Game.Instance.TypeText("[상점 주인] 현재 정보국에서 수집된 최신 정보를 즉시 제공하겠습니다!", 30);
-                        Game.Instance.TypeText("[상점 주인] 던전 내부의 적 세력 활동 정보와 실종된 선발대 관련 첩보가 있습니다!", 30);
-                        Console.ResetColor();
-
-                        Console.WriteLine("\n[군사 첩보 문서]");
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                        Console.WriteLine("- 선발대 마지막 보고: 던전 내부에서 정체불명의 물체 발견, 이후 통신 두절");
-                        Console.WriteLine("- 던전 주변 기이한 현상 관측: 전자장비 이상, 병사들 정신상태 변화 보고");
-                        Console.WriteLine("- 최근 정찰대 보고: 던전 입구에서 이상한 소리 및 빛 관측");
-                        Console.WriteLine("- 작전 권고: 강력한 화력 준비, 철저한 정신 훈련 필요");
-                        Console.ResetColor();
-
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("\n[상점 주인] 충성! 각하! 추가 정보가 입수되는 즉시 보고하겠습니다!", 30);
-                        Game.Instance.TypeText("[상점 주인] 선발대 구출과 위협 제거를 위한 각하의 임무 수행을 지원하겠습니다!", 30);
-                        Console.ResetColor();
-                    }
-                    else
-                    {
-                        // 기존 코드 유지
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] 의뢰...? 아아, 이 낡아빠진 전단지 말인가.", 30);
-                        Game.Instance.TypeText("[상점 주인] 쯧... 보다시피, 찾는 사람 하나 없는 쓰레기지.", 30);
-                        Game.Instance.TypeText("[상점 주인] 가져가서 불쏘시개로나 쓰던가. 여기선 아무짝에도 쓸모없으니.", 30);
-                        Console.ResetColor();
-                        Console.WriteLine("\n(상점 주인이 낡은 의뢰 전단지를 무시한다.)");
-                    }
-
-                    // 키 입력 대기
-                    Console.ReadKey(); // 임시로 ReadKey 사용
-                    continue;
+                    Game.Instance.Chapter.VisitContact();
                 }
                 else if (input == "0")
                 {
@@ -234,6 +193,40 @@ namespace TeamRpg
             this.items = items;
             this.player = player;
         }
+        public bool TryBuyPotion(Item item)
+        {
+            if (item.Type != JobOption.Potion || !items.Contains(item))
+                return false;
+
+            bool freeSupply = player.Job == "육군 이등별";
+            if (!freeSupply && player.Gold < item.Gold)
+                return false;
+
+            if (!freeSupply)
+                player.Gold -= item.Gold;
+
+            item.isBuy = true;
+            player.inventory.Add(item.PurchasedCopy());
+            return true;
+        }
+
+        public bool TrySellItem(Item item)
+        {
+            if (player.IsEquipped(item) || !player.inventory.Contains(item))
+                return false;
+
+            Item? catalogItem = items.FirstOrDefault(entry => entry.Type == item.Type && entry.Name == item.Name);
+            if (catalogItem == null)
+                return false;
+
+            player.inventory.Remove(item);
+            catalogItem.isBuy = player.inventory.Any(owned => owned.Type == item.Type && owned.Name == item.Name);
+            if (player.Job != "육군 이등별")
+                player.Gold += catalogItem.Gold / 2;
+
+            return true;
+        }
+
         private async Task IdleTalkAsync(CancellationToken token)
         {
             string[] talk = new string[]
@@ -501,7 +494,7 @@ namespace TeamRpg
                 Console.ResetColor();
 
                 List<Item> buyItems =
-                player.inventory.Where(item => item.isBuy && !item.isEquipped && (item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin)).ToList();
+                player.inventory.Where(item => item.isBuy && !player.IsEquipped(item) && (item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin)).ToList();
 
                 if (buyItems.Count == 0)
                 {
@@ -555,7 +548,7 @@ namespace TeamRpg
                     if (sellchoice >= 1 && sellchoice <= buyItems.Count)
                     {
                         Item sellitem = buyItems[sellchoice - 1];
-                        if (sellitem.isEquipped)
+                        if (player.IsEquipped(sellitem))
                         {
                             if (player.Job == "육군 이등별")
                             {
@@ -572,16 +565,10 @@ namespace TeamRpg
                             Console.ReadKey();
                             continue;
                         }
-                        int sellgold = sellitem.Gold / 2;
-
-                        // 육군 이등별은 골드를 추가로 얻지 않음 (무료로 받았으므로)
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold += sellgold;
-                        }
-
-                        player.inventory.Remove(sellitem);
-                        sellitem.isBuy = false;
+                        int previousGold = player.Gold;
+                        if (!TrySellItem(sellitem))
+                            continue;
+                        int sellgold = player.Gold - previousGold;
 
                         if (player.Job == "육군 이등별")
                         {
@@ -848,7 +835,7 @@ namespace TeamRpg
                 }
                 Console.ResetColor();
 
-                List<Item> buyItems = player.inventory.Where(item => item.isBuy && !item.isEquipped && item.Type == JobOption.Amor).ToList();
+                List<Item> buyItems = player.inventory.Where(item => item.isBuy && !player.IsEquipped(item) && item.Type == JobOption.Amor).ToList();
 
                 if (buyItems.Count == 0)
                 {
@@ -904,7 +891,7 @@ namespace TeamRpg
                     if (sellchoice >= 1 && sellchoice <= buyItems.Count)
                     {
                         Item sellitem = buyItems[sellchoice - 1];
-                        if (sellitem.isEquipped)
+                        if (player.IsEquipped(sellitem))
                         {
                             if (player.Job == "육군 이등별")
                             {
@@ -921,15 +908,10 @@ namespace TeamRpg
                             Console.ReadKey();
                             continue;
                         }
-                        int sellgold = sellitem.Gold / 2;
-
-                        // 육군 이등별은 골드를 추가로 얻지 않음 (무료로 받았으므로)
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold += sellgold;
-                        }
-                        player.inventory.Remove(sellitem);
-                        sellitem.isBuy = false;
+                        int previousGold = player.Gold;
+                        if (!TrySellItem(sellitem))
+                            continue;
+                        int sellgold = player.Gold - previousGold;
 
                         if (player.Job == "육군 이등별")
                         {
@@ -1109,17 +1091,10 @@ namespace TeamRpg
                     Item item = potionItems[choice - 1];
 
                     // 육군 이등별은 무료, 일반 직업은 골드 소비
-                    if (player.Job == "육군 이등별" || player.Gold >= item.Gold)
+                    if (TryBuyPotion(item))
                     {
                         Console.Clear();
 
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold -= item.Gold;
-                        }
-
-                        item.isBuy = true;
-                        player.inventory.Add(item);
 
                         if (player.Job == "육군 이등별")
                         {
@@ -1183,7 +1158,7 @@ namespace TeamRpg
                 }
                 Console.ResetColor();
 
-                List<Item> buyItems = player.inventory.Where(item => item.isBuy && item.Type == JobOption.Potion).ToList();
+                List<Item> buyItems = player.inventory.Where(item => item.Type == JobOption.Potion).ToList();
 
                 if (buyItems.Count == 0)
                 {
@@ -1238,7 +1213,7 @@ namespace TeamRpg
                     if (sellchoice >= 1 && sellchoice <= buyItems.Count)
                     {
                         Item sellitem = buyItems[sellchoice - 1];
-                        if (sellitem.isEquipped)
+                        if (player.IsEquipped(sellitem))
                         {
                             if (player.Job == "육군 이등별")
                             {
@@ -1254,16 +1229,10 @@ namespace TeamRpg
                             Console.ReadKey();
                             continue;
                         }
-                        int sellgold = sellitem.Gold / 2;
-
-                        // 육군 이등별은 골드를 추가로 얻지 않음 (무료로 받았으므로)
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold += sellgold;
-                        }
-
-                        player.inventory.Remove(sellitem);
-                        sellitem.isBuy = false;
+                        int previousGold = player.Gold;
+                        if (!TrySellItem(sellitem))
+                            continue;
+                        int sellgold = player.Gold - previousGold;
 
                         if (player.Job == "육군 이등별")
                         {

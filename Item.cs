@@ -35,6 +35,8 @@ namespace TeamRpg
             isEquipped = isEquippedItem;
         }
 
+        public Item PurchasedCopy() => new Item(Type, Job, Name, Description, Attack, Defense, Gold, true, false);
+
         public static string StringOption(JobOption type)
         {
             if (type == JobOption.Gladiator)

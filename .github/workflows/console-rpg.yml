@@ -1,0 +1,32 @@
+name: Console RPG
+
+on:
+  pull_request:
+    branches: [test, develop, main]
+  push:
+    branches: [test, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: 복원
+        run: dotnet restore TeamRpg.csproj
+      - name: Release 빌드
+        run: dotnet build TeamRpg.csproj --configuration Release --no-restore
+      - name: 배포 폴더 생성
+        run: dotnet publish TeamRpg.csproj --configuration Release --no-build --output "$env:RUNNER_TEMP/rpg-publish"
+      - name: 배포본의 M1 회귀 검사
+        run: ./tests/m1-regression.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"

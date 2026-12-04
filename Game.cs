@@ -35,6 +35,8 @@ namespace TeamRpg
         public Shop shop;            // 상점 객체
         public List<Item> items;     // 게임 내 존재하는 모든 아이템 목록
 
+        internal CampaignConsole Chapter { get; private set; } = null!;
+
         private Random random;       // 랜덤 요소를 위한 난수 생성기
 
         // 게임 실행 상태
@@ -233,7 +235,7 @@ namespace TeamRpg
 
             // 스토리 스킵 옵션 추가
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("\n'G'키를 누르면 모든 스토리를 스킵할 수 있습니다.");
+            Console.WriteLine("\n'G'키를 누르면 일반 직업의 과거 이야기를 건너뜁니다. 칙서는 이어서 진행됩니다.");
             Console.ResetColor();
             Console.WriteLine("아무 키나 누르세요...");
 
@@ -259,6 +261,11 @@ namespace TeamRpg
         // 타이핑 효과를 주는 글자 출력 메서드
         public void TypeText(string text, int delay = 30)
         {
+            if (Program.FastText)
+            {
+                Console.WriteLine(text);
+                return;
+            }
             foreach (char c in text)
             {
                 Console.Write(c);
@@ -921,6 +928,7 @@ namespace TeamRpg
         private void InitializeGameObjects()
         {
             // 상점 객체 생성
+            Chapter = new CampaignConsole(CampaignText.Load(), player.Job);
             shop = new Shop(items, player);
 
             // 전투 시스템 객체 생성
@@ -1061,6 +1069,7 @@ namespace TeamRpg
                 Console.WriteLine("3. 군수품 보급소");
                 Console.WriteLine("4. 작전 구역 진입");
                 Console.WriteLine("5. 숙영지 이동");
+                Console.WriteLine("6. 야전수첩");
                 Console.WriteLine("0. 임무 종료");
             }
             else
@@ -1070,6 +1079,7 @@ namespace TeamRpg
                 Console.WriteLine("3. 상점");
                 Console.WriteLine("4. 던전 입장");
                 Console.WriteLine("5. 여관 가기");
+                Console.WriteLine("6. 야전수첩");
                 Console.WriteLine("0. 게임 종료");
             }
 
@@ -1111,8 +1121,8 @@ namespace TeamRpg
                 return;
             }
 
-            // 유효한 범위의 숫자인지 확인 (0-5까지만 유효)
-            if (choiceNum < 0 || choiceNum > 5)
+            // 유효한 범위의 숫자인지 확인 (0-6까지만 유효)
+            if (choiceNum < 0 || choiceNum > 6)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("잘못된 선택입니다.");
@@ -1146,6 +1156,9 @@ namespace TeamRpg
                     Rest();
                     break;
 
+                case 6:
+                    Chapter.OpenJournal();
+                    break;
                 case 0: // 게임 종료
                     ConfirmExit();
                     break;
@@ -1310,7 +1323,9 @@ namespace TeamRpg
             }
 
             // 전투 실행
-            battle.Start();
+            bool victory = battle.Start();
+            if (victory && difficulty == DungeonDifficulty.Easy)
+                Chapter.OnEasyVictory();
         }
 
         // 랜덤 몬스터 이름 생성 메서드
@@ -1410,6 +1425,7 @@ namespace TeamRpg
                     Console.WriteLine("\n선택하십시오:");
                     Console.WriteLine("1. 휴식 취하기 (무료)");
                     Console.WriteLine("2. 식당 이용하기");
+                    Console.WriteLine("3. 귀환 장부 확인");
                     Console.WriteLine("0. 복귀하기");
                 }
                 // 일반 직업인 경우
@@ -1433,6 +1449,7 @@ namespace TeamRpg
                     Console.WriteLine("\n무엇을 하겠나:");
                     Console.WriteLine("1. 잠시 눈 붙이기 (100G)");
                     Console.WriteLine("2. 이른바 '식당'이라는 곳");
+                    Console.WriteLine("3. 귀환 장부 확인");
                     Console.WriteLine("0. 이 불길한 곳에서 나가기");
                 }
                 Console.Write("\n선택: ");
@@ -1440,6 +1457,9 @@ namespace TeamRpg
 
                 switch (choice)
                 {
+                    case "3":
+                        Chapter.VisitLedger();
+                        break;
                     case "1": // 휴식
                         Console.Clear();
                         int restCost = player.Job == "육군 이등별" ? 0 : 100; // 육군 이등별은 무료
@@ -1601,7 +1621,7 @@ namespace TeamRpg
             Music.StopMusic();
 
 
-            Thread.Sleep(1000);
+            if (!Program.FastText) Thread.Sleep(1000);
 
             Console.WriteLine();
             TypeText(".............. 완료.", 40);
@@ -1738,10 +1758,10 @@ namespace TeamRpg
             Console.ReadKey(true); // true는 키 입력을 화면에 표시하지 않음
 
             // 키 입력 후 버퍼를 비웁니다
-            ClearKeyboardBuffer();
+            if (!Program.FastText) ClearKeyboardBuffer();
 
             // 약간의 지연 시간을 줍니다 (너무 빠른 연속 입력 방지)
-            System.Threading.Thread.Sleep(150);
+            if (!Program.FastText) System.Threading.Thread.Sleep(150);
         }
     }
 }
