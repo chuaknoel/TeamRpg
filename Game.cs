@@ -36,6 +36,9 @@ namespace TeamRpg
         public List<Item> items;     // 게임 내 존재하는 모든 아이템 목록
 
         internal CampaignConsole Chapter { get; private set; } = null!;
+        private readonly SaveStore saveStore = new();
+        private readonly ChapterTwoProgress chapterTwo = new();
+        private string? saveWarning;
 
         private Random random;       // 랜덤 요소를 위한 난수 생성기
 
@@ -80,11 +83,8 @@ namespace TeamRpg
             // 게임 시작 화면 표시
             DisplayStartScreen();
 
-            // 플레이어 생성
-            CreatePlayer();
-
-            // 게임 객체 초기화
-            InitializeGameObjects();
+            if (!StartSession())
+                return;
 
             // 메인 게임 루프 실행
             GameLoop();
@@ -925,16 +925,108 @@ namespace TeamRpg
         }
 
         // 게임 객체 초기화 메서드
-        private void InitializeGameObjects()
+        private void InitializeGameObjects(RestoredGame? restored = null)
         {
-            // 상점 객체 생성
-            Chapter = new CampaignConsole(CampaignText.Load(), player.Job);
+            var progress = restored?.Campaign ?? new CampaignProgress();
+            var book = new FieldCasebook();
+            if (restored != null)
+            {
+                player = restored.Player;
+                items = restored.Items;
+                book.Restore(restored.World.Cases, progress.Stage);
+                chapterTwo.Restore(restored.World.ChapterTwoStep, restored.World.ChapterTwoVerdict);
+                secretCodeCount = restored.World.SecretCodeCount;
+                isFirstTimeInMainMenu = false;
+            }
+            Chapter = new CampaignConsole(CampaignText.Load(), player.Job, progress, book, Checkpoint);
             shop = new Shop(items, player);
+            if (restored != null)
+                shop.FirstVisit = restored.World.FirstShopVisit;
 
             // 전투 시스템 객체 생성
             battle = new Battle();
 
             Console.WriteLine("게임 객체 초기화가 완료되었습니다.");
+        }
+
+        private bool StartSession()
+        {
+            while (saveStore.HasSave)
+            {
+                Console.WriteLine("원정대 기록 · 1. 이어하기   2. 새 게임   0. 종료");
+                Console.Write("선택: ");
+                switch (Console.ReadLine())
+                {
+                    case "1":
+                        if (saveStore.TryLoad(out var restored, out string message) && restored != null)
+                        {
+                            InitializeGameObjects(restored);
+                            Console.WriteLine(message);
+                            Console.WriteLine($"{player.Name} · {player.Job} Lv.{player.Level}의 기록에서 이어갑니다.");
+                            WaitForKeyPress();
+                            return true;
+                        }
+                        Console.WriteLine(message);
+                        continue;
+                    case "2":
+                        Console.WriteLine("새 원정이 정착지에 도착하면 현재 저장 슬롯을 교체합니다. 1. 새로 시작   0. 돌아가기");
+                        if (Console.ReadLine() == "1") break;
+                        continue;
+                    case null:
+                    case "0":
+                        isRunning = false;
+                        return false;
+                    default:
+                        Console.WriteLine("표시된 번호를 입력하세요.");
+                        continue;
+                }
+                break;
+            }
+            CreatePlayer();
+            InitializeGameObjects();
+            Checkpoint();
+            return true;
+        }
+
+        private bool SaveSession(out string message)
+        {
+            var world = new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
+                Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount);
+            bool ok = saveStore.TrySave(player, items, world, out message);
+            saveWarning = ok ? null : message;
+            return ok;
+        }
+
+        private void Checkpoint() => SaveSession(out _);
+
+        private void VisitSecondChapter()
+        {
+            int lastStep = chapterTwo.Step;
+            ChapterTwoConsole.Open(chapterTwo, Chapter.Progress, () =>
+            {
+                if (lastStep == 3 && chapterTwo.Step == 4 && player.Job != "육군 이등별")
+                    player.EarnExperience(20);
+                lastStep = chapterTwo.Step;
+                Checkpoint();
+            });
+        }
+
+        private string NextChapterGoal()
+        {
+            if (Chapter.Progress.Stage != CampaignStage.Completed)
+                return "‘마지막 점호’ 보고 후 정착지 7번에서 제2장이 열립니다.";
+            bool crown = Chapter.Progress.Recipient == ReportTarget.Crown;
+            return chapterTwo.Step switch
+            {
+                0 => crown ? "세른과 서고에서 급료 명부의 필적을 대조한다."
+                           : "나루와 수로에서 구조 요청의 숨소리를 확인한다.",
+                1 => crown ? "서고 증거 확보. 수로에서 두 번째 기록을 찾는다."
+                           : "수로 증거 확보. 서고에서 두 번째 기록을 찾는다.",
+                2 => "두 증거를 확보했다. 관리인의 증언을 공개할지 밀봉할지 결정한다.",
+                3 => "판결을 기록했다. 전멸 공고의 문안을 바로잡는다.",
+                _ => chapterTwo.Verdict == "public" ? "제2장 완료 · 증언 공개. 가족이 닫힌 수로의 옆길을 안내한다."
+                                                    : "제2장 완료 · 증언 밀봉. 관리인이 다음 수문 통행을 약속했다."
+            };
         }
 
         // 메인 게임 루프 메서드
@@ -949,6 +1041,8 @@ namespace TeamRpg
                 // 사용자 선택에 따라 처리
                 string choice = Console.ReadLine();
                 ProcessMainMenuChoice(choice);
+                if (isRunning && player.Health > 0)
+                    Checkpoint();
 
                 // 플레이어 사망 시 게임 종료
                 if (player.Health <= 0)
@@ -1070,6 +1164,8 @@ namespace TeamRpg
                 Console.WriteLine("4. 작전 구역 진입");
                 Console.WriteLine("5. 숙영지 이동");
                 Console.WriteLine("6. 야전수첩");
+                Console.WriteLine("7. 제2장 · 두 가지 필체");
+                Console.WriteLine("8. 현재 기록 저장");
                 Console.WriteLine("0. 임무 종료");
             }
             else
@@ -1080,9 +1176,13 @@ namespace TeamRpg
                 Console.WriteLine("4. 던전 입장");
                 Console.WriteLine("5. 여관 가기");
                 Console.WriteLine("6. 야전수첩");
+                Console.WriteLine("7. 제2장 · 두 가지 필체");
+                Console.WriteLine("8. 현재 기록 저장");
                 Console.WriteLine("0. 게임 종료");
             }
 
+            if (saveWarning != null)
+                Console.WriteLine($"[저장 실패] {saveWarning}");
             Console.Write("\n선택: ");
         }
         private int secretCodeCount = 0;
@@ -1121,8 +1221,7 @@ namespace TeamRpg
                 return;
             }
 
-            // 유효한 범위의 숫자인지 확인 (0-6까지만 유효)
-            if (choiceNum < 0 || choiceNum > 6)
+            if (choiceNum < 0 || choiceNum > 8)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("잘못된 선택입니다.");
@@ -1157,7 +1256,15 @@ namespace TeamRpg
                     break;
 
                 case 6:
-                    Chapter.OpenJournal();
+                    Chapter.OpenJournal(NextChapterGoal());
+                    break;
+                case 7:
+                    VisitSecondChapter();
+                    break;
+                case 8:
+                    SaveSession(out string message);
+                    Console.WriteLine(message);
+                    WaitForKeyPress();
                     break;
                 case 0: // 게임 종료
                     ConfirmExit();
@@ -1745,6 +1852,13 @@ namespace TeamRpg
 
             if (choice == "1")
             {
+                if (!SaveSession(out string message))
+                {
+                    Console.WriteLine(message);
+                    Console.WriteLine("1. 저장하지 않고 종료   0. 정착지로 돌아가기");
+                    if (Console.ReadLine() != "1")
+                        return;
+                }
                 isRunning = false;
                 Console.WriteLine("게임을 종료합니다. 이용해 주셔서 감사합니다!");
             }
