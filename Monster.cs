@@ -17,7 +17,6 @@ namespace TeamRpg
         public int Defense;
         public int RewardGold;
 
-        Random rand = new Random();
 
         // 생성자
         public Monster(string name, int health, int mana, int attack, int defense, int rewardGold)
@@ -42,30 +41,18 @@ namespace TeamRpg
             if (Health < 0) Health = 0;
         }
         //공격할 때
-        public void EnemyAttack(Player player)
+        public void EnemyAttack(Player player, Random? random = null)
         {
-            int attack = Game.Instance.monsterAttack;
-            int actualAttack = (int)(attack * (0.9 + rand.NextDouble() * 0.2));
+            if (Health <= 0 || !player.IsAlive())
+                return;
 
-            foreach (Monster monster in Game.Instance.monstersInBattle)
-            {
-                Thread.Sleep(500);
-                if (monster.Health > 0)
-                {
-                    if (actualAttack >= 0)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.Write($"\n{monster.Name}");
-                        Console.ResetColor();
-                        Console.WriteLine($"이(가) {player.Name}을(를) 공격합니다! {actualAttack}의 피해를 입혔습니다.");
-                        player.TakeDamage(actualAttack);
-                    }
-                    else
-                    {
-                        Console.WriteLine("적의 공격을 방어했습니다!");
-                    }
-                }
-            }
+            double roll = (random ?? Random.Shared).NextDouble();
+            int attackPower = (int)(Attack * (0.9 + roll * 0.2));
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Write($"\n{Name}");
+            Console.ResetColor();
+            Console.WriteLine($"이(가) {player.Name}을(를) 공격합니다!");
+            player.TakeDamage(attackPower);
         }
     }
 }
