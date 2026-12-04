@@ -9,7 +9,9 @@ public sealed record WorldCheckpoint(
     [property: JsonRequired] int ChapterTwoStep,
     [property: JsonRequired] string? ChapterTwoVerdict,
     [property: JsonRequired] bool FirstShopVisit = true,
-    [property: JsonRequired] int SecretCodeCount = 0);
+    [property: JsonRequired] int SecretCodeCount = 0,
+    int ChapterThreeStep = 0,
+    string? GuideConsent = null);
 
 public sealed record RestoredGame(Player Player, List<Item> Items, CampaignProgress Campaign, WorldCheckpoint World);
 
@@ -26,7 +28,7 @@ internal sealed record SaveSnapshot(
     [property: JsonRequired] string? Armor, [property: JsonRequired] string[] Purchased,
     [property: JsonRequired] WorldCheckpoint World)
 {
-    internal const int CurrentVersion = 1;
+    internal const int CurrentVersion = 2;
 
     internal static SaveSnapshot Capture(Player player, IReadOnlyList<Item> catalog, WorldCheckpoint world)
     {
@@ -58,6 +60,8 @@ internal sealed record SaveSnapshot(
                 World.ChapterTwoVerdict is not ("public" or "sealed")))
             throw new InvalidDataException("세계 진행과 선택의 순서가 올바르지 않습니다.");
         new FieldCasebook().Restore(World.Cases, World.Stage);
+        new ChapterThreeProgress().Restore(World.ChapterThreeStep, World.GuideConsent,
+            World.ChapterTwoStep, World.ChapterTwoVerdict, World.Recipient);
 
         // 복원에 실패해도 현재 세션 및 싱글턴 카탈로그의 구매 플래그를 건드리지 않는다.
         var items = ItemManager.CreateCatalog();
