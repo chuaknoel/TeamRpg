@@ -141,7 +141,7 @@ internal sealed class CampaignConsole
         Continue();
     }
 
-    public void OpenJournal(string nextChapterGoal)
+    public void OpenJournal(string nextChapterGoal, Action writeRescueJournal)
     {
         while (true)
         {
@@ -149,6 +149,7 @@ internal sealed class CampaignConsole
             Console.WriteLine($"야전수첩 · {text.Title}");
             Console.WriteLine($"현재 목표 · {Goal}\n");
             Console.WriteLine($"제2장 조사 · {nextChapterGoal}\n");
+            writeRescueJournal();
             if ((int)Progress.Stage >= (int)CampaignStage.LedgerRead)
                 Console.WriteLine($"[{job}의 단서] {text.Origins[job]}\n");
             foreach (var entry in text.Lore.Where(entry => entry.MinStage <= (int)Progress.Stage))
