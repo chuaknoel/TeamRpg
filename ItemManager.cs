@@ -22,7 +22,12 @@ namespace TeamRpg
 
         private ItemManager()
         {
-            Items = new List<Item>()
+            Items = CreateCatalog();
+        }
+
+        public static List<Item> CreateCatalog()
+        {
+            return new List<Item>()
             {
                 new Item(JobOption.Gladiator,"검투사", "무딘 강철검","훈련용으로 널리 쓰이는 기본 강철검. 세월의 흔적으로 날은 닳았지만, 무게감은 여전하다.\n초심자의 첫 전투를 함께하는 가장 현실적인 무기.", 3, 0, 0, false, false),
                 new Item(JobOption.Gladiator,"검투사", "균형 잡힌 롱소드","잘 다듬어진 칼날과 안정적인 무게 중심 덕분에, 전투 중 흔들림이 적다.\n중급 전사들이 가장 선호하는 표준 장비 중 하나.", 6, 0, 1500, false, false),
