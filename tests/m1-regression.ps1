@@ -228,15 +228,23 @@ Check '콘솔 · 리디렉션과 EOF에서 종료 코드 2' {
     $process = [Diagnostics.Process]::Start($start)
     try {
         $outTask = $process.StandardOutput.ReadToEndAsync()
-        $errTask = $process.StandardError.ReadToEndAsync()
+        $firstLineTask = $process.StandardError.ReadLineAsync()
+        if (!$firstLineTask.Wait(45000)) {
+            throw '시작 단계 실패: 45초 동안 대화형 터미널 안내가 도착하지 않음'
+        }
+        $firstLine = [string]$firstLineTask.GetAwaiter().GetResult()
+        Expect ($firstLine.Contains('대화형 터미널')) "시작 단계 실패: stderr 첫 줄 [$firstLine]"
+        $errTail = $process.StandardError.ReadToEndAsync()
         $process.StandardInput.Close()
         if (!$process.WaitForExit(5000)) {
-            $process.Kill($true)
-            throw '입력 종료 후 5초 안에 종료되지 않음'
+            throw '종료 단계 실패: 안내 확인 및 입력 종료 후 5초 안에 프로세스가 종료되지 않음'
         }
-        $message = $outTask.Result + $errTask.Result
+        $message = $firstLine + $errTail.Result + $outTask.Result
         Expect ($process.ExitCode -eq 2 -and $message.Contains('대화형 터미널') -and $message -notmatch 'Unhandled exception') "종료 코드 $($process.ExitCode), 출력 $message"
-    } finally { $process.Dispose() }
+    } finally {
+        if (!$process.HasExited) { $process.Kill($true) }
+        $process.Dispose()
+    }
 }
 
 $results | Format-Table -AutoSize -Wrap
