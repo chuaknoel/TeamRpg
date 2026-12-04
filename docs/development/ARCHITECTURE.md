@@ -1,5 +1,11 @@
 # 게임 코어와 콘솔의 현재 구조
 
+## M2 런타임과 저장 경계
+
+`Game`은 단일 `SaveStore`를 세션 수명 동안 보유한다. `WorldCheckpoint`가 첫 장, 사건철, 둘째 장, 상점 첫 방문과 비밀 코드 입력 횟수를 전달한다. `SaveSnapshot`은 캐릭터 수치와 소지·착용 장비를 직렬화한다. 읽기는 새로운 플레이어와 카탈로그에 먼저 복원하며, 검증에 성공하면 게임에 반영한다. 단일 슬롯의 파일 교체·백업·다른 세션과의 충돌 처리는 [M2 시스템 규격](../design/M2_SAVE_GROWTH.md)에 있다.
+
+`ChapterTwoProgress`의 네 전이는 첫 증거, 둘째 증거, 증언 결정, 공고 정정이다. `ChapterTwoConsole`은 현재 단계와 1장 보고처를 받아 조사 자료를 표시한다. 마지막 전이가 성공하면 `Game`은 일반 직업에 20 XP를 지급하고 그 진행 상태와 XP를 같은 체크포인트에 저장한다. `Battle`의 승리 보상은 `Player.EarnExperience`를 호출한다.
+
 기준 커밋 `9720e0f24ee356996700a78ca082e3b07acc1e53`의 소스 분석이다. `TeamRpg.sln`에는 실행 프로젝트 하나가 있으며, `TeamRpg.csproj`는 .NET 8 실행 파일과 NAudio 2.2.1을 선언한다. 별도 라이브러리·테스트 프로젝트는 없다. 빌드 및 실제 입력 기록은 [기능 QA](../qa/FUNCTIONAL_TEST.md)와 [플레이 QA](../qa/PLAYTEST_REPORT.md)에서 관리한다.
 
 ## 한 번의 탐사가 실행되는 경로
