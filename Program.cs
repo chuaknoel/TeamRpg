@@ -1,36 +1,35 @@
-﻿using System;
+﻿using System.Text;
 
-namespace TeamRpg
+namespace TeamRpg;
+
+internal static class Program
 {
-    // Program 클래스 - 프로그램의 진입점 역할을 합니다.
-    class Program
+    internal static bool FastText { get; private set; }
+
+    private static int Main(string[] args)
     {
-        // Main 메서드 - 프로그램이 시작되는 지점입니다.
-        static void Main(string[] args)
+        Console.OutputEncoding = Encoding.UTF8;
+        if (Console.IsInputRedirected || Console.IsOutputRedirected)
         {
-            try
-            {
-                // 콘솔 제목 설정
-                Console.Title = "Team RPG Adventure";
-
-                // 게임 인스턴스 가져오기
-                Game game = Game.Instance;
-
-                // 게임 시작
-                game.Start();
-            }
-            catch (Exception ex)
-            {
-                // 예외 발생 시 오류 메시지 출력
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("게임 실행 중 오류가 발생했습니다:");
-                Console.WriteLine(ex.Message);
-                Console.ResetColor();
-
-                // 사용자가 오류 메시지를 볼 수 있도록 잠시 대기
-                Console.WriteLine("\n종료하려면 아무 키나 누르세요...");
-                Console.ReadKey();
-            }
+            Console.Error.WriteLine("이 게임은 대화형 터미널이 필요합니다. Windows Terminal 또는 PowerShell에서 실행하세요.");
+            return 2;
+        }
+        try
+        {
+            Console.Title = "Into the Abyss";
+            FastText = args.Contains("--fast", StringComparer.OrdinalIgnoreCase);
+            Music.Muted = args.Contains("--mute", StringComparer.OrdinalIgnoreCase);
+            Game.Instance.Start();
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"게임 실행 중 오류가 발생했습니다: {ex.Message}");
+            return 1;
+        }
+        finally
+        {
+            Music.StopMusic();
         }
     }
 }
