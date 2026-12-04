@@ -166,9 +166,31 @@ public sealed class SaveStore
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("version", out var version) ||
             version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out int number))
             throw new InvalidDataException("저장 형식의 버전이 없습니다.");
-        if (number != SaveSnapshot.CurrentVersion)
+        if (number != 1 && number != SaveSnapshot.CurrentVersion)
             throw new InvalidDataException($"지원하지 않는 저장 버전입니다 (v{number}).");
-        return (root.Deserialize<SaveSnapshot>(Json) ?? throw new InvalidDataException("빈 저장 파일입니다.")).Restore();
+        if (!root.TryGetProperty("world", out var world) || world.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("저장의 세계 진행 상태가 없습니다.");
+        bool hasStep = world.TryGetProperty("chapterThreeStep", out var step);
+        bool hasConsent = world.TryGetProperty("guideConsent", out var consent);
+        if (number == 1 && (hasStep || hasConsent))
+            throw new InvalidDataException("제3장 데이터가 이전 저장 버전에 포함되어 있습니다.");
+        if (number == SaveSnapshot.CurrentVersion && (!hasStep || step.ValueKind != JsonValueKind.Number ||
+            !step.TryGetInt32(out _) || !hasConsent || consent.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)))
+            throw new InvalidDataException("저장의 제3장 단계 또는 동의 항목이 없거나 형식이 잘못되었습니다.");
+
+        var snapshot = root.Deserialize<SaveSnapshot>(Json) ?? throw new InvalidDataException("빈 저장 파일입니다.");
+        if (number == 1)
+        {
+            if (snapshot.World == null)
+                throw new InvalidDataException("저장의 세계 진행 상태가 없습니다.");
+            // v1 본문은 읽기 전용이다. 실제 파일은 다음 성공한 저장에서만 교체한다.
+            snapshot = snapshot with
+            {
+                Version = SaveSnapshot.CurrentVersion,
+                World = snapshot.World with { ChapterThreeStep = 0, GuideConsent = null }
+            };
+        }
+        return snapshot.Restore();
     }
 
     private static bool IsValidSave(string path)
