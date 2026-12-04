@@ -234,6 +234,40 @@ namespace TeamRpg
             this.items = items;
             this.player = player;
         }
+        public bool TryBuyPotion(Item item)
+        {
+            if (item.Type != JobOption.Potion || !items.Contains(item))
+                return false;
+
+            bool freeSupply = player.Job == "육군 이등별";
+            if (!freeSupply && player.Gold < item.Gold)
+                return false;
+
+            if (!freeSupply)
+                player.Gold -= item.Gold;
+
+            item.isBuy = true;
+            player.inventory.Add(item.PurchasedCopy());
+            return true;
+        }
+
+        public bool TrySellItem(Item item)
+        {
+            if (player.IsEquipped(item) || !player.inventory.Contains(item))
+                return false;
+
+            Item? catalogItem = items.FirstOrDefault(entry => entry.Type == item.Type && entry.Name == item.Name);
+            if (catalogItem == null)
+                return false;
+
+            player.inventory.Remove(item);
+            catalogItem.isBuy = player.inventory.Any(owned => owned.Type == item.Type && owned.Name == item.Name);
+            if (player.Job != "육군 이등별")
+                player.Gold += catalogItem.Gold / 2;
+
+            return true;
+        }
+
         private async Task IdleTalkAsync(CancellationToken token)
         {
             string[] talk = new string[]
@@ -501,7 +535,7 @@ namespace TeamRpg
                 Console.ResetColor();
 
                 List<Item> buyItems =
-                player.inventory.Where(item => item.isBuy && !item.isEquipped && (item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin)).ToList();
+                player.inventory.Where(item => item.isBuy && !player.IsEquipped(item) && (item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin)).ToList();
 
                 if (buyItems.Count == 0)
                 {
@@ -555,7 +589,7 @@ namespace TeamRpg
                     if (sellchoice >= 1 && sellchoice <= buyItems.Count)
                     {
                         Item sellitem = buyItems[sellchoice - 1];
-                        if (sellitem.isEquipped)
+                        if (player.IsEquipped(sellitem))
                         {
                             if (player.Job == "육군 이등별")
                             {
@@ -572,16 +606,10 @@ namespace TeamRpg
                             Console.ReadKey();
                             continue;
                         }
-                        int sellgold = sellitem.Gold / 2;
-
-                        // 육군 이등별은 골드를 추가로 얻지 않음 (무료로 받았으므로)
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold += sellgold;
-                        }
-
-                        player.inventory.Remove(sellitem);
-                        sellitem.isBuy = false;
+                        int previousGold = player.Gold;
+                        if (!TrySellItem(sellitem))
+                            continue;
+                        int sellgold = player.Gold - previousGold;
 
                         if (player.Job == "육군 이등별")
                         {
@@ -848,7 +876,7 @@ namespace TeamRpg
                 }
                 Console.ResetColor();
 
-                List<Item> buyItems = player.inventory.Where(item => item.isBuy && !item.isEquipped && item.Type == JobOption.Amor).ToList();
+                List<Item> buyItems = player.inventory.Where(item => item.isBuy && !player.IsEquipped(item) && item.Type == JobOption.Amor).ToList();
 
                 if (buyItems.Count == 0)
                 {
@@ -904,7 +932,7 @@ namespace TeamRpg
                     if (sellchoice >= 1 && sellchoice <= buyItems.Count)
                     {
                         Item sellitem = buyItems[sellchoice - 1];
-                        if (sellitem.isEquipped)
+                        if (player.IsEquipped(sellitem))
                         {
                             if (player.Job == "육군 이등별")
                             {
@@ -921,15 +949,10 @@ namespace TeamRpg
                             Console.ReadKey();
                             continue;
                         }
-                        int sellgold = sellitem.Gold / 2;
-
-                        // 육군 이등별은 골드를 추가로 얻지 않음 (무료로 받았으므로)
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold += sellgold;
-                        }
-                        player.inventory.Remove(sellitem);
-                        sellitem.isBuy = false;
+                        int previousGold = player.Gold;
+                        if (!TrySellItem(sellitem))
+                            continue;
+                        int sellgold = player.Gold - previousGold;
 
                         if (player.Job == "육군 이등별")
                         {
@@ -1109,17 +1132,10 @@ namespace TeamRpg
                     Item item = potionItems[choice - 1];
 
                     // 육군 이등별은 무료, 일반 직업은 골드 소비
-                    if (player.Job == "육군 이등별" || player.Gold >= item.Gold)
+                    if (TryBuyPotion(item))
                     {
                         Console.Clear();
 
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold -= item.Gold;
-                        }
-
-                        item.isBuy = true;
-                        player.inventory.Add(item);
 
                         if (player.Job == "육군 이등별")
                         {
@@ -1183,7 +1199,7 @@ namespace TeamRpg
                 }
                 Console.ResetColor();
 
-                List<Item> buyItems = player.inventory.Where(item => item.isBuy && item.Type == JobOption.Potion).ToList();
+                List<Item> buyItems = player.inventory.Where(item => item.Type == JobOption.Potion).ToList();
 
                 if (buyItems.Count == 0)
                 {
@@ -1238,7 +1254,7 @@ namespace TeamRpg
                     if (sellchoice >= 1 && sellchoice <= buyItems.Count)
                     {
                         Item sellitem = buyItems[sellchoice - 1];
-                        if (sellitem.isEquipped)
+                        if (player.IsEquipped(sellitem))
                         {
                             if (player.Job == "육군 이등별")
                             {
@@ -1254,16 +1270,10 @@ namespace TeamRpg
                             Console.ReadKey();
                             continue;
                         }
-                        int sellgold = sellitem.Gold / 2;
-
-                        // 육군 이등별은 골드를 추가로 얻지 않음 (무료로 받았으므로)
-                        if (player.Job != "육군 이등별")
-                        {
-                            player.Gold += sellgold;
-                        }
-
-                        player.inventory.Remove(sellitem);
-                        sellitem.isBuy = false;
+                        int previousGold = player.Gold;
+                        if (!TrySellItem(sellitem))
+                            continue;
+                        int sellgold = player.Gold - previousGold;
 
                         if (player.Job == "육군 이등별")
                         {
