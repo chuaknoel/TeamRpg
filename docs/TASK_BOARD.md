@@ -1,5 +1,21 @@
 # 업무 보드
 
+## 2026-12-04 · M1 작업 결과
+
+| 담당 | 완료한 일 | 검토 기록 |
+| --- | --- | --- |
+| 시스템 기획 | 행동 수락·반격·장착·보고 보상 조건 확정 | [#13](https://github.com/chuaknoel/TeamRpg/pull/13) |
+| 콘텐츠 기획 | 네 장의 시나리오를 설계하고 1장의 대사와 직업 단서를 작성 | [#14](https://github.com/chuaknoel/TeamRpg/pull/14) |
+| PM · 사건철 개발 | 첫 장 진행에 맞춰 열리는 세 사건과 여섯 후일담 연결 | [#15](https://github.com/chuaknoel/TeamRpg/pull/15) |
+| 코어 개발 | 전투·장비·구매 상태와 의뢰 진행 규칙 구현 | [#16](https://github.com/chuaknoel/TeamRpg/pull/16) |
+| 콘솔 개발 | 의뢰·수첩·현장 조사를 정착지에 연결하고 무음 실행 복원 | [#17](https://github.com/chuaknoel/TeamRpg/pull/17) |
+| 기술·기능 QA | Windows Release 빌드와 실제 키 입력, 15개 회귀 묶음 검증 | [#18](https://github.com/chuaknoel/TeamRpg/pull/18) |
+| 플레이 QA | 두 직업군으로 제1장 완주, 사건철 여섯 결정과 기존 비밀 결말 확인 | [#19](https://github.com/chuaknoel/TeamRpg/pull/19) |
+
+후속 작업은 M2의 저장·재개·성장과 각 장의 진행 상태 복원이다. 담당과 검증 기준은 [로드맵](ROADMAP.md)에 정리했다.
+
+## 인수 당시의 업무 보드
+
 최초 인수에는 PM 한 명과 독립 실무 에이전트 여섯 명이 참여했다. 각 담당자는 전용 브랜치에서 조사 문서를 커밋했고, 기능 QA와 플레이 QA는 서로 다른 실행에서 결과를 관측했다. 후속 작업은 디렉터의 제품 착수 승인 대기 상태다.
 
 | 작업 ID · 담당 | 인수 산출물 | 기준 작업 공간 · 브랜치 | M1 첫 인계와 완료 기준 |
