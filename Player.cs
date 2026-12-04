@@ -68,6 +68,8 @@ namespace TeamRpg
             // 플레이어 생성 메시지를 출력합니다.
             if (announce)
             {
+                if (this.job == "육군 이등별")
+                    Console.WriteLine("당신은 육군 이등별의 강력한 힘을 느낍니다!");
                 Console.WriteLine($"{name} {job}(이)가 생성되었습니다!");
                 Console.WriteLine("초기 스탯:");
                 DisplayStatus();
@@ -131,7 +133,6 @@ namespace TeamRpg
                     this.maxMana = 8000;     // 수렵꾼 마나의 100배
                     this.baseAttack = 2000;  // 암살자 공격력의 100배
                     this.baseDefense = 1000; // 검투사 방어력의 100배
-                    Console.WriteLine("당신은 육군 이등별의 강력한 힘을 느낍니다!");
                     break;
 
                 default:
