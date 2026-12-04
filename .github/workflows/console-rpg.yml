@@ -32,3 +32,5 @@ jobs:
         run: ./tests/m1-regression.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
       - name: 배포본의 M2 회귀 검사
         run: ./tests/m2-regression.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+      - name: M2 실저장 이행과 제3장 회귀 검사
+        run: ./tests/m3-regression.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
