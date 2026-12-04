@@ -7,12 +7,12 @@ $PublishDir = (Resolve-Path -LiteralPath $PublishDir).Path
 $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $PublishDir 'TeamRpg.dll'))
 $results = [Collections.Generic.List[object]]::new()
 
-function Check([string]$Name, [scriptblock]$Body) {
+function Check([string]$CaseLabel, [scriptblock]$Body) {
     try {
         & $Body
-        $results.Add([pscustomobject]@{ Test = $Name; Passed = $true; Error = '' })
+        $results.Add([pscustomobject]@{ Test = $CaseLabel; Passed = $true; Error = '' })
     } catch {
-        $results.Add([pscustomobject]@{ Test = $Name; Passed = $false; Error = $_.Exception.Message })
+        $results.Add([pscustomobject]@{ Test = $CaseLabel; Passed = $false; Error = $_.Exception.Message })
     }
 }
 
@@ -28,7 +28,7 @@ function Capture-Console([string[]]$Lines, [scriptblock]$Run) {
     try {
         [Console]::SetIn($reader)
         [Console]::SetOut($writer)
-        & $Run
+        & $Run | Out-Null
         return $writer.ToString()
     } finally {
         [Console]::SetIn($previousInput)
