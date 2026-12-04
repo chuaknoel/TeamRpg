@@ -193,6 +193,13 @@ internal static class M3Regression
         File.WriteAllBytes(slot.FilePath, original);
         var game = Load(path);
         var startingWorld = game.World with { ChapterTwoVerdict = verdict };
+        if (game.World.ChapterTwoVerdict != verdict)
+        {
+            string job = first == ReportTarget.Crown ? "검투사" : "암살자";
+            var alternate = new Player("교차 이력", job) { Gold = 5270 };
+            alternate.EarnExperience(40);
+            game = game with { Player = alternate, Items = ItemManager.CreateCatalog() };
+        }
         Save(new SaveStore(path), game, startingWorld);
         string scope = first == ReportTarget.Family ? "family" : verdict == "public" ? "public" : "private";
         int readback = scope == "public" ? 1 : scope == "family" ? 2 : 3;
@@ -205,7 +212,8 @@ internal static class M3Regression
             var reload = Load(path);
             Expect(reload.World.ChapterThreeStep == step && reload.World.GuideConsent == confirmed &&
                 reload.World.Recipient == first && reload.World.ChapterTwoVerdict == verdict &&
-                reload.Player.Gold == gold && reload.Player.Experience == xp && reload.Campaign.PermitCount == 1,
+                reload.Player.Job == game.Player.Job && reload.Player.Gold == gold &&
+                reload.Player.Experience == xp && reload.Campaign.PermitCount == 1,
                 $"{id} 단계/동의/보상 재개 불일치");
         }
         string[] puzzles = { verdict == "public" ? "sidepath" : "sluice", "signal", "rescue" };
@@ -233,10 +241,14 @@ internal static class M3Regression
         Stable(4, scope);
         byte[] completed = File.ReadAllBytes(slot.FilePath);
         string revisit = Menu(path, "9", 0);
-        Expect(revisit.Contains(Line("consent", scope, "confirmed")) && !revisit.Contains(Line("consent", scope, "question")) &&
+        Expect(revisit.Contains("길잡이의 응답 확인") &&
+            revisit.Contains(Line("consent", scope, "confirmed")) && !revisit.Contains(Line("consent", scope, "question")) &&
             completed.SequenceEqual(File.ReadAllBytes(slot.FilePath)), "완료 후 재방문 변경");
-        if (scope != "public")
-            Expect(!confirmedText.Contains("여울") && !revisit.Contains("여울"), "본인이 허용하지 않은 선택명 표시");
+        if (scope == "public")
+            Expect(revisit.Contains("여울"), "허용된 점호 선택명이 완료 기록에서 누락됨");
+        else
+            Expect(!confirmedText.Contains("여울") && !noConsent.Contains("여울") && !revisit.Contains("여울"),
+                "본인이 허용하지 않은 선택명 표시");
         Stable(4, scope);
     }
 }
