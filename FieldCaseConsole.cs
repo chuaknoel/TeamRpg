@@ -2,7 +2,9 @@ namespace TeamRpg;
 
 internal static class FieldCaseConsole
 {
-    public static void Open(FieldCasebook book, int campaignStage)
+    public static void Open(FieldCasebook book, int campaignStage) => Browse(book, campaignStage, null);
+
+    internal static void Browse(FieldCasebook book, int campaignStage, Action? checkpoint)
     {
         while (true)
         {
@@ -37,11 +39,11 @@ internal static class FieldCaseConsole
                 Console.WriteLine($"\n[남긴 결정] {finished.Label}\n{finished.Echo}");
                 continue;
             }
-            ReadCase(book, selected, campaignStage);
+            ReadCase(book, selected, campaignStage, checkpoint);
         }
     }
 
-    private static void ReadCase(FieldCasebook book, FieldCase entry, int stage)
+    private static void ReadCase(FieldCasebook book, FieldCase entry, int stage, Action? checkpoint)
     {
         Console.WriteLine($"\n[사건] {entry.Title}\n{entry.Opening}");
         var heard = new HashSet<int>();
@@ -75,6 +77,7 @@ internal static class FieldCaseConsole
             if (!int.TryParse(input, out number) || number < 1 || number > entry.Verdicts.Length) continue;
             if (book.Conclude(entry.Id, stage, number - 1))
             {
+                checkpoint?.Invoke();
                 Console.WriteLine($"[사건 종결] {entry.Verdicts[number - 1].Outcome}");
                 return;
             }
