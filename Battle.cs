@@ -6,44 +6,42 @@ using System.Threading.Tasks;
 
 namespace TeamRpg
 {
+    public enum BattleAction { Attack, Skill, HealthPotion, ManaPotion }
+
     public class Battle
     {
-        //객체 가져옴
-        Player player = Game.Instance.player;
-        Monster monster = Game.Instance.monster;
+        private readonly Player player = Game.Instance.player;
 
-        Random random = new Random();
-
-        bool allMonstersDefeated = Game.Instance.monstersInBattle.All(m => m.Health <= 0);
-
-        public void Start()
+        public bool Start()
         {
-            monster = new Monster(Game.Instance.monsterName, Game.Instance.monsterHealth, Game.Instance.monsterMana, Game.Instance.monsterAttack, Game.Instance.monsterDefense, Game.Instance.rewardGold);
+            var monsters = Game.Instance.monstersInBattle;
+            if (monsters.Count == 0)
+                return false;
 
             //플레이어 혹은 몬스터의 체력이 없어질 때 까지 진행됨
-            while (player.Health > 0 && !Game.Instance.monstersInBattle.All(monster => monster.Health <= 0))
+            while (player.Health > 0 && !monsters.All(monster => monster.Health <= 0))
             {
                 //선택된 몬스터 인덱스
                 int selectedIndex = 0;
                 ConsoleKey key;
 
                 // 첫 번째 살아있는 몬스터 인덱스 설정
-                for (int i = 0; i < Game.Instance.monstersInBattle.Count; i++)
+                for (int i = 0; i < monsters.Count; i++)
                 {
-                    if (Game.Instance.monstersInBattle[i].Health > 0)
+                    if (monsters[i].Health > 0)
                     {
                         selectedIndex = i;
                         break;
                     }
                 }
-                    do
+                do
                 {
                     Console.Clear();
                     Console.WriteLine("공격할 몬스터를 선택하세요 (↑ ↓, 엔터):\n");
                     
-                    for (int i = 0; i < Game.Instance.monstersInBattle.Count; i++)
+                    for (int i = 0; i < monsters.Count; i++)
                     {
-                        Monster monster = Game.Instance.monstersInBattle[i];
+                        Monster monster = monsters[i];
                         // 체력이 0이하인 몬스터는 회색으로 표시
                         if (monster.Health <= 0)
                         {
@@ -76,11 +74,11 @@ namespace TeamRpg
                         {
                             //임시변수로 저장
                             nextIndex++;
-                        } while (nextIndex < Game.Instance.monstersInBattle.Count &&
-                                 Game.Instance.monstersInBattle[nextIndex].Health <= 0);
+                        } while (nextIndex < monsters.Count &&
+                                 monsters[nextIndex].Health <= 0);
 
                         // 살아있는 몬스터면 이동
-                        if (nextIndex < Game.Instance.monstersInBattle.Count)
+                        if (nextIndex < monsters.Count)
                             selectedIndex = nextIndex;
                     }
 
@@ -92,7 +90,7 @@ namespace TeamRpg
                         {
                             prevIndex--;
                         } while (prevIndex >= 0 &&
-                                 Game.Instance.monstersInBattle[prevIndex].Health <= 0);
+                                 monsters[prevIndex].Health <= 0);
 
                         // 살아있는 몬스터면 이동
                         if (prevIndex >= 0)
@@ -102,7 +100,7 @@ namespace TeamRpg
                 } while (key != ConsoleKey.Enter);
 
                 // 선택된 몬스터
-                Monster target = Game.Instance.monstersInBattle[selectedIndex];
+                Monster target = monsters[selectedIndex];
                 Console.WriteLine($"\n{target.Name}을(를) 공격합니다!\n");
 
                 Console.WriteLine($"{player.Name}의 체력: {player.Health}, {target.Name}의 체력: {target.Health}\n");
@@ -115,14 +113,14 @@ namespace TeamRpg
                     Console.ResetColor();
                     Console.Write("이(가) 사망했습니다.\n");
                 }
-                if (Game.Instance.monstersInBattle.Any(monster => monster.Health > 0)) EnemyTurn();
+                if (monsters.Any(monster => monster.Health > 0)) EnemyTurn(monsters);
             }
 
             Game.Instance.WaitForKeyPress();
             Console.Clear();
 
             // 모든 몬스터가 죽었는지 다시 확인
-            if (player.Health > 0 && Game.Instance.monstersInBattle.All(monster => monster.Health <= 0))
+            if (player.Health > 0 && monsters.All(monster => monster.Health <= 0))
             {
                 Console.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine("축하합니다! 전투에서 승리했습니다.");
@@ -136,8 +134,9 @@ namespace TeamRpg
                 player.Heal(healthRecovery);
                 player.RecoverMana(manaRecovery);
 
-                Game.Instance.monstersInBattle.Clear();
+                monsters.Clear();
                 Game.Instance.WaitForKeyPress();
+                return true;
             }
             else if (player.Health <= 0)
             {
@@ -147,109 +146,88 @@ namespace TeamRpg
                 Console.WriteLine("전투에서 패배했습니다...");
                 Console.ResetColor();
 
-                Game.Instance.monstersInBattle.Clear();
+                monsters.Clear();
                 Game.Instance.WaitForKeyPress();
             }
+            return false;
         }
-        //플레이어 턴
+
+        public bool TryPlayerAction(Monster target, BattleAction action)
+        {
+            if (!player.IsAlive() || target.Health <= 0 || !Game.Instance.monstersInBattle.Contains(target))
+                return false;
+
+            if (action == BattleAction.Attack)
+            {
+                player.Attack(target);
+                return true;
+            }
+
+            return action switch
+            {
+                BattleAction.Skill => player.UseSpecialSkill(target) > 0,
+                BattleAction.HealthPotion => player.UsePotion("HP"),
+                BattleAction.ManaPotion => player.UsePotion("MP"),
+                _ => false
+            };
+        }
+
         private void PlayerTurn(Monster target)
         {
-            Console.WriteLine("1. 공격");
-            Console.WriteLine("2. 스킬");
-            Console.WriteLine("3. 특수행동"); // 새로운 옵션 추가
-
-            string choice = Console.ReadLine();
-
-            switch (choice)
+            while (true)
             {
-                case "1":
-                    // 일반 공격
-                    Console.Clear();
-                    player.Attack(target);
-                    break;
-                case "2":
-                    // 스킬
-                    Console.Clear();
-                    player.UseSpecialSkill(target);
-                    break;
-                case "3":
-                    // 특수행동 - 포션 사용
-                    Console.Clear();
-                    UseSpecialAction();
-                    break;
-                default:
-                    Console.WriteLine("잘못된 선택입니다.");
-                    Thread.Sleep(1000);
-                    break;
+                Console.WriteLine("1. 공격");
+                Console.WriteLine("2. 스킬");
+                Console.WriteLine("3. 특수행동");
+                switch (Console.ReadLine() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
+                {
+                    case "1":
+                        if (TryPlayerAction(target, BattleAction.Attack))
+                            return;
+                        break;
+                    case "2":
+                        if (TryPlayerAction(target, BattleAction.Skill))
+                            return;
+                        break;
+                    case "3":
+                        if (UseSpecialAction(target))
+                            return;
+                        break;
+                    default:
+                        Console.WriteLine("잘못된 선택입니다.");
+                        break;
+                }
             }
         }
-        // ============== 특수행동 메서드 ==============
-        // 전투 중 특수행동(포션 사용 등)을 처리합니다.
-        private void UseSpecialAction()
+
+        private bool UseSpecialAction(Monster target)
         {
-            Console.Clear();
             Console.WriteLine("===== 특수행동 =====");
-            Console.WriteLine("1. 엘릭서 사용 [HP 회복] - 남은 개수: " + player.GetPotionCount("HP"));
-            Console.WriteLine("2. 무미야 사용 [MP 회복] - 남은 개수: " + player.GetPotionCount("MP"));
+            Console.WriteLine($"1. 엘릭서 사용 [HP 회복] - 남은 개수: {player.GetPotionCount("HP")}");
+            Console.WriteLine($"2. 무미야 사용 [MP 회복] - 남은 개수: {player.GetPotionCount("MP")}");
             Console.WriteLine("0. 돌아가기");
-
-            Console.Write("\n선택: ");
-            string actionChoice = Console.ReadLine();
-
-            switch (actionChoice)
+            switch (Console.ReadLine() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
             {
-                case "1":
-                    // HP 포션 사용
-                    if (player.UsePotion("HP"))
-                    {
-                        // 포션 사용 성공 - 턴 종료
-                        Game.Instance.WaitForKeyPress();
-                    }
-                    else
-                    {
-                        // 포션 없음 - 다시 특수행동 메뉴로
-                        Game.Instance.WaitForKeyPress();
-                        UseSpecialAction();
-                        return;
-                    }
-                    break;
-
-                case "2":
-                    // MP 포션 사용
-                    if (player.UsePotion("MP"))
-                    {
-                        // 포션 사용 성공 - 턴 종료
-                        Game.Instance.WaitForKeyPress();
-                    }
-                    else
-                    {
-                        // 포션 없음 - 다시 특수행동 메뉴로
-                        Game.Instance.WaitForKeyPress();
-                        UseSpecialAction();
-                        return;
-                    }
-                    break;
-
-                case "0":
-                    // 돌아가기 (턴은 소비하지 않음)
-                    Console.WriteLine("특수행동을 취소합니다.");
-                    Game.Instance.WaitForKeyPress();
-                    // 다시 행동 선택으로 돌아감
-                    PlayerTurn(Game.Instance.monstersInBattle.FirstOrDefault(m => m.Health > 0));
-                    return;
-
+                case "1": return TryPlayerAction(target, BattleAction.HealthPotion);
+                case "2": return TryPlayerAction(target, BattleAction.ManaPotion);
+                case "0": return false;
                 default:
                     Console.WriteLine("잘못된 선택입니다.");
-                    Game.Instance.WaitForKeyPress();
-                    UseSpecialAction();
-                    return;
+                    return false;
             }
         }
+
         //적 턴
-        private void EnemyTurn()
+        private void EnemyTurn(List<Monster> monsters)
         {
             Console.WriteLine($"\n적의 턴입니다.");
-            monster.EnemyAttack(player);
+            foreach (Monster monster in monsters)
+            {
+                if (!player.IsAlive())
+                    break;
+                if (monster.Health > 0)
+                    monster.EnemyAttack(player);
+            }
 
             Game.Instance.WaitForKeyPress();
         }
