@@ -1,5 +1,16 @@
 # 업무 보드
 
+## 2026-12-05 · M2 진행과 인계
+
+| 작업 | 담당과 결과 |
+| --- | --- |
+| 원고 | 콘텐츠 기획이 4장 트리트먼트와 실제 2장 대사를 작성했다. [기획 PR](https://github.com/chuaknoel/TeamRpg/pull/27) |
+| 저장·성장 | 코어 개발이 단일 슬롯과 백업, 이어하기 데이터, 장비·포션·성장을 구현했다. 시스템 기획이 수락 조건을 독립 검토했다. [코어 PR](https://github.com/chuaknoel/TeamRpg/pull/28) · [시스템 규격 PR](https://github.com/chuaknoel/TeamRpg/pull/30) |
+| 콘솔·조사 | 콘솔 개발이 조사와 증언을, PM이 실제 메뉴·저장·XP 지급을 연결했다. [콘솔 PR](https://github.com/chuaknoel/TeamRpg/pull/26) · [게임 통합 PR](https://github.com/chuaknoel/TeamRpg/pull/31) |
+| 검증 | 예행 플레이에서 발견한 군 저장 대사 반복을 코어에서 수정했다. 기능 QA가 M1 종료 측정과 M2 전용 회귀를 추가했다. [대사 수정](https://github.com/chuaknoel/TeamRpg/pull/32) · [M2 회귀](https://github.com/chuaknoel/TeamRpg/pull/33) |
+
+다음 장은 구조 경로와 생존자의 신원 공개 범위를 다룬다. [작가용 3장·4장](design/M2_STORY_TREATMENT.md)
+
 ## 2026-12-04 · M1 작업 결과
 
 | 담당 | 완료한 일 | 검토 기록 |

@@ -14,7 +14,7 @@ namespace TeamRpg
     public class Shop
     {
         // 상점 방문 여부 확인 변수
-        private bool isFirstVisit = true;
+        public bool FirstVisit { get; set; } = true;
 
         public void ShopMenu()
         {
@@ -78,10 +78,10 @@ namespace TeamRpg
                 else // 일반 직업인 경우 기존 대사
                 {
                     // 첫 방문 여부에 따라 다른 대사 출력
-                    if (isFirstVisit)
+                    if (FirstVisit)
                     {
                         Game.Instance.TypeText("[상점 주인] ...? 이런 곳에 아직 숨 쉬는 게 남아있었나. 놀랍군...", 30);
-                        isFirstVisit = false; // 첫 방문 후 플래그 변경
+                        FirstVisit = false;
                     }
                     else
                     {
