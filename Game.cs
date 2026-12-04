@@ -1182,7 +1182,7 @@ namespace TeamRpg
             }
 
             if (saveWarning != null)
-                Console.WriteLine($"[저장 실패] {saveWarning} · 8번으로 다시 시도할 수 있습니다.");
+                Console.WriteLine($"[저장 실패] {saveWarning}");
             Console.Write("\n선택: ");
         }
         private int secretCodeCount = 0;
