@@ -38,6 +38,7 @@ namespace TeamRpg
         internal CampaignConsole Chapter { get; private set; } = null!;
         private readonly SaveStore saveStore = new();
         private readonly ChapterTwoProgress chapterTwo = new();
+        private readonly ChapterThreeProgress chapterThree = new();
         private string? saveWarning;
 
         private Random random;       // 랜덤 요소를 위한 난수 생성기
@@ -935,6 +936,8 @@ namespace TeamRpg
                 items = restored.Items;
                 book.Restore(restored.World.Cases, progress.Stage);
                 chapterTwo.Restore(restored.World.ChapterTwoStep, restored.World.ChapterTwoVerdict);
+                chapterThree.Restore(restored.World.ChapterThreeStep, restored.World.GuideConsent,
+                    chapterTwo.Step, chapterTwo.Verdict, progress.Recipient);
                 secretCodeCount = restored.World.SecretCodeCount;
                 isFirstTimeInMainMenu = false;
             }
@@ -991,7 +994,8 @@ namespace TeamRpg
         private bool SaveSession(out string message)
         {
             var world = new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
-                Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount);
+                Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
+                chapterThree.Step, chapterThree.GuideConsent);
             bool ok = saveStore.TrySave(player, items, world, out message);
             saveWarning = ok ? null : message;
             return ok;
@@ -1166,6 +1170,7 @@ namespace TeamRpg
                 Console.WriteLine("6. 야전수첩");
                 Console.WriteLine("7. 제2장 · 두 가지 필체");
                 Console.WriteLine("8. 현재 기록 저장");
+                Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
                 Console.WriteLine("0. 임무 종료");
             }
             else
@@ -1178,6 +1183,7 @@ namespace TeamRpg
                 Console.WriteLine("6. 야전수첩");
                 Console.WriteLine("7. 제2장 · 두 가지 필체");
                 Console.WriteLine("8. 현재 기록 저장");
+                Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
                 Console.WriteLine("0. 게임 종료");
             }
 
@@ -1221,7 +1227,7 @@ namespace TeamRpg
                 return;
             }
 
-            if (choiceNum < 0 || choiceNum > 8)
+            if (choiceNum < 0 || choiceNum > 9)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("잘못된 선택입니다.");
@@ -1256,7 +1262,7 @@ namespace TeamRpg
                     break;
 
                 case 6:
-                    Chapter.OpenJournal(NextChapterGoal());
+                    Chapter.OpenJournal(NextChapterGoal(), () => ChapterThreeConsole.WriteJournal(chapterThree, chapterTwo));
                     break;
                 case 7:
                     VisitSecondChapter();
@@ -1265,6 +1271,9 @@ namespace TeamRpg
                     SaveSession(out string message);
                     Console.WriteLine(message);
                     WaitForKeyPress();
+                    break;
+                case 9:
+                    ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint);
                     break;
                 case 0: // 게임 종료
                     ConfirmExit();
