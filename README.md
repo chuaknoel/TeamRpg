@@ -38,7 +38,7 @@ M2의 v1 슬롯을 읽을 수 있다. 새 기록은 v2로 저장한다. 구조 �
 
 일반 직업은 던전 승리에 10 XP, 제2장 공고를 처음 바로잡을 때 20 XP를 받는다. 30 XP마다 레벨이 올라 최대 체력과 기본 공격력이 증가한다. 육군 이등별은 기존 특수 능력치로 세 장 모두 진행할 수 있다.
 
-[1~4장 스토리 원고와 대사 예시](docs/design/M2_STORY_TREATMENT.md) · [2장의 실제 대사](Content/chapter2.ko.json)
+[1~4장 스토리 원고와 대사 예시](docs/design/M2_STORY_TREATMENT.md) · [2장의 실제 대사](Content/chapter2.ko.json) · [3장 이야기](docs/design/M3_STORY.md) · [3장의 실제 대사](Content/chapter3.ko.json)
 
 ## 개발 기록
 
