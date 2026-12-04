@@ -1,28 +1,29 @@
-# TeamRpg · Into the Abyss
+# Into the Abyss · 돌아오지 않은 열세 번째
 
-팀 텍스트 알피지 과제에서 시작한 한국어 C# 콘솔 RPG다. 실종된 선발대를 조사하라는 국왕의 칙서를 받은 주인공이 심연의 정착지에서 던전을 탐사한다.
+한국어 C# 콘솔 RPG. 사라진 선발대를 뒤쫓는 첫 장 **마지막 점호**에서 정착지의 여관 장부와 심연의 흔적을 대조한다. 첫 증거를 누구에게 보여 줄지는 플레이어가 결정한다. 검투사·수렵꾼·암살자와 숨은 네 번째 직업은 같은 사건을 다른 경험으로 읽는다.
 
-[원본 팀 저장소](https://github.com/choijiho0925/TeamRpg) · [개인 개발 Fork](https://github.com/chuaknoel/TeamRpg) · [최초 상태와 기여 내역](docs/BASELINE.md) · [최초 인수 보고](docs/INTAKE_REPORT.md)
+## 시작하기
 
-## Windows에서 기준 버전 실행
-
-Windows x64 대화형 터미널과 .NET 8 SDK가 필요하다. 검증에는 SDK 8.0.428과 NAudio 2.2.1을 사용했다. 아래 명령은 저장소 루트 기준 PowerShell 명령이다.
+Windows x64와 .NET 8 SDK에서 개인 Fork의 `test` 또는 검증된 `develop`을 체크아웃한 뒤 저장소 루트에서 실행한다. 실제 키 입력을 받는 터미널을 사용한다.
 
 ```powershell
-dotnet restore .\TeamRpg.csproj
-dotnet build .\TeamRpg.csproj -c Release --no-restore
-Expand-Archive -LiteralPath .\Audio.zip -DestinationPath .\bin\Release\net8.0 -Force
-Copy-Item -LiteralPath .\HighNoon.mp3 -Destination .\bin\Release\net8.0\Audio\HighNoon.mp3
+dotnet run --project .\TeamRpg.csproj -c Release -- --fast --mute
 ```
 
-군 테마를 사용할 경우 Git LFS로 `armytiger.wav` 실물을 체크아웃한 뒤 `bin/Release/net8.0/Audio/`에 복사한다. Git 포인터 텍스트는 WAV로 재생할 수 없다. 원본 프로젝트 파일은 음원을 출력 폴더에 자동으로 배치하지 않는다. Windows 오디오 출력 장치가 필요하며, 리소스를 수동 배치한 조건별 실제 결과는 [기능 QA](docs/qa/FUNCTIONAL_TEST.md)와 [플레이 QA](docs/qa/PLAYTEST_REPORT.md)를 참조한다.
+`--fast`는 글자가 나타나는 시간을 줄인다. `--mute`는 음악을 끈다. 두 옵션 모두 일반 플레이에 사용할 수 있다. 기본 빌드에는 이용 범위가 확인되지 않은 원본 음악을 넣지 않는다. 필수 이야기 데이터는 빌드할 때 `Content/campaign.ko.json`으로 함께 배치된다.
 
-```powershell
-.\bin\Release\net8.0\TeamRpg.exe
-```
+| 정착지에서 | 할 수 있는 일 |
+| --- | --- |
+| 1 상태 · 2 인벤토리 | 현재 체력과 마나, 공격·방어, 소지품과 착용 장비 확인 |
+| 3 상점 | 무기·방어구·회복품 거래. 4번 연락 창구에서 첫 의뢰 수락·보고 |
+| 4 던전 · 5 여관 | 난이도 선택·전투, 휴식·장부 조사. 현장에서 무엇을 회수할지 선택 |
+| 6 야전수첩 | 현재 목표, 직업 단서, 진행에 따라 열리는 기록과 선택형 사건철 |
+| 0 종료 | 종료 확인. 이 버전의 의뢰·사건 기록은 현재 플레이 세션 동안 유지 |
 
-이름·마을 메뉴는 문자 입력과 Enter, 이야기 진행과 전투 대상 선택은 즉시 키 입력을 사용한다. 기준 버전에서 표준 입출력 리디렉션은 예외가 발생한다.
+시작 이름과 메뉴 번호는 입력 뒤 Enter를 누른다. 전투 대상 선택은 방향키와 Enter를 사용한다. 첫 장이 끝난 뒤에도 정착지를 다시 방문하거나 열린 사건을 조사할 수 있다.
 
-## 개발과 운영
+## 개발 기록
 
-`main`은 팀의 마지막 커밋을 보존한다. 인수 문서와 이후 변경은 개인 Fork의 역할 브랜치에서 PR로 검토한다. [작업 규칙](AGENTS.md), [작업 보드](docs/TASK_BOARD.md), [로드맵](docs/ROADMAP.md), [출시 기준](docs/release/RELEASE_CRITERIA.md)을 따른다. 기존 코드와 음원의 수정·재배포 권한은 [기준 기록](docs/BASELINE.md)에서 추적한다.
+[원본 팀 프로젝트](https://github.com/choijiho0925/TeamRpg) · [개인 개발 Fork](https://github.com/chuaknoel/TeamRpg) · [인수 당시의 보고서](https://github.com/chuaknoel/TeamRpg/blob/b5a619fec0cf5404cf05b59510e574940f011e10/docs/INTAKE_REPORT.md) · [인수용 Test 재검증](docs/qa/INTAKE_CHECKPOINT.md) · [작업 보드](docs/TASK_BOARD.md) · [장편 로드맵](docs/ROADMAP.md)
+
+원본의 기본 브랜치와 기존 팀원 이력은 `9720e0f`에 보존한다. 개인 Fork의 역할별 PR과 두 QA 판정을 거쳐 제품 변경을 통합한다. 정식 출시와 외부 배포의 권리는 [기준 기록](docs/BASELINE.md)과 [출시 기준](docs/release/RELEASE_CRITERIA.md)에서 관리한다.
