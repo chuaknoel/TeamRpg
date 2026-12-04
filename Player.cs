@@ -14,7 +14,7 @@ namespace TeamRpg
 
         // ============== 플레이어의 기본 속성들 ==============
         private string name;        // 플레이어 이름
-        private string job;         // 플레이어 직업 (전사, 궁수, 도적 중 하나)
+        private string job = "";
 
         private int health;         // 현재 체력
         private int maxHealth;      // 최대 체력
@@ -35,7 +35,9 @@ namespace TeamRpg
         public Item? equippedArmor { get; private set; }
 
         // ============== 생성자 - 플레이어 객체를 생성할 때 이름과 직업을 지정합니다. ==============
-        public Player(string name, string job)
+        public Player(string name, string job) : this(name, job, true) { }
+
+        private Player(string name, string job, bool announce)
         {
             // 인벤토리 초기화 (다른 클래스에서 접근 가능하도록 먼저 생성)
             inventory = new Inventory(this);
@@ -44,7 +46,10 @@ namespace TeamRpg
             this.name = name;
 
             // 직업을 설정하고 유효한지 확인합니다.
-            SetJob(job);
+            if (announce)
+                SetJob(job);
+            else
+                this.job = job;
 
             // 직업에 맞는 초기 능력치를 설정합니다.
             InitializeStats();
@@ -57,13 +62,16 @@ namespace TeamRpg
             this.gold = 0;
 
             // 레벨과 경험치 초기화
-            this.level = 1;      // 레벨 1로 고정
+            this.level = 1;
             this.experience = 0; // 경험치 0으로 시작
 
             // 플레이어 생성 메시지를 출력합니다.
-            Console.WriteLine($"{name} {job}(이)가 생성되었습니다!");
-            Console.WriteLine("초기 스탯:");
-            DisplayStatus();
+            if (announce)
+            {
+                Console.WriteLine($"{name} {job}(이)가 생성되었습니다!");
+                Console.WriteLine("초기 스탯:");
+                DisplayStatus();
+            }
         }
 
         // ============== 직업 설정 메서드 - 유효한 직업인지 검사하고 설정합니다. ==============
@@ -149,7 +157,10 @@ namespace TeamRpg
             // 각 속성별로 정보 출력
             Console.WriteLine($"이름: {name}");
             Console.WriteLine($"직업: {job}");
-            Console.WriteLine($"레벨: {level}");  // 레벨 정보 출력 추가
+            Console.WriteLine($"레벨: {level}");
+            Console.WriteLine(job == "육군 이등별" ? "성장: 군 특별 전력 (고정)" :
+                level == MaxLevel ? $"경험치: {experience} XP (최고 레벨)" :
+                $"경험치: {experience} / {level * ExperiencePerLevel} XP");
             Console.WriteLine($"체력: {health}/{maxHealth}");
             Console.WriteLine($"마나: {mana}/{maxMana}");
             Console.WriteLine($"기본 공격력: {baseAttack} (장비 보너스: +{attack - baseAttack})");
@@ -176,10 +187,64 @@ namespace TeamRpg
             Console.WriteLine("========================\n");
         }
 
+        public const int MaxLevel = 5;
+        public const int ExperiencePerLevel = 30;
+        public const int MaxExperience = (MaxLevel - 1) * ExperiencePerLevel;
+
         public void EarnExperience(int amount)
         {
-            experience += amount;
-            // 현재는 레벨업 기능이 없으므로 단순히 누적만 함
+            if (amount <= 0 || job == "육군 이등별" || experience >= MaxExperience)
+                return;
+            int previous = level;
+            int gained = Math.Min(amount, MaxExperience - experience);
+            ApplyExperience(experience + gained);
+            Console.WriteLine($"경험치 +{gained} XP (누적 {experience} XP)");
+            if (level > previous)
+                Console.WriteLine($"레벨 상승! Lv.{previous} → Lv.{level} · 최대 HP {maxHealth} · 기본 공격 {baseAttack}");
+        }
+
+        private void ApplyExperience(int total)
+        {
+            int next = 1 + total / ExperiencePerLevel;
+            int steps = next - level;
+            maxHealth += steps * 10;
+            health += steps * 10;
+            baseAttack += steps * 2;
+            level = next;
+            experience = total;
+        }
+
+        internal static Player FromSave(PlayerSnapshot state)
+        {
+            if (string.IsNullOrWhiteSpace(state.Name) ||
+                state.Job is not ("검투사" or "수렵꾼" or "암살자" or "육군 이등별") ||
+                state.Experience < 0 || state.Experience > MaxExperience ||
+                (state.Job == "육군 이등별" && state.Experience != 0))
+                throw new InvalidDataException("캐릭터 이름·직업·경험치가 올바르지 않습니다.");
+
+            var player = new Player(state.Name, state.Job, false);
+            player.ApplyExperience(state.Experience);
+            if (state.Level != player.level || state.Health < 1 || state.Health > player.maxHealth ||
+                state.Mana < 0 || state.Mana > player.maxMana || state.Gold < 0 ||
+                state.BaseAttack < 1 || state.BaseDefense < 0)
+                throw new InvalidDataException("생존 캐릭터의 성장 단계와 능력치를 확인할 수 없습니다.");
+            player.health = state.Health;
+            player.mana = state.Mana;
+            player.gold = state.Gold;
+            player.baseAttack = state.BaseAttack;
+            player.baseDefense = state.BaseDefense;
+            return player;
+        }
+
+        internal void RestoreSlots(Item? weapon, Item? armor)
+        {
+            if ((weapon != null && (weapon.Type == JobOption.Amor || !CanEquipItem(weapon))) ||
+                (armor != null && (armor.Type != JobOption.Amor || !CanEquipItem(armor))))
+                throw new InvalidDataException("장착 슬롯과 소유 장비가 일치하지 않습니다.");
+            equippedWeapon = weapon;
+            equippedArmor = armor;
+            if (weapon != null) weapon.isEquipped = true;
+            if (armor != null) armor.isEquipped = true;
         }
 
         public int Level
