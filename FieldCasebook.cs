@@ -46,6 +46,25 @@ internal sealed class FieldCasebook
     public int ClosedCount => decisions.Count;
     public Verdict? GetVerdict(string id) => decisions.GetValueOrDefault(id);
 
+    public Dictionary<string, int> Export() => Cases
+        .Where(entry => decisions.ContainsKey(entry.Id))
+        .ToDictionary(entry => entry.Id, entry => Array.IndexOf(entry.Verdicts, decisions[entry.Id]));
+
+    public void Restore(IReadOnlyDictionary<string, int> saved, CampaignStage stage)
+    {
+        var restored = new Dictionary<string, Verdict>();
+        foreach (var (id, choice) in saved)
+        {
+            var entry = Cases.FirstOrDefault(c => c.Id == id);
+            if (entry == null || (int)stage < entry.OpeningStage || choice < 0 || choice >= entry.Verdicts.Length)
+                throw new InvalidDataException("사건 수첩의 판결을 확인할 수 없습니다.");
+            restored.Add(id, entry.Verdicts[choice]);
+        }
+        decisions.Clear();
+        foreach (var decision in restored)
+            decisions.Add(decision.Key, decision.Value);
+    }
+
     public bool Conclude(string id, int currentStage, int choice)
     {
         var entry = Cases.FirstOrDefault(c => c.Id == id);
