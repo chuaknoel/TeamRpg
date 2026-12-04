@@ -30,6 +30,7 @@ internal static partial class M2Regression
         Run("원본 손상 · 백업 로드와 손상 원본의 바이트 보존", () => Recovery(Path.Combine(root, "corrupt"), false));
         Run("미지원 버전 · 이전 백업과 원본 내용 보존", () => Recovery(Path.Combine(root, "future"), true));
         Run("단독 손상 파일에서 실패 후 새 저장 · 원본 보존", () => Unusable(Path.Combine(root, "unusable")));
+        Run("장비·2장 데이터 불일치 · 정상/손상 백업의 독립 판정", () => FileIntegrity(Path.Combine(root, "integrity")));
         Run("잘못된 상태·사건·판결 거부 · 저장 교체 없음", () => InvalidWorlds(Path.Combine(root, "invalid")));
         Run("열린 파일 교체 실패 · 이전 상태와 재시도", () => BlockReplacement(Path.Combine(root, "busy")));
         Run("동시 쓰기·낡은 세션 충돌과 재로드 후 갱신", () => ParallelSaves(Path.Combine(root, "stale")));
@@ -174,6 +175,39 @@ internal static partial class M2Regression
         Save(slot, new Player("새 기록", "암살자"), ItemManager.CreateCatalog(), NewWorld());
         var path = Directory.GetFiles(directory, "save.preserved-*.json").Single();
         Expect(broken.SequenceEqual(File.ReadAllBytes(path)) && Load(slot).Player.Name == "새 기록", "미지원 상태에서 새 탐사 보존");
+    }
+
+    private static void FileIntegrity(string directory)
+    {
+        var store = new SaveStore(directory);
+        var hero = new Player("원본", "검투사");
+        var catalog = ItemManager.CreateCatalog();
+        Save(store, hero, catalog, NewWorld());
+        var valid = File.ReadAllBytes(store.FilePath);
+        foreach (bool wrongWeapon in new[] { true, false })
+        {
+            var json = System.Text.Json.Nodes.JsonNode.Parse(valid)!.AsObject();
+            if (wrongWeapon) json["weapon"] = "패디드 아머";
+            else
+            {
+                var world = json["world"]!.AsObject();
+                world["stage"] = 4;
+                world["recipient"] = 0;
+                world["chapterTwoStep"] = 2;
+                world["chapterTwoVerdict"] = "public";
+            }
+            var primary = Encoding.UTF8.GetBytes(json.ToJsonString());
+            File.WriteAllBytes(store.FilePath, primary);
+            File.WriteAllBytes(store.BackupPath, valid);
+            var fresh = new SaveStore(directory);
+            Expect(Load(fresh).Player.Name == "원본" && File.ReadAllBytes(store.FilePath).SequenceEqual(primary),
+                "불일치 스냅샷에서 정상 백업 복원");
+            byte[] unavailable = Encoding.UTF8.GetBytes("{\"version\":321}");
+            File.WriteAllBytes(store.BackupPath, unavailable);
+            Expect(!fresh.TryLoad(out var partial, out _) && partial == null &&
+                File.ReadAllBytes(store.FilePath).SequenceEqual(primary) &&
+                File.ReadAllBytes(store.BackupPath).SequenceEqual(unavailable), "두 파일 불량 시 일부 복원·변경");
+        }
     }
 
     private static void InvalidWorlds(string directory)
