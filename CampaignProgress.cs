@@ -10,6 +10,14 @@ public sealed class CampaignProgress
     public ReportTarget? Recipient { get; private set; }
     public int PermitCount => Stage == CampaignStage.Completed ? 1 : 0;
 
+    internal static CampaignProgress FromSave(CampaignStage stage, ReportTarget? recipient)
+    {
+        if (!Enum.IsDefined(stage) || (stage == CampaignStage.Completed) != recipient.HasValue ||
+            (recipient.HasValue && !Enum.IsDefined(recipient.Value)))
+            throw new InvalidDataException("제1장의 조사 단계와 보고처가 일치하지 않습니다.");
+        return new CampaignProgress { Stage = stage, Recipient = recipient };
+    }
+
     public bool Accept() => Advance(CampaignStage.Available, CampaignStage.Accepted);
 
     public bool ReadLedger() => Advance(CampaignStage.Accepted, CampaignStage.LedgerRead);

@@ -127,6 +127,7 @@ namespace TeamRpg
                 Console.ResetColor();
 
                 player.EarnGold(Game.Instance.rewardGold);
+                player.EarnExperience(10);
                 //Console.WriteLine($"{Game.Instance.rewardGold}G를 획득했습니다!");
 
                 int healthRecovery = (int)(player.MaxHealth * 0.1);
