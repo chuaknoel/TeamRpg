@@ -8,7 +8,7 @@ internal sealed record ChapterTwoText(string Title, Dictionary<string, string> S
 {
     public static ChapterTwoText Load()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Content", "chapter2.ko.json");
+        string path = Dialogue.Asset("chapter2.ko.json");
         using var file = File.OpenRead(path);
         return JsonSerializer.Deserialize<ChapterTwoText>(file, new JsonSerializerOptions(JsonSerializerDefaults.Web))
             ?? throw new InvalidDataException("두 번째 장 콘텐츠를 읽을 수 없습니다.");
@@ -38,15 +38,15 @@ internal static class ChapterTwoConsole
     {
         if (campaign.Stage != CampaignStage.Completed || campaign.Recipient is not ReportTarget firstReport)
         {
-            Console.WriteLine("서고의 문은 잠겨 있다. 정착지에서 ‘마지막 점호’를 마치고 서고 열람증을 받아 오자.");
-            Choose("정착지로 돌아가기");
+            Console.WriteLine(Dialogue.Text("chapter2.01"));
+            Choose(Dialogue.Text("chapter2.02"));
             return;
         }
 
         var story = ChapterTwoText.Load();
         Console.WriteLine($"\n{story.Title}");
         if (progress.Step == 0)
-            Console.WriteLine(story.Scenes[firstReport == ReportTarget.Crown ? "entryCrown" : "entryFamily"]);
+            Dialogue.Show($"chapter2.entry.{firstReport}", story.Scenes[firstReport == ReportTarget.Crown ? "entryCrown" : "entryFamily"]);
         for (int i = 0; i < Math.Min(progress.Step, 2); i++)
         {
             var station = ChapterTwoProgress.StationFor(firstReport, i);
@@ -59,57 +59,57 @@ internal static class ChapterTwoConsole
             {
                 var station = ChapterTwoProgress.StationFor(firstReport, progress.Step);
                 var puzzle = story.GetPuzzle(station);
-                Console.WriteLine(station == "archive" ? "\n[왕실 서고 · 필적 대조]" : "\n[메아리 수로 · 소리 대조]");
-                Console.WriteLine(puzzle.Clue);
-                int answer = Choose("정착지로 돌아가기", puzzle.Options);
+                Console.WriteLine(station == "archive" ? Dialogue.Text("chapter2.03") : Dialogue.Text("chapter2.04"));
+                Dialogue.Show($"chapter2.{station}.clue", puzzle.Clue);
+                int answer = Choose(Dialogue.Text("chapter2.05"), puzzle.Options);
                 if (answer == 0) return;
                 if (answer != puzzle.Correct)
                 {
-                    Console.WriteLine(puzzle.Retry);
+                    Dialogue.Show($"chapter2.{station}.retry", puzzle.Retry);
                     continue;
                 }
                 if (progress.CollectEvidence(firstReport, station))
                 {
                     checkpoint();
-                    Console.WriteLine($"[확보한 증거] {puzzle.Success}");
+                    Dialogue.Show($"chapter2.{station}.success", $"[확보한 증거] {puzzle.Success}");
                 }
             }
             else if (progress.Step == 2)
             {
-                Console.WriteLine($"\n[수로 관리인의 증언]\n{story.Scenes["testimony"]}");
-                int choice = Choose("정착지로 돌아가기", "가족들 앞에서 증언을 공개한다", "증언을 밀봉해 관리인과 수색대에 맡긴다");
+                Dialogue.Show("chapter2.testimony", $"\n[수로 관리인의 증언]\n{story.Scenes["testimony"]}");
+                int choice = Choose(Dialogue.Text("chapter2.06"), Dialogue.Text("chapter2.07"), Dialogue.Text("chapter2.08"));
                 if (choice == 0) return;
                 string verdict = choice == 1 ? "public" : "sealed";
-                Console.WriteLine(choice == 1 ? "현장에서 낭독하면 가족들은 듣지만 검문소는 닫힌다." :
-                    "밀봉하면 관리인이 제한 통행을 허가한다. 가족은 아직 내용을 들을 수 없다.");
-                if (Choose("취소하고 다시 선택", "이 방식으로 증언을 남긴다") == 1 && progress.Decide(verdict))
+                Console.WriteLine(choice == 1 ? Dialogue.Text("chapter2.09") :
+                    Dialogue.Text("chapter2.10"));
+                if (Choose(Dialogue.Text("chapter2.11"), Dialogue.Text("chapter2.12")) == 1 && progress.Decide(verdict))
                     checkpoint();
             }
             else if (progress.Step == 3)
             {
-                Console.WriteLine(story.Scenes[progress.Verdict == "public" ? "publicOutcome" : "sealedOutcome"]);
-                Console.WriteLine($"\n[정착지 공고판] {story.Scenes["correction"]}");
-                int choice = Choose("정착지로 돌아가기", "같은 목소리가 두 번 들렸으니 전원 생존으로 고친다",
-                    "8일과 13일 자료와 물 빠진 뒤 남은 표식을 근거로, 생사 미확인·수색 재개를 공고한다",
-                    "13호라는 번호가 같으니 뒤에 남은 표식도 옛 기록으로 처리한다");
+                Dialogue.Show($"chapter2.outcome.{progress.Verdict}", story.Scenes[progress.Verdict == "public" ? "publicOutcome" : "sealedOutcome"]);
+                Dialogue.Show("chapter2.correction", $"\n[정착지 공고판] {story.Scenes["correction"]}");
+                int choice = Choose(Dialogue.Text("chapter2.13"), Dialogue.Text("chapter2.14"),
+                    Dialogue.Text("chapter2.15"),
+                    Dialogue.Text("chapter2.16"));
                 if (choice == 0) return;
                 if (choice != 2)
                 {
-                    Console.WriteLine("소리만으로는 생사를 단정할 수 없다. 원본 검침 날짜와 새로 새긴 표식을 함께 보자.");
+                    Console.WriteLine(Dialogue.Text("chapter2.17"));
                     continue;
                 }
                 if (progress.CorrectNotice())
                 {
                     ShowEpilogue(story, progress.Verdict);
                     checkpoint();
-                    Choose("정착지로 돌아가기");
+                    Choose(Dialogue.Text("chapter2.18"));
                     return;
                 }
             }
             else
             {
                 ShowEpilogue(story, progress.Verdict);
-                Choose("정착지로 돌아가기");
+                Choose(Dialogue.Text("chapter2.19"));
                 return;
             }
         }
@@ -117,7 +117,7 @@ internal static class ChapterTwoConsole
 
     private static void ShowEpilogue(ChapterTwoText story, string? verdict)
     {
-        Console.WriteLine(verdict == "public" ? "\n[제2장 완료 · 증언 공개]" : "\n[제2장 완료 · 증언 밀봉]");
-        Console.WriteLine(story.Scenes[verdict == "public" ? "afterPublic" : "afterSealed"]);
+        Console.WriteLine(verdict == "public" ? Dialogue.Text("chapter2.20") : Dialogue.Text("chapter2.21"));
+        Dialogue.Show($"chapter2.after.{verdict}", story.Scenes[verdict == "public" ? "afterPublic" : "afterSealed"]);
     }
 }

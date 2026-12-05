@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -66,13 +66,13 @@ namespace TeamRpg
                 {
                     Console.WriteLine();
                     Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.WriteLine("[나레이션] 상점 주인이 당신을 보자마자 자세를 고쳐 바로 선다.");
+                    Dialogue.Say("shop.shopMenu.01", 0);
                     Console.ResetColor();
 
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Game.Instance.TypeText("[상점 주인] 충!!! 성!!! 각하께서 오시다니! 영광입니다!", 30);
-                    Game.Instance.TypeText("[상점 주인] 이등별 각하! 필요한 물품은 무엇이든 준비되어 있습니다!", 30);
-                    Game.Instance.TypeText("[상점 주인] 모든 물자는 최상의 품질로 준비했습니다! 명령만 내려주십시오!", 30);
+                    Dialogue.Say("shop.shopMenu.02");
+                    Dialogue.Say("shop.shopMenu.03");
+                    Dialogue.Say("shop.shopMenu.04");
                     Console.ResetColor();
                 }
                 else // 일반 직업인 경우 기존 대사
@@ -80,18 +80,18 @@ namespace TeamRpg
                     // 첫 방문 여부에 따라 다른 대사 출력
                     if (FirstVisit)
                     {
-                        Game.Instance.TypeText("[상점 주인] ...? 이런 곳에 아직 숨 쉬는 게 남아있었나. 놀랍군...", 30);
+                        Dialogue.Say("shop.shopMenu.05");
                         FirstVisit = false;
                     }
                     else
                     {
-                        Game.Instance.TypeText("[상점 주인] ...또 왔군. 아직 숨은 붙어 있는 모양이지?", 30);
+                        Dialogue.Say("shop.shopMenu.06");
                     }
 
                     // 공통 대사
-                    Game.Instance.TypeText("[상점 주인] 뭘 기대하고 온 건진 모르겠지만, 여긴 기적 따윈 없어. 그저 거래가 있을 뿐.", 30);
-                    Game.Instance.TypeText("[상점 주인] 살아서 돌아온 것만 해도 용하군 그래. 선발대 놈들은 소식도 없는데 말이야.", 30);
-                    Game.Instance.TypeText("[상점 주인] 뭘 원하는가? 시간 없어. 빨리 고르게.", 30);
+                    Dialogue.Say("shop.shopMenu.07");
+                    Dialogue.Say("shop.shopMenu.08");
+                    Dialogue.Say("shop.shopMenu.09");
                 }
                 Console.ResetColor();
 
@@ -141,16 +141,16 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 안전한 임무 수행을 기원합니다!", 30);
-                        Game.Instance.TypeText("[상점 주인] 추가 보급품이 필요하시면 언제든지 돌아와주십시오!", 30);
-                        Game.Instance.TypeText("[상점 주인] 왕국의 안위는 각하의 손에 달려있습니다! 충성!", 30);
+                        Dialogue.Say("shop.shopMenu.10");
+                        Dialogue.Say("shop.shopMenu.11");
+                        Dialogue.Say("shop.shopMenu.12");
                         Console.ResetColor();
                     }
                     else
                     {
                         // 기존 코드 유지
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...잘 가게. 다시 볼 일 없기를 바라지.", 30);
+                        Dialogue.Say("shop.shopMenu.13");
                         Console.ResetColor();
                     }
 
@@ -166,15 +166,15 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 죄송합니다, 각하! 명령을 제대로 이해하지 못했습니다!", 30);
-                        Game.Instance.TypeText("[상점 주인] 정확한 지시를 부탁드립니다! 즉시 조치하겠습니다!", 30);
+                        Dialogue.Say("shop.shopMenu.14");
+                        Dialogue.Say("shop.shopMenu.15");
                         Console.ResetColor();
                     }
                     else
                     {
                         // 기존 코드 유지
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] 딴생각할 시간 있나? 정신 차리게.", 30);
+                        Dialogue.Say("shop.shopMenu.16");
                         Console.ResetColor();
                     }
 
@@ -229,17 +229,7 @@ namespace TeamRpg
 
         private async Task IdleTalkAsync(CancellationToken token)
         {
-            string[] talk = new string[]
-            {
-                "[상점 주인] ...쯧, 또 누가 죽어나갔나 보군.",
-                "[상점 주인] 이딴 곳에서 장사하는 것도 지긋지긋해...",
-                "[상점 주인] 저 문 너머는 지옥이나 마찬가지지.",
-                "[상점 주인] 왕국이 망하든 말든, 내 알 바 아니야.",
-                "[상점 주인] ...오늘은 또 어떤 멍청이가 비싼 값을 치를까.",
-                "[상점 주인] 여기서 산 물건이... 무덤까지 함께 갈 수도 있겠지.",
-                "[상점 주인] ...선발대 놈들은 지금쯤 뭘 하고 있을까. 아니, 뭘 당하고 있을까.",
-                "[상점 주인] 결국 다 똑같아. 죽거나, 미치거나."
-            };
+            string[] talk = { "shop.idle.1", "shop.idle.2", "shop.idle.3", "shop.idle.4", "shop.idle.5", "shop.idle.6", "shop.idle.7", "shop.idle.8" };
 
             while (!token.IsCancellationRequested)
             {
@@ -250,7 +240,7 @@ namespace TeamRpg
                     if (!token.IsCancellationRequested)
                     {
                         Console.ForegroundColor = ConsoleColor.DarkGray;
-                        Console.WriteLine($"\n[상인] {talk[random.Next(talk.Length)]}");
+                        Dialogue.Say(talk[random.Next(talk.Length)], 0);
                         Console.ResetColor();
                     }
                 }
@@ -271,13 +261,13 @@ namespace TeamRpg
                 if (player.Job == "육군 이등별")
                 {
                     Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.WriteLine("[나레이션] 상점 주인이 거수경례를 하며 바짝 긴장한 표정으로 서 있다.");
+                    Dialogue.Say("shop.weaponShop.01", 0);
                     Console.ResetColor();
 
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Game.Instance.TypeText("[상점 주인] 충성! 이등별 각하! 최고급 무기들이 준비되어 있습니다!", 30);
-                    Game.Instance.TypeText("[상점 주인] 각하의 K2소총도 좋지만, 추가 화력이 필요하시다면 말씀만 하십시오!", 30);
-                    Game.Instance.TypeText("[상점 주인] 비밀 무기고에서 특별히 준비했습니다! 명령을 기다리겠습니다!", 30);
+                    Dialogue.Say("shop.weaponShop.02");
+                    Dialogue.Say("shop.weaponShop.03");
+                    Dialogue.Say("shop.weaponShop.04");
                     Console.ResetColor();
 
                     Console.WriteLine("\n1. 무기 지급받기");
@@ -287,8 +277,8 @@ namespace TeamRpg
                 else // 일반 직업 대사
                 {
                     Console.ForegroundColor = ConsoleColor.DarkGreen;
-                    Game.Instance.TypeText("[상점 주인] 무기라... 결국 이걸로 누군가를 죽이거나, 네놈이 죽거나 둘 중 하나겠지.", 30);
-                    Game.Instance.TypeText("[상점 주인] 여기 걸린 것들은 전부 피맛을 본 놈들이야. 자, 뭘로 생을 마감하고 싶나?", 30);
+                    Dialogue.Say("shop.weaponShop.05");
+                    Dialogue.Say("shop.weaponShop.06");
                     Console.ResetColor();
 
                     Console.WriteLine("\n1. 아이템 구매");
@@ -309,13 +299,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 죄송합니다, 각하! 올바른 선택을 부탁드립니다!", 30);
+                        Dialogue.Say("shop.weaponShop.07");
                         Console.ResetColor();
                     }
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...정신 똑바로 차리게. 여긴 어물쩡거릴 곳이 못 돼.", 30);
+                        Dialogue.Say("shop.weaponShop.08");
                         Console.ResetColor();
                     }
                     Console.ReadKey(); // 임시
@@ -391,15 +381,15 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText("[상점 주인] 죄송합니다, 각하! 해당 무기는 이미 지급 완료되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 다른 무기를 원하신다면 말씀해주십시오!", 30);
+                            Dialogue.Say("shop.weaponBuy.01");
+                            Dialogue.Say("shop.weaponBuy.02");
                             Console.ResetColor();
                         }
                         else
                         {
                             Console.ForegroundColor = ConsoleColor.DarkGreen;
-                            Game.Instance.TypeText("[상점 주인] ...이미 팔린 물건이야. 눈은 장식인가?", 30);
-                            Game.Instance.TypeText("[상점 주인] 아니면, 미련이라도 남은 건가?", 30);
+                            Dialogue.Say("shop.weaponBuy.03");
+                            Dialogue.Say("shop.weaponBuy.04");
                             Console.ResetColor();
                         }
                         Console.ReadKey(); // 임시
@@ -411,8 +401,8 @@ namespace TeamRpg
                     {
                         Console.Clear();
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText($"[상점 주인] ...자네같은 {player.Job}가 그걸 휘두를 수 있을 것 같나?", 30);
-                        Game.Instance.TypeText("[상점 주인] 꼴사나운 꼴 보이기 싫으면 다른 걸 알아보게.", 30);
+                        Dialogue.Say("shop.weaponBuy.05", 30, player.Job);
+                        Dialogue.Say("shop.weaponBuy.06");
                         Console.ResetColor();
                         Console.ReadKey(); // 임시
                         continue;
@@ -428,16 +418,16 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText($"[상점 주인] 충성! 각하! {item.Name} 무기가 성공적으로 지급되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 군 최고의 무기입니다! 각하의 임무 수행에 도움이 되길 바랍니다!", 30);
+                            Dialogue.Say("shop.weaponBuy.07", 30, item.Name);
+                            Dialogue.Say("shop.weaponBuy.08");
                             Console.ResetColor();
                             Console.WriteLine($"\n({item.Name} 지급 완료)");
                         }
                         else
                         {
                             Console.ForegroundColor = ConsoleColor.DarkGreen;
-                            Game.Instance.TypeText($"[상점 주인] ...{item.Name}. 좋아. 이걸로 베든 베이든, 이제 네놈 책임이야.", 30);
-                            Game.Instance.TypeText("[상점 주인] 부디 죽 더라도 입구 가까이에서 죽게나. 물건 값은 해야지.", 30);
+                            Dialogue.Say("shop.weaponBuy.09", 30, item.Name);
+                            Dialogue.Say("shop.weaponBuy.10");
                             Console.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
@@ -447,8 +437,8 @@ namespace TeamRpg
                     {
                         Console.Clear();
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...그만한 돈도 없으면서 뭘 사겠다는 건가?", 30);
-                        Game.Instance.TypeText("[상점 주인] 목숨 값은 벌고 와야지 않겠나.", 30);
+                        Dialogue.Say("shop.weaponBuy.11");
+                        Dialogue.Say("shop.weaponBuy.12");
                         Console.ResetColor();
                         Console.ReadKey(); // 임시
                         continue;
@@ -460,13 +450,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 죄송합니다, 각하! 올바른 번호를 선택해주십시오!", 30);
+                        Dialogue.Say("shop.weaponBuy.13");
                         Console.ResetColor();
                     }
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...숫자도 제대로 못 읽나? 시간 없어.", 30);
+                        Dialogue.Say("shop.weaponBuy.14");
                         Console.ResetColor();
                     }
                     Console.ReadKey(); // 임시
@@ -501,13 +491,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 현재 반납 가능한 무기가 없습니다!", 30);
-                        Game.Instance.TypeText("[상점 주인] 필요하신 장비가 있으시면 즉시 말씀해주십시오!", 30);
+                        Dialogue.Say("shop.weaponSell.01");
+                        Dialogue.Say("shop.weaponSell.02");
                         Console.ResetColor();
                     }
                     else
                     {
-                        Console.WriteLine("비었소. 마음도, 가방도. 지금은 돌아가시오.");
+                        Dialogue.Say("shop.counter.01", 0);
                     }
                     Console.ReadKey();
                     return;
@@ -553,14 +543,14 @@ namespace TeamRpg
                             if (player.Job == "육군 이등별")
                             {
                                 Console.ForegroundColor = ConsoleColor.Green;
-                                Game.Instance.TypeText("[상점 주인] 충성! 각하! 현재 장착 중인 장비는 반납이 어렵습니다!", 30);
-                                Game.Instance.TypeText("[상점 주인] 먼저 장비를 해제해주시기 바랍니다!", 30);
+                                Dialogue.Say("shop.weaponSell.03");
+                                Dialogue.Say("shop.weaponSell.04");
                                 Console.ResetColor();
                             }
                             else
                             {
-                                Console.WriteLine("몸에 붙어 있는 걸 파는 자는… 아직 결심이 덜 선 거요.");
-                                Console.WriteLine("아직 자네가 버릴 준비가 안 된 것 같군. 나중에 다시 말하시오.");
+                                Dialogue.Say("shop.counter.02", 0);
+                                Dialogue.Say("shop.counter.03", 0);
                             }
                             Console.ReadKey();
                             continue;
@@ -573,15 +563,15 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText($"[상점 주인] 충성! 각하! {sellitem.Name} 무기가 성공적으로 반납되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 즉시 군 물자 체계에 등록하겠습니다!", 30);
+                            Dialogue.Say("shop.weaponSell.05", 30, sellitem.Name);
+                            Dialogue.Say("shop.weaponSell.06");
                             Console.ResetColor();
                             Console.WriteLine($"\n({sellitem.Name} 반납 완료)");
                         }
                         else
                         {
                             Console.WriteLine($"({sellitem.Name}을(를) {sellgold} Gold에 판매했습니다.)");
-                            Console.WriteLine("이걸 판다고 과거가 사라지진 않소.");
+                            Dialogue.Say("shop.counter.04", 0);
                         }
                         Console.ReadKey();
                     }
@@ -590,12 +580,12 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText("[상점 주인] 충성! 각하! 올바른 번호를 선택해주십시오!", 30);
+                            Dialogue.Say("shop.weaponSell.07");
                             Console.ResetColor();
                         }
                         else
                         {
-                            Console.WriteLine("이런 자들 때문에 시간만 낭비되는 거지.");
+                            Dialogue.Say("shop.counter.05", 0);
                         }
                         Console.ReadKey();
                     }
@@ -605,12 +595,12 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 올바른 형식으로 입력해주십시오!", 30);
+                        Dialogue.Say("shop.weaponSell.08");
                         Console.ResetColor();
                     }
                     else
                     {
-                        Console.WriteLine("숫자조차 제대로 못 고르는 자에겐, 거래란 무리요.");
+                        Dialogue.Say("shop.counter.06", 0);
                     }
                     Console.ReadKey();
                 }
@@ -627,13 +617,13 @@ namespace TeamRpg
                 if (player.Job == "육군 이등별")
                 {
                     Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.WriteLine("[나레이션] 상점 주인은 방어구 선반을 급히 정돈하며 어깨를 펴고 경례를 한다.");
+                    Dialogue.Say("shop.armorShop.01", 0);
                     Console.ResetColor();
 
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Game.Instance.TypeText("[상점 주인] 충성! 이등별 각하! 최고급 방어구들이 준비되어 있습니다!", 30);
-                    Game.Instance.TypeText("[상점 주인] 각하의 안전이 최우선입니다! 특수부대용 방탄 장비도 구비해 놓았습니다!", 30);
-                    Game.Instance.TypeText("[상점 주인] 모든 물자는 군 보급품 기준을 충족합니다! 명령만 내려주십시오!", 30);
+                    Dialogue.Say("shop.armorShop.02");
+                    Dialogue.Say("shop.armorShop.03");
+                    Dialogue.Say("shop.armorShop.04");
                     Console.ResetColor();
 
                     Console.WriteLine("\n1. 방어구 지급받기");
@@ -643,9 +633,9 @@ namespace TeamRpg
                 else // 일반 직업 대사
                 {
                     Console.ForegroundColor = ConsoleColor.DarkGreen;
-                    Game.Instance.TypeText("[상점 주인] 방어구? 흥, 그런 걸 입는다고 죽음이 비껴갈 것 같나?", 30);
-                    Game.Instance.TypeText("[상점 주인] 뭐, 없는 것보단 낫겠지. 조금 더 고통스럽게 죽을 수 있을 테니.", 30);
-                    Game.Instance.TypeText("[상점 주인] 흠집 하나하나가 누군가의 마지막 비명이야. 마음에 드는 걸로 골라보게.", 30);
+                    Dialogue.Say("shop.armorShop.05");
+                    Dialogue.Say("shop.armorShop.06");
+                    Dialogue.Say("shop.armorShop.07");
                     Console.ResetColor();
 
                     Console.WriteLine("\n1. 아이템 구매");
@@ -666,13 +656,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 죄송합니다, 각하! 명령을 잘 이해하지 못했습니다! 다시 말씀해주십시오!", 30);
+                        Dialogue.Say("shop.armorShop.08");
                         Console.ResetColor();
                     }
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...결정 못 했으면 이만 가게. 시간 없어.", 30);
+                        Dialogue.Say("shop.armorShop.09");
                         Console.ResetColor();
                     }
                     Console.ReadKey(); // 임시
@@ -743,15 +733,15 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText("[상점 주인] 충성! 각하! 해당 방어구는 이미 지급 완료되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 추가 장비가 필요하시면 말씀해주십시오!", 30);
+                            Dialogue.Say("shop.armorBuy.01");
+                            Dialogue.Say("shop.armorBuy.02");
                             Console.ResetColor();
                         }
                         else
                         {
                             Console.ForegroundColor = ConsoleColor.DarkGreen;
-                            Game.Instance.TypeText("[상점 주인] ...그건 이미 자네 옷장 어딘가에 처박혀 있을 텐데.", 30);
-                            Game.Instance.TypeText("[상점 주인] 뭘 또 사려는 건가?", 30);
+                            Dialogue.Say("shop.armorBuy.03");
+                            Dialogue.Say("shop.armorBuy.04");
                             Console.ResetColor();
                         }
                         Console.ReadKey();
@@ -770,16 +760,16 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText($"[상점 주인] 충성! 각하! {item.Name} 방어구가 성공적으로 지급되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 최고급 방어구로 각하의 안전을 보장하겠습니다!", 30);
+                            Dialogue.Say("shop.armorBuy.05", 30, item.Name);
+                            Dialogue.Say("shop.armorBuy.06");
                             Console.ResetColor();
                             Console.WriteLine($"\n({item.Name} 지급 완료)");
                         }
                         else
                         {
                             Console.ForegroundColor = ConsoleColor.DarkGreen;
-                            Game.Instance.TypeText($"[상점 주인] ...{item.Name}. 그래, 조금이라도 더 버텨 보시게.", 30);
-                            Game.Instance.TypeText("[상점 주인] 어차피 뚫릴 갑옷이지만... 없는 것보단 낫겠지.", 30);
+                            Dialogue.Say("shop.armorBuy.07", 30, item.Name);
+                            Dialogue.Say("shop.armorBuy.08");
                             Console.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
@@ -789,8 +779,8 @@ namespace TeamRpg
                     {
                         Console.Clear();
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...맨몸으로 버틸 셈인가? 아니면 돈이 없는 건가?", 30);
-                        Game.Instance.TypeText("[상점 주인] 구걸은 여기서 통하지 않아.", 30);
+                        Dialogue.Say("shop.armorBuy.09");
+                        Dialogue.Say("shop.armorBuy.10");
                         Console.ResetColor();
                         Console.ReadKey();
                         continue;
@@ -802,13 +792,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 죄송합니다, 각하! 올바른 번호를 선택해주십시오!", 30);
+                        Dialogue.Say("shop.armorBuy.11");
                         Console.ResetColor();
                     }
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...내 시간 뺏지 말고 숫자나 제대로 입력하게.", 30);
+                        Dialogue.Say("shop.armorBuy.12");
                         Console.ResetColor();
                     }
                     Console.ReadKey();
@@ -842,13 +832,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 현재 반납 가능한 방어구가 없습니다!", 30);
-                        Game.Instance.TypeText("[상점 주인] 필요하신 장비가 있으시면 즉시 말씀해주십시오!", 30);
+                        Dialogue.Say("shop.armorSell.01");
+                        Dialogue.Say("shop.armorSell.02");
                         Console.ResetColor();
                     }
                     else
                     {
-                        Console.WriteLine("비었소. 마음도, 가방도. 지금은 돌아가시오.");
+                        Dialogue.Say("shop.counter.01", 0);
                     }
                     Console.ReadKey();
                     return;
@@ -896,14 +886,14 @@ namespace TeamRpg
                             if (player.Job == "육군 이등별")
                             {
                                 Console.ForegroundColor = ConsoleColor.Green;
-                                Game.Instance.TypeText("[상점 주인] 충성! 각하! 현재 착용 중인 방어구는 반납이 어렵습니다!", 30);
-                                Game.Instance.TypeText("[상점 주인] 먼저 장비를 해제해주시기 바랍니다!", 30);
+                                Dialogue.Say("shop.armorSell.03");
+                                Dialogue.Say("shop.armorSell.04");
                                 Console.ResetColor();
                             }
                             else
                             {
-                                Console.WriteLine("몸에 붙어 있는 걸 파는 자는… 아직 결심이 덜 선 거요.");
-                                Console.WriteLine("아직 자네가 버릴 준비가 안 된 것 같군. 나중에 다시 말하시오.");
+                                Dialogue.Say("shop.counter.02", 0);
+                                Dialogue.Say("shop.counter.03", 0);
                             }
                             Console.ReadKey();
                             continue;
@@ -916,15 +906,15 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText($"[상점 주인] 충성! 각하! {sellitem.Name} 방어구가 성공적으로 반납되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 다른 장비로 교체를 원하시면 말씀해주십시오!", 30);
+                            Dialogue.Say("shop.armorSell.05", 30, sellitem.Name);
+                            Dialogue.Say("shop.armorSell.06");
                             Console.ResetColor();
                             Console.WriteLine($"\n({sellitem.Name} 반납 완료)");
                         }
                         else
                         {
                             Console.WriteLine($"({sellitem.Name}을(를) {sellgold} Gold에 판매했습니다.)");
-                            Console.WriteLine("이걸 판다고 과거가 사라지진 않소.");
+                            Dialogue.Say("shop.counter.04", 0);
                         }
                         Console.ReadKey();
                     }
@@ -933,12 +923,12 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText("[상점 주인] 충성! 각하! 올바른 번호를 선택해주십시오!", 30);
+                            Dialogue.Say("shop.armorSell.07");
                             Console.ResetColor();
                         }
                         else
                         {
-                            Console.WriteLine("이런 자들 때문에 시간만 낭비되는 거지.");
+                            Dialogue.Say("shop.counter.05", 0);
                         }
                         Console.ReadKey();
                     }
@@ -948,12 +938,12 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 올바른 형식으로 입력해주십시오!", 30);
+                        Dialogue.Say("shop.armorSell.08");
                         Console.ResetColor();
                     }
                     else
                     {
-                        Console.WriteLine("숫자조차 제대로 못 고르는 자에겐, 거래란 무리요.");
+                        Dialogue.Say("shop.counter.06", 0);
                     }
                     Console.ReadKey();
                 }
@@ -970,13 +960,13 @@ namespace TeamRpg
                 if (player.Job == "육군 이등별")
                 {
                     Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.WriteLine("[나레이션] 상점 주인이 군대식 경례를 하며 바짝 얼어붙은 자세로 서 있다.");
+                    Dialogue.Say("shop.haberDasheryShop.01", 0);
                     Console.ResetColor();
 
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Game.Instance.TypeText("[상점 주인] 충성! 이등별 각하! 최고급 의료 보급품이 준비되어 있습니다!", 30);
-                    Game.Instance.TypeText("[상점 주인] 생존 키트, 응급 처치약, 에너지 보충제까지 완벽하게 갖추었습니다!", 30);
-                    Game.Instance.TypeText("[상점 주인] 특수부대 작전을 위한 모든 물자는 즉시 지급 가능합니다! 명령을 기다리겠습니다!", 30);
+                    Dialogue.Say("shop.haberDasheryShop.02");
+                    Dialogue.Say("shop.haberDasheryShop.03");
+                    Dialogue.Say("shop.haberDasheryShop.04");
                     Console.ResetColor();
 
                     Console.WriteLine("\n1. 보급품 지급받기");
@@ -986,9 +976,9 @@ namespace TeamRpg
                 else // 일반 직업 대사
                 {
                     Console.ForegroundColor = ConsoleColor.DarkGreen;
-                    Game.Instance.TypeText("[상점 주인] ...약이라. 이걸 찾는 걸 보니 상태가 말이 아니군 그래.", 30);
-                    Game.Instance.TypeText("[상점 주인] 연금술사들이 만든 수상한 물건들이지. 마시면... 글쎄, 뭐가 달라질지는 모르겠군.", 30);
-                    Game.Instance.TypeText("[상점 주인] 잠깐의 위안일 뿐이야. 결국엔 다시 고통스러워질 텐데.", 30);
+                    Dialogue.Say("shop.haberDasheryShop.05");
+                    Dialogue.Say("shop.haberDasheryShop.06");
+                    Dialogue.Say("shop.haberDasheryShop.07");
                     Console.ResetColor();
 
                     Console.WriteLine("\n1. 아이템 구매");
@@ -1009,13 +999,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 죄송합니다, 각하! 명령을 제대로 이해하지 못했습니다!", 30);
+                        Dialogue.Say("shop.haberDasheryShop.08");
                         Console.ResetColor();
                     }
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.DarkGreen;
-                        Game.Instance.TypeText("[상점 주인] ...필요 없으면 길 막지 말고 비키게.", 30);
+                        Dialogue.Say("shop.haberDasheryShop.09");
                         Console.ResetColor();
                     }
                     Console.ReadKey(); // 임시
@@ -1070,7 +1060,7 @@ namespace TeamRpg
                 }
                 else
                 {
-                    Console.Write("원하는 엘릭서를 말해보게... ");
+                    Console.Write(Dialogue.Text("shop.counter.07"));
                 }
 
                 // 상점 주인 혼잣말 시작
@@ -1099,23 +1089,23 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText($"[상점 주인] 충성! 각하! {item.Name} 보급품이 성공적으로 지급되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 특수 작전 수행에 최적화된 의약품입니다!", 30);
+                            Dialogue.Say("shop.haberdasheryBuy.01", 30, item.Name);
+                            Dialogue.Say("shop.haberdasheryBuy.02");
                             Console.ResetColor();
                             Console.WriteLine($"\n({item.Name} 지급 완료)");
                         }
                         else
                         {
                             Console.WriteLine($"{item.Name}를 구매했습니다!");
-                            Console.WriteLine("좋소. 그대의 생명을 조금은 연장시켜줄 테지.");
+                            Dialogue.Say("shop.counter.08", 0);
                         }
                         Console.ReadKey();
                     }
                     else
                     {
                         Console.Clear();
-                        Console.WriteLine("재산이란 허상이지. 하지만 이 허상 없이는… 아무것도 얻을 수 없소");
-                        Console.WriteLine("당신이 가진 건 욕망뿐인가 보오.");
+                        Dialogue.Say("shop.counter.09", 0);
+                        Dialogue.Say("shop.counter.10", 0);
                         Console.ReadKey();
                         continue;
                     }
@@ -1126,13 +1116,13 @@ namespace TeamRpg
                     {
                         Console.Clear();
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 정확한 보급품 번호를 선택해주십시오!", 30);
+                        Dialogue.Say("shop.haberdasheryBuy.03");
                         Console.ResetColor();
                     }
                     else
                     {
-                        Console.WriteLine("그런 번호는 목록에 없소. 당신이 본 게… 진짜였을까?");
-                        Console.WriteLine("그럴 여유는 없을 텐데.");
+                        Dialogue.Say("shop.counter.11", 0);
+                        Dialogue.Say("shop.counter.12", 0);
                     }
                     Console.ReadKey();
                     continue;
@@ -1165,13 +1155,13 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 현재 반납 가능한 보급품이 없습니다!", 30);
-                        Game.Instance.TypeText("[상점 주인] 필요하신 물자가 있으시면 즉시 말씀해주십시오!", 30);
+                        Dialogue.Say("shop.haberdasherySell.01");
+                        Dialogue.Say("shop.haberdasherySell.02");
                         Console.ResetColor();
                     }
                     else
                     {
-                        Console.WriteLine("비었소. 마음도, 가방도. 지금은 돌아가시오.");
+                        Dialogue.Say("shop.counter.01", 0);
                     }
                     Console.ReadKey();
                     return;
@@ -1218,13 +1208,13 @@ namespace TeamRpg
                             if (player.Job == "육군 이등별")
                             {
                                 Console.ForegroundColor = ConsoleColor.Green;
-                                Game.Instance.TypeText("[상점 주인] 충성! 각하! 현재 사용 중인 보급품은 반납이 어렵습니다!", 30);
+                                Dialogue.Say("shop.haberdasherySell.03");
                                 Console.ResetColor();
                             }
                             else
                             {
-                                Console.WriteLine("몸에 붙어 있는 걸 파는 자는… 아직 결심이 덜 선 거요.");
-                                Console.WriteLine("아직 자네가 버릴 준비가 안 된 것 같군. 나중에 다시 말하시오.");
+                                Dialogue.Say("shop.counter.02", 0);
+                                Dialogue.Say("shop.counter.03", 0);
                             }
                             Console.ReadKey();
                             continue;
@@ -1237,15 +1227,15 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText($"[상점 주인] 충성! 각하! {sellitem.Name} 보급품이 성공적으로 반납되었습니다!", 30);
-                            Game.Instance.TypeText("[상점 주인] 미사용 의약품은 다른 전투원들에게 지급하겠습니다!", 30);
+                            Dialogue.Say("shop.haberdasherySell.04", 30, sellitem.Name);
+                            Dialogue.Say("shop.haberdasherySell.05");
                             Console.ResetColor();
                             Console.WriteLine($"\n({sellitem.Name} 반납 완료)");
                         }
                         else
                         {
                             Console.WriteLine($"({sellitem.Name}을(를) {sellgold} Gold에 판매했습니다.)");
-                            Console.WriteLine("이걸 판다고 과거가 사라지진 않소.");
+                            Dialogue.Say("shop.counter.04", 0);
                         }
                         Console.ReadKey();
                     }
@@ -1254,12 +1244,12 @@ namespace TeamRpg
                         if (player.Job == "육군 이등별")
                         {
                             Console.ForegroundColor = ConsoleColor.Green;
-                            Game.Instance.TypeText("[상점 주인] 충성! 각하! 올바른 번호를 선택해주십시오!", 30);
+                            Dialogue.Say("shop.haberdasherySell.06");
                             Console.ResetColor();
                         }
                         else
                         {
-                            Console.WriteLine("이런 자들 때문에 시간만 낭비되는 거지.");
+                            Dialogue.Say("shop.counter.05", 0);
                         }
                         Console.ReadKey();
                     }
@@ -1269,12 +1259,12 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Game.Instance.TypeText("[상점 주인] 충성! 각하! 올바른 형식으로 입력해주십시오!", 30);
+                        Dialogue.Say("shop.haberdasherySell.07");
                         Console.ResetColor();
                     }
                     else
                     {
-                        Console.WriteLine("숫자조차 제대로 못 고르는 자에겐, 거래란 무리요.");
+                        Dialogue.Say("shop.counter.06", 0);
                     }
                     Console.ReadKey();
                 }
