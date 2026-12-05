@@ -17,6 +17,7 @@ internal static class Program
                 Console.Error.WriteLine("이 게임은 대화형 터미널이 필요합니다. Windows Terminal 또는 PowerShell에서 실행하세요.");
                 return 2;
             }
+            Console.InputEncoding = Encoding.UTF8;
             Console.Title = "Into the Abyss";
             FastText = args.Contains("--fast", StringComparer.OrdinalIgnoreCase);
             Music.Muted = args.Contains("--mute", StringComparer.OrdinalIgnoreCase);
