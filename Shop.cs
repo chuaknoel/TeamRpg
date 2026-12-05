@@ -71,8 +71,8 @@ namespace TeamRpg
 
                     Screen.ForegroundColor = ConsoleColor.Green;
                     Dialogue.Say("shop.shopMenu.02");
-                    Dialogue.Say("shop.shopMenu.03");
-                    Dialogue.Say("shop.shopMenu.04");
+                    Dialogue.Say("shop.shopMenu.03", 0);
+                    Dialogue.Say("shop.shopMenu.04", 0);
                     Screen.ResetColor();
                 }
                 else // 일반 직업인 경우 기존 대사
@@ -85,13 +85,13 @@ namespace TeamRpg
                     }
                     else
                     {
-                        Dialogue.Say("shop.shopMenu.06");
+                        Dialogue.Say("shop.shopMenu.06", 0);
                     }
 
                     // 공통 대사
-                    Dialogue.Say("shop.shopMenu.07");
-                    Dialogue.Say("shop.shopMenu.08");
-                    Dialogue.Say("shop.shopMenu.09");
+                    Dialogue.Say("shop.shopMenu.07", 0);
+                    Dialogue.Say("shop.shopMenu.08", 0);
+                    Dialogue.Say("shop.shopMenu.09", 0);
                 }
                 Screen.ResetColor();
 
@@ -102,7 +102,7 @@ namespace TeamRpg
                     Console.WriteLine("2. 방어구 창고");
                     Console.WriteLine("3. 보급품");
                     Console.WriteLine("4. 특수 작전 정보");
-                    Console.WriteLine("0. 복귀하기");
+                    Console.WriteLine("0. 복귀하기 (Esc)");
                 }
                 else
                 {
@@ -110,11 +110,11 @@ namespace TeamRpg
                     Console.WriteLine("2. 방어구 상점");
                     Console.WriteLine("3. 잡화 상점");
                     Console.WriteLine("4. 의뢰...? (낡은 전단지)");
-                    Console.WriteLine("0. 나가기");
+                    Console.WriteLine("0. 나가기 (Esc)");
                 }
 
                 Console.Write("\n선택: ");
-                string input = Screen.ReadChoice();
+                string input = Screen.ReadChoice(escapeAsBack: true);
 
                 if (input == "1")
                 {
@@ -141,16 +141,16 @@ namespace TeamRpg
                     if (player.Job == "육군 이등별")
                     {
                         Screen.ForegroundColor = ConsoleColor.Green;
-                        Dialogue.Say("shop.shopMenu.10");
-                        Dialogue.Say("shop.shopMenu.11");
-                        Dialogue.Say("shop.shopMenu.12");
+                        Dialogue.Say("shop.shopMenu.10", 0);
+                        Dialogue.Say("shop.shopMenu.11", 0);
+                        Dialogue.Say("shop.shopMenu.12", 0);
                         Screen.ResetColor();
                     }
                     else
                     {
                         // 기존 코드 유지
                         Screen.ForegroundColor = ConsoleColor.DarkGreen;
-                        Dialogue.Say("shop.shopMenu.13");
+                        Dialogue.Say("shop.shopMenu.13", 0);
                         Screen.ResetColor();
                     }
 
@@ -192,6 +192,10 @@ namespace TeamRpg
             this.items = items;
             this.player = player;
         }
+
+        private string PurchasePrice(Item item) =>
+            player.Job == "육군 이등별" ? "0 G (무료 지급)" : $"{item.Gold} G";
+
         public bool TryBuyPotion(Item item)
         {
             if (item.Type != JobOption.Potion || !items.Contains(item))
@@ -271,7 +275,7 @@ namespace TeamRpg
 
                     Console.WriteLine("\n1. 무기 지급받기");
                     Console.WriteLine("2. 무기 반납하기");
-                    Console.WriteLine("0. 돌아가기");
+                    Console.WriteLine("0. 돌아가기 (Esc)");
                 }
                 else // 일반 직업 대사
                 {
@@ -282,11 +286,11 @@ namespace TeamRpg
 
                     Console.WriteLine("\n1. 아이템 구매");
                     Console.WriteLine("2. 아이템 판매");
-                    Console.WriteLine("0. 돌아가기");
+                    Console.WriteLine("0. 돌아가기 (Esc)");
                 }
 
                 Console.Write("\n선택: ");
-                string input1 = Screen.ReadChoice();
+                string input1 = Screen.ReadChoice(escapeAsBack: true);
 
                 if (input1 == "1") { WeaponBuy(); }
                 else if (input1 == "2") { WeaponSell(); }
@@ -314,6 +318,9 @@ namespace TeamRpg
 
         public void WeaponBuy()
         {
+            bool RestrictedToAnotherJob(Item weapon) =>
+                player.Job != "육군 이등별" && weapon.Job != player.Job && weapon.Job != "공용";
+
             string currentPrompt = player.Job == "육군 이등별" ?
                 "\n지급받을 무기 번호: " : "\n구매할 아이템 번호: "; // 메시지 변경
 
@@ -345,8 +352,9 @@ namespace TeamRpg
                     Screen.ResetColor();
                     Console.Write($"| ");
                     Screen.ForegroundColor = ConsoleColor.Yellow;
-                    Console.Write($"{item.Gold + " G",-10}");
+                    Console.Write($"{PurchasePrice(item),-10}");
                     Screen.ResetColor();
+                    if (RestrictedToAnotherJob(item)) Console.Write($" [{item.Job} 전용]");
                     Console.WriteLine($"{(item.isBuy ? (player.Job == "육군 이등별" ? " [지급 완료]" : " [구매 완료]") : "")}");
                     Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Console.WriteLine($"   └ {item.Description}");
@@ -354,7 +362,7 @@ namespace TeamRpg
                     Console.WriteLine();
                 }
 
-                Console.WriteLine("0. 나가기");
+                Console.WriteLine("0. 나가기 (Esc)");
                 Console.Write(currentPrompt); // 저장된 프롬프트 출력
 
                 // IdleTalkAsync 시작하기
@@ -362,7 +370,7 @@ namespace TeamRpg
                 var idleTask = IdleTalkAsync(idleTalkTokenSource.Token);
 
                 // 사용자 입력 대기
-                string input = Screen.ReadChoice();
+                string input = Screen.ReadChoice(escapeAsBack: true);
 
                 // 사용자 입력 후 IdleTalkAsync 취소
                 idleTalkTokenSource.Cancel();
@@ -391,24 +399,17 @@ namespace TeamRpg
                             Dialogue.Say("shop.weaponBuy.04");
                             Screen.ResetColor();
                         }
-                        Console.ReadKey(); // 임시
-                        continue;
                     }
-
-                    if ((item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin) &&
-                        item.Job != player.Job && item.Job != "공용" && player.Job != "육군 이등별") // 육군 이등별은 모든 무기 사용 가능
+                    else if (RestrictedToAnotherJob(item))
                     {
                         Screen.Clear();
                         Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.weaponBuy.05", 30, player.Job);
                         Dialogue.Say("shop.weaponBuy.06");
                         Screen.ResetColor();
-                        Console.ReadKey(); // 임시
-                        continue;
                     }
-
                     // 육군 이등별은 무기를 공짜로 받음
-                    if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
+                    else if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
                     {
                         Screen.Clear();
                         item.isBuy = true;
@@ -430,7 +431,6 @@ namespace TeamRpg
                             Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
-                        Console.ReadKey(); // 임시
                     }
                     else
                     {
@@ -439,8 +439,6 @@ namespace TeamRpg
                         Dialogue.Say("shop.weaponBuy.11");
                         Dialogue.Say("shop.weaponBuy.12");
                         Screen.ResetColor();
-                        Console.ReadKey(); // 임시
-                        continue;
                     }
                 }
                 else
@@ -458,9 +456,9 @@ namespace TeamRpg
                         Dialogue.Say("shop.weaponBuy.14");
                         Screen.ResetColor();
                     }
-                    Console.ReadKey(); // 임시
-                    continue;
                 }
+                Console.WriteLine("아무 키나 누르면 무기 목록으로 돌아갑니다.");
+                Console.ReadKey(intercept: true);
             }
         }
 
@@ -514,7 +512,7 @@ namespace TeamRpg
                         Console.WriteLine($"{i + 1}. {item.Name}  - 판매가: {item.Gold / 2} Gold");
                     }
                 }
-                Console.WriteLine("0. 나가기");
+                Console.WriteLine("0. 나가기 (Esc)");
 
                 // 직업에 따라 다른 프롬프트 표시
                 if (player.Job == "육군 이등별")
@@ -526,7 +524,7 @@ namespace TeamRpg
                     Console.Write("판매할 아이템 번호 입력: ");
                 }
 
-                string input = Screen.ReadChoice();
+                string input = Screen.ReadChoice(escapeAsBack: true);
 
                 if (int.TryParse(input, out int sellchoice))
                 {
@@ -627,7 +625,7 @@ namespace TeamRpg
 
                     Console.WriteLine("\n1. 방어구 지급받기");
                     Console.WriteLine("2. 방어구 반납하기");
-                    Console.WriteLine("0. 돌아가기");
+                    Console.WriteLine("0. 돌아가기 (Esc)");
                 }
                 else // 일반 직업 대사
                 {
@@ -639,11 +637,11 @@ namespace TeamRpg
 
                     Console.WriteLine("\n1. 아이템 구매");
                     Console.WriteLine("2. 아이템 판매");
-                    Console.WriteLine("0. 돌아가기");
+                    Console.WriteLine("0. 돌아가기 (Esc)");
                 }
 
                 Console.Write("\n선택: ");
-                string input1 = Screen.ReadChoice();
+                string input1 = Screen.ReadChoice(escapeAsBack: true);
 
                 if (input1 == "1") { ArmorBuy(); }
                 else if (input1 == "2") { ArmorSell(); }
@@ -698,7 +696,7 @@ namespace TeamRpg
                     Screen.ResetColor();
                     Console.Write($"| ");
                     Screen.ForegroundColor = ConsoleColor.Yellow;
-                    Console.Write($"{item.Gold + " G",-10}");
+                    Console.Write($"{PurchasePrice(item),-10}");
                     Screen.ResetColor();
                     Console.WriteLine($"{(item.isBuy ? (player.Job == "육군 이등별" ? " [지급 완료]" : " [구매 완료]") : "")}");
                     Screen.ForegroundColor = ConsoleColor.DarkGray;
@@ -707,7 +705,7 @@ namespace TeamRpg
                     Console.WriteLine();
                 }
 
-                Console.WriteLine("0. 나가기");
+                Console.WriteLine("0. 나가기 (Esc)");
                 Console.Write(currentPrompt);
 
                 // IdleTalkAsync 시작
@@ -715,7 +713,7 @@ namespace TeamRpg
                 var idleTask = IdleTalkAsync(idleTalkTokenSource.Token);
 
                 // 사용자 입력 대기
-                string input = Screen.ReadChoice();
+                string input = Screen.ReadChoice(escapeAsBack: true);
 
                 // 사용자 입력 후 IdleTalkAsync 취소
                 idleTalkTokenSource.Cancel();
@@ -743,14 +741,8 @@ namespace TeamRpg
                             Dialogue.Say("shop.armorBuy.04");
                             Screen.ResetColor();
                         }
-                        Console.ReadKey();
-                        continue;
                     }
-
-                    // 방어구는 직업 제한이 없으므로 해당 확인 생략
-
-                    // 육군 이등별은 방어구를 공짜로 받음
-                    if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
+                    else if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
                     {
                         Screen.Clear();
                         item.isBuy = true;
@@ -772,7 +764,6 @@ namespace TeamRpg
                             Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
-                        Console.ReadKey();
                     }
                     else
                     {
@@ -781,8 +772,6 @@ namespace TeamRpg
                         Dialogue.Say("shop.armorBuy.09");
                         Dialogue.Say("shop.armorBuy.10");
                         Screen.ResetColor();
-                        Console.ReadKey();
-                        continue;
                     }
                 }
                 else
@@ -800,9 +789,9 @@ namespace TeamRpg
                         Dialogue.Say("shop.armorBuy.12");
                         Screen.ResetColor();
                     }
-                    Console.ReadKey();
-                    continue;
                 }
+                Console.WriteLine("아무 키나 누르면 방어구 목록으로 돌아갑니다.");
+                Console.ReadKey(intercept: true);
             }
         }
 
@@ -856,7 +845,7 @@ namespace TeamRpg
                     }
                 }
 
-                Console.WriteLine("0. 나가기");
+                Console.WriteLine("0. 나가기 (Esc)");
 
                 // 직업에 따라 다른 프롬프트 표시
                 if (player.Job == "육군 이등별")
@@ -868,7 +857,7 @@ namespace TeamRpg
                     Console.Write("판매할 아이템 번호 입력: ");
                 }
 
-                string input = Screen.ReadChoice();
+                string input = Screen.ReadChoice(escapeAsBack: true);
 
                 if (int.TryParse(input, out int sellchoice))
                 {
@@ -970,7 +959,7 @@ namespace TeamRpg
 
                     Console.WriteLine("\n1. 보급품 지급받기");
                     Console.WriteLine("2. 보급품 반납하기");
-                    Console.WriteLine("0. 돌아가기");
+                    Console.WriteLine("0. 돌아가기 (Esc)");
                 }
                 else // 일반 직업 대사
                 {
@@ -982,11 +971,11 @@ namespace TeamRpg
 
                     Console.WriteLine("\n1. 아이템 구매");
                     Console.WriteLine("2. 아이템 판매");
-                    Console.WriteLine("0. 돌아가기");
+                    Console.WriteLine("0. 돌아가기 (Esc)");
                 }
 
                 Console.Write("\n선택: ");
-                string input1 = Screen.ReadChoice();
+                string input1 = Screen.ReadChoice(escapeAsBack: true);
 
                 if (input1 == "1") { haberdasheryBuy(); }
                 else if (input1 == "2") { haberdasherySell(); }
@@ -1014,10 +1003,9 @@ namespace TeamRpg
 
         private void haberdasheryBuy()
         {
+            Screen.Clear();
             while (true) // 아이템 구매 전용 루프
             {
-                Screen.Clear();
-
                 // 직업에 따라 다른 화면 표시
                 if (player.Job == "육군 이등별")
                 {
@@ -1046,11 +1034,11 @@ namespace TeamRpg
                 {
                     var item = potionItems[i];
                     Screen.ForegroundColor = ConsoleColor.White;
-                    Console.WriteLine($"{i + 1}. {item.Name} - {item.Gold}G");
+                    Console.WriteLine($"{i + 1}. {item.Name} - {PurchasePrice(item)}");
                     Console.WriteLine(item.Description);
                     Screen.ResetColor();
                 }
-                Console.WriteLine("0. 나가기");
+                Console.WriteLine("0. 나가기 (Esc)");
 
                 // 직업에 따라 다른 프롬프트 표시
                 if (player.Job == "육군 이등별")
@@ -1059,22 +1047,24 @@ namespace TeamRpg
                 }
                 else
                 {
-                    Console.Write(Dialogue.Text("shop.counter.07"));
+                    Console.WriteLine(Dialogue.Text("shop.counter.07"));
+                    Console.Write("구매할 물약 번호: ");
                 }
 
                 // 상점 주인 혼잣말 시작
                 idleTalkTokenSource = new CancellationTokenSource();
                 var idleTask = IdleTalkAsync(idleTalkTokenSource.Token);
 
-                string input = Screen.ReadChoice();
+                string? input = Screen.ReadChoice(escapeAsBack: true);
 
                 // 혼잣말 중지
                 idleTalkTokenSource.Cancel();
                 idleTask.Wait();
 
-                if (input == "0")
+                if (input == null || input == "0")
                     break;
 
+                Screen.Clear();
                 if (int.TryParse(input, out int choice) && choice >= 1 && choice <= potionItems.Count)
                 {
                     Item item = potionItems[choice - 1];
@@ -1082,9 +1072,6 @@ namespace TeamRpg
                     // 육군 이등별은 무료, 일반 직업은 골드 소비
                     if (TryBuyPotion(item))
                     {
-                        Screen.Clear();
-
-
                         if (player.Job == "육군 이등별")
                         {
                             Screen.ForegroundColor = ConsoleColor.Green;
@@ -1098,22 +1085,18 @@ namespace TeamRpg
                             Console.WriteLine($"{item.Name}를 구매했습니다!");
                             Dialogue.Say("shop.counter.08", 0);
                         }
-                        Console.ReadKey();
                     }
                     else
                     {
-                        Screen.Clear();
                         Dialogue.Say("shop.counter.09", 0);
                         Dialogue.Say("shop.counter.10", 0);
-                        Console.ReadKey();
-                        continue;
+                        Console.WriteLine($"{item.Name} 구매에 {item.Gold - player.Gold} G가 부족합니다.");
                     }
                 }
                 else
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Screen.Clear();
                         Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.haberdasheryBuy.03");
                         Screen.ResetColor();
@@ -1123,9 +1106,8 @@ namespace TeamRpg
                         Dialogue.Say("shop.counter.11", 0);
                         Dialogue.Say("shop.counter.12", 0);
                     }
-                    Console.ReadKey();
-                    continue;
                 }
+                Console.WriteLine();
             }
         }
 
@@ -1178,7 +1160,7 @@ namespace TeamRpg
                         Console.WriteLine($"{i + 1}. {item.Name}  - 판매가: {item.Gold / 2} G");
                     }
                 }
-                Console.WriteLine("0. 나가기");
+                Console.WriteLine("0. 나가기 (Esc)");
 
                 // 직업에 따라 다른 프롬프트 표시
                 if (player.Job == "육군 이등별")
@@ -1190,7 +1172,7 @@ namespace TeamRpg
                     Console.Write("판매할 아이템 번호 입력: ");
                 }
 
-                string input = Screen.ReadChoice();
+                string input = Screen.ReadChoice(escapeAsBack: true);
 
                 if (int.TryParse(input, out int sellchoice))
                 {

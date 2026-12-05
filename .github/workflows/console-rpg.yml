@@ -4,13 +4,30 @@ on:
   pull_request:
     branches: [test, develop, main]
   push:
-    branches: [test, develop]
+    branches: [test, develop, main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  player-package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: Windows 플레이어 ZIP 제작과 인수 테스트
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'TeamRpg-Windows.zip'
+          ./tools/Publish-Windows.ps1 -Dotnet (Get-Command dotnet).Source -OutputDirectory "$env:RUNNER_TEMP/player" -ZipPath $zip
+          ./tests/launcher-profile.ps1 -Launcher "$env:RUNNER_TEMP/player/Play.bat"
+          python tests/player_package.py $zip "$env:RUNNER_TEMP/package-play"
   release:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -42,3 +59,64 @@ jobs:
           dotnet build tests/season/SeasonRegression.csproj -c Release "-p:GamePublishDir=$env:RUNNER_TEMP/rpg-publish"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet tests/season/bin/Release/net8.0/SeasonRegression.dll
+      - name: 읽음 기록·저장 색인과 주민 부탁 회귀 검사
+        run: ./tests/aftertide-checks.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+      - name: M16 세 반납 기록에서 20장 완주 및 장면 카드 검사
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          foreach ($policy in 'token','witness','turn') {
+            $proof = Join-Path $env:RUNNER_TEMP "lantern-$policy"
+            python tests/lantern/campaign.py "$publish/TeamRpg.exe" $proof $policy --with-board
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          python tests/lantern/field_card.py $publish "$env:RUNNER_TEMP/lantern-token/chapter17.json"
+      - name: 20장 등 인계 세 갈래에서 26장 결말 및 재접속 검사
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          python tests/finale/continuity.py "$publish/Content"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/finale/field_card.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($policy in 'pier','raft','pass') {
+            $proof = Join-Path $env:RUNNER_TEMP "finale-$policy"
+            python tests/finale/campaign.py "$publish/TeamRpg.exe" $proof $policy
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: 기본 설정 첫 원정 1~26장과 이전 완결 저장 검사
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          python tests/firstplay/first_run.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/first-full"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Select-String -Quiet -SimpleMatch '음원 또는 출력 장치' "$env:RUNNER_TEMP/first-full/terminal.json") {
+            throw '선택형 배경 음악을 설치하지 않은 첫 실행에 장치 경고가 표시됐습니다.'
+          }
+          python tests/firstplay/next_chapter.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/first-next"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/cards.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/card_input.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($policy in 'pier','raft','pass') {
+            python tests/firstplay/returning.py "$publish/TeamRpg.exe" "tests/firstplay/fixtures/$policy.json" "$env:RUNNER_TEMP/first-return-$policy"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: M27 장비·상점·부탁 비교와 전투 재도전 플레이
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          python tests/firstplay/m27_friction.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-friction"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/weapon_listing.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-weapon-list"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/combat_retry.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-combat-retry"

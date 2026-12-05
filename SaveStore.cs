@@ -156,7 +156,7 @@ public sealed class SaveStore
         return Convert.ToHexString(SHA256.HashData(stream));
     }
 
-    private static RestoredGame Read(string path)
+    internal static RestoredGame Read(string path)
     {
         using var stream = File.OpenRead(path);
         if (stream.Length > MaxFileBytes)
@@ -178,8 +178,15 @@ public sealed class SaveStore
             !step.TryGetInt32(out _) || !hasConsent || consent.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)))
             throw new InvalidDataException("저장의 제3장 단계 또는 동의 항목이 없거나 형식이 잘못되었습니다.");
         bool hasSeason = world.TryGetProperty("season", out var season);
-        if (number >= 3 ? !hasSeason || season.ValueKind != JsonValueKind.Object : hasSeason)
+        if (hasSeason && (number < 3 || season.ValueKind != JsonValueKind.Object) || number == 3 && !hasSeason)
             throw new InvalidDataException("후속 장의 저장 데이터와 버전이 맞지 않습니다.");
+        bool hasRequests = world.TryGetProperty("requests", out var requests);
+        if (hasRequests && (number < 4 || requests.ValueKind != JsonValueKind.Object) || number == 4 && !hasRequests)
+            throw new InvalidDataException("주민 부탁 기록과 저장 버전이 맞지 않습니다.");
+
+        bool hasRoad = world.TryGetProperty("roadMeetings", out var road);
+        if (number == 5 ? !hasRoad || road.ValueKind != JsonValueKind.Object : hasRoad)
+            throw new InvalidDataException("길에서 만난 일과 저장 버전이 맞지 않습니다.");
 
         var snapshot = root.Deserialize<SaveSnapshot>(Json) ?? throw new InvalidDataException("빈 저장 파일입니다.");
         if (number == 1)

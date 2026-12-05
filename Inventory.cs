@@ -19,6 +19,7 @@ namespace TeamRpg
         }
         public void MainInventory()
         {
+            var messages = new List<string>();
             while (true)
             {
                 Screen.Clear();
@@ -31,8 +32,8 @@ namespace TeamRpg
                 if (nonPotionItems.Count == 0)
                 {
                     Console.WriteLine("아무것도없음");
-                    Console.WriteLine("엔터누르면계속");
-                    Console.ReadLine();
+                    Console.WriteLine("Enter 또는 Esc. 메인메뉴로");
+                    Screen.ReadChoice(escapeAsBack: true);
                     return;
                 }
 
@@ -68,26 +69,26 @@ namespace TeamRpg
 
                     Console.WriteLine($"{item.Name,-10}|{stat,-10}|{item.Description,-30}");
                 }
-                Console.WriteLine("0.메인메뉴");
-                Console.Write("장착·해제할 아이템 번호");
-                string? input = Console.ReadLine();
+                Console.WriteLine("0.메인메뉴 (Esc)");
+                foreach (string message in messages) Console.WriteLine(message);
+                messages.Clear();
+                Console.Write("장착·해제할 아이템 번호: ");
+                string? input = Screen.ReadChoice(escapeAsBack: true)?.Trim();
 
-                if (input == "0") return;
+                if (input == null || input == "0") return;
 
                 if (int.TryParse(input, out var index) && index >= 1 && index <= nonPotionItems.Count)
                 {
                     Item selected = nonPotionItems[index - 1];
                     if (player.IsEquipped(selected))
-                        player.UnequipItem(selected);
-                    else if (!player.EquipItem(selected))
-                        Console.WriteLine("이 장비를 사용할 수 없습니다.");
+                        player.UnequipItem(selected, messages.Add);
+                    else if (!player.EquipItem(selected, messages.Add))
+                        messages.Add("이 장비를 사용할 수 없습니다.");
                 }
                 else
                 {
-                    Console.WriteLine("다시 입력하세요");
+                    messages.Add("표시된 번호를 입력하세요.");
                 }
-                Console.WriteLine("엔터 누르면 계속");
-                Console.ReadLine();
             }
         }
     }

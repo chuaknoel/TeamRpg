@@ -42,9 +42,12 @@ namespace TeamRpg
         private readonly ChapterTwoProgress chapterTwo = new();
         private readonly ChapterThreeProgress chapterThree = new();
         private SeasonJourney season = new();
+        private RequestJournal requests = new();
+        private RoadJournal road = new();
         private string? saveWarning;
+        private string? returnNotice;
         private Action? nextField;
-        private Action? retryField;
+        private (Action Open, string? Dungeon)? retryField;
 
         private Random random;       // 랜덤 요소를 위한 난수 생성기
 
@@ -87,7 +90,12 @@ namespace TeamRpg
             isRunning = true;
 
             // 게임 시작 화면 표시
-            encounters = EncounterCatalog.Load(GameContentPath.For("monsters.json"));
+            encounters = EncounterCatalog.LoadShipped();
+            foreach (var book in SeasonCatalog.Load().Values)
+            foreach (var node in book.Nodes.Values)
+            foreach (var choice in node.Choices)
+                if (choice.Battle is string id && !encounters.HasEncounter(id))
+                    throw new InvalidDataException($"{book.Number}장 {node.Title} · 정의되지 않은 조우 '{id}'");
             registry = new DispatchRegistry(saveStore);
             DisplayStartScreen();
 
@@ -187,11 +195,17 @@ namespace TeamRpg
             // 스토리 스킵 옵션 추가
             Screen.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("\n'G'키를 누르면 일반 직업의 과거 이야기를 건너뜁니다. 칙서는 이어서 진행됩니다.");
+            Console.WriteLine("Q. 칙서 요약을 들고 정착지로 바로 가기");
             Screen.ResetColor();
-            Console.WriteLine("아무 키나 누르세요...");
+            Console.WriteLine("Enter. 직업 이야기부터 읽기   Space. 읽는 중인 단락 바로 펼치기");
 
             // 키 입력 확인
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
+            if (keyInfo.Key == ConsoleKey.Q || keyInfo.KeyChar == 'ㅂ')
+            {
+                quickArrival = true;
+                return;
+            }
 
             // 입력된 키의 문자를 확인 - 영문 'G', 'g' 또는 한글 'ㅎ' 확인
             bool skipStory = (keyInfo.Key == ConsoleKey.G || keyInfo.KeyChar == 'g' || keyInfo.KeyChar == 'G' || keyInfo.KeyChar == 'ㅎ') && (job != "육군 이등별");
@@ -301,6 +315,8 @@ namespace TeamRpg
         private void InitializeGameObjects(RestoredGame? restored = null)
         {
             season = new SeasonJourney(restored?.World.Season);
+            road = new RoadJournal(restored?.World.RoadMeetings);
+            requests = new RequestJournal(restored?.World.Requests) { Road = road, CurrentChapter = () => season.State?.Chapter ?? 4 };
             var progress = restored?.Campaign ?? new CampaignProgress();
             var book = new FieldCasebook();
             if (restored != null)
@@ -381,7 +397,7 @@ namespace TeamRpg
                     InitializeGameObjects(restored);
                     Console.WriteLine(message);
                     Console.WriteLine($"{player.Name} · {player.Job} Lv.{player.Level}의 기록에서 이어갑니다.");
-                    nextField = OpenCurrentField;
+                    nextField = MainEnding.For(season.State) == null ? OpenCurrentField : null;
                     return true;
                 }
                 Console.WriteLine(message);
@@ -392,12 +408,14 @@ namespace TeamRpg
             return true;
         }
 
+        private WorldCheckpoint CurrentWorld() =>
+            new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
+                Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
+                chapterThree.Step, chapterThree.GuideConsent, season.State, requests.Snapshot) { RoadMeetings = road.Snapshot };
+
         private bool SaveSession(out string message)
         {
-            var world = new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
-                Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
-                chapterThree.Step, chapterThree.GuideConsent, season.State);
-            bool ok = saveStore.TrySave(player, items, world, out message);
+            bool ok = saveStore.TrySave(player, items, CurrentWorld(), out message);
             saveWarning = ok ? null : message;
             return ok;
         }
@@ -406,14 +424,54 @@ namespace TeamRpg
 
         private void OpenExpedition()
         {
-            retryField = OpenExpedition;
-            SeasonConsole.Open(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
-                () => SaveSession(out _), FightEncounter, (id, line) => Dialogue.Show(id, line));
+            retryField = (OpenExpedition, null);
+            SaveSnapshot? beforeBattle = null;
+            bool Fight(string encounter)
+            {
+                beforeBattle = SaveSnapshot.Capture(player, items, CurrentWorld());
+                if (FightEncounter(encounter)) return true;
+                // 패배는 안전 지점 재도전 화면에서 처리한다.
+                beforeBattle = null;
+                return false;
+            }
+            bool SaveResult()
+            {
+                if (!SaveSession(out string message))
+                {
+                    Console.WriteLine(message);
+                    return false;
+                }
+                beforeBattle = null;
+                return true;
+            }
+            try
+            {
+                SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
+                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents, VisitRequestBoard,
+                    road.Hint, chapter => road.Open(chapter, player, SaveResult),
+                    (chapter, completed) => RoadRequests.Notice(road, requests, chapter, completed));
+            }
+            finally
+            {
+                if (beforeBattle != null)
+                {
+                    InitializeGameObjects(beforeBattle.Restore());
+                    returnNotice = "전투 결과를 저장하지 못해 전투 전 물품과 능력치로 돌아왔습니다.";
+                }
+            }
         }
+
+        private void VisitResidents(int completed, IReadOnlyDictionary<string,string> facts, string? name = null)
+        {
+            TownVoices.Conversations(completed, facts, requests, () => SaveSession(out _), name?.Trim(), road);
+        }
+
+        private void VisitRequestBoard(int completed, IReadOnlyDictionary<string,string> facts) =>
+            ResidentRequests.OpenBoard(completed, facts, requests, () => SaveSession(out _));
 
         private string CurrentGoal() => Chapter.Progress.Stage switch
         {
-            CampaignStage.Available => "상점 연락 창구 · 마지막 점호 의뢰 받기",
+            CampaignStage.Available => "상점 연락 창구에서 ‘마지막 점호’ 의뢰 받기",
             CampaignStage.Accepted => "여관 · 귀환 장부 확인",
             CampaignStage.LedgerRead => "쉬운 던전 · 갈고리 표식 조사",
             CampaignStage.TagFound => "상점 연락 창구 · 관측패를 누구에게 맡길지 정하기",
@@ -425,14 +483,21 @@ namespace TeamRpg
                 2 => "수로 · 안쪽 사람들과 빗장 열기",
                 _ => "귀환길 · 길잡이에게 공개할 범위 묻기"
             },
+            _ when season.NextBook is {} next => $"제{next.Number}장 · {next.Title}의 첫 현장으로",
             _ => SeasonConsole.Goal(season, chapterThree.Step)
         };
 
         private void OpenCurrentField()
         {
             string last = season.State != null ? SeasonConsole.CheckpointSummary(season)
-                : chapterThree.Step >= 3 ? "수문에서 길잡이와 일행 일곱을 데리고 나왔다."
+                : chapterThree.Step == 4 ? "길잡이에게 물어 전달할 범위를 확인했다."
+                : chapterThree.Step == 3 ? "수문에서 길잡이와 일행 일곱을 데리고 나왔다."
+                : chapterThree.Step == 2 ? "수로 반대편에서 길잡이가 보낸 응답을 확인했다."
+                : chapterThree.Step == 1 ? "닫힌 수로의 첫 통로를 건넜다."
                 : chapterTwo.Step == 4 ? "정착지 공고가 정정되어 수색이 다시 열렸다."
+                : chapterTwo.Step == 3 ? "관리인의 증언을 어떻게 남길지 결정했다."
+                : chapterTwo.Step == 2 ? "서고와 수로에서 두 증거를 확보했다."
+                : chapterTwo.Step == 1 ? (Chapter.Progress.Recipient == ReportTarget.Crown ? "서고에서 첫 증거를 확보했다." : "수로에서 첫 증거를 확보했다.")
                 : Chapter.Progress.Stage == CampaignStage.Completed ? "첫 보고를 마치고 열람증을 받았다."
                 : Chapter.Progress.Stage switch
                 {
@@ -447,17 +512,19 @@ namespace TeamRpg
             {
                 case CampaignStage.Available:
                 case CampaignStage.TagFound:
-                    Chapter.VisitContact();
+                    Chapter.VisitContact(clear: false);
                     return;
                 case CampaignStage.Accepted:
                 case CampaignStage.LedgerRead:
                     bool ledger = Chapter.Progress.Stage == CampaignStage.Accepted;
                     Console.WriteLine(ledger ? "1. 귀환 장부를 펼친다" : "1. 쉬운 던전 조사를 시작한다");
                     Console.WriteLine("0. 정착지로 돌아가기");
+                    Console.WriteLine(OpeningCards.Hint);
+                    var field = OpeningCards.FromSave(CurrentWorld(), player.Job);
                     while (true)
                     {
                         Console.Write("선택: ");
-                        string? input = Screen.ReadChoice();
+                        string? input = OpeningCards.Read(field);
                         if (input == null || input == "0") return;
                         if (input == "1") break;
                         Console.WriteLine("표시된 번호를 입력하세요.");
@@ -472,7 +539,7 @@ namespace TeamRpg
             }
             if (chapterTwo.Step < 4) VisitSecondChapter();
             else if (chapterThree.Step < 4)
-                ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint);
+                VisitThirdChapter();
             else OpenExpedition();
         }
 
@@ -481,18 +548,28 @@ namespace TeamRpg
             Console.WriteLine("전투에서 쓰거나 얻은 물품과 경험치는 마지막 저장 시점으로 돌아갑니다.");
             while (true)
             {
+                bool available = saveStore.TryLoad(out var restored, out var message);
+                if (available && restored != null)
+                {
+                    string destination = retryField?.Dungeon is string dungeon
+                        ? $"{dungeon} · 같은 난이도의 전투를 다시 시작합니다."
+                        : SeasonConsole.RetryLocation(new SeasonJourney(restored.World.Season)) + " · 현장에서 행동을 다시 고릅니다.";
+                    Console.WriteLine($"재도전 위치 · {destination}");
+                    Console.WriteLine($"복원할 상태 · HP {restored.Player.Health}/{restored.Player.MaxHealth} · MP {restored.Player.Mana}/{restored.Player.MaxMana}");
+                }
+                else Console.WriteLine(message);
                 Console.WriteLine("1. 마지막 안전 기록에서 재도전    2. 같은 기록의 정착지로    0. 종료");
                 string? choice = Screen.ReadChoice();
                 if (choice == null || choice == "0") { isRunning = false; return; }
-                if (choice is not ("1" or "2")) continue;
-                if (!saveStore.TryLoad(out var restored, out var message) || restored == null)
+                if (choice is not ("1" or "2"))
                 {
-                    Console.WriteLine(message);
+                    Console.WriteLine("1은 재도전, 2는 정착지, 0은 종료입니다.");
                     continue;
                 }
+                if (!available || restored == null) continue;
                 InitializeGameObjects(restored);
                 Console.WriteLine($"마지막으로 확인한 목표 · {CurrentGoal()}");
-                nextField = choice == "1" ? retryField ?? OpenCurrentField : null;
+                nextField = choice == "1" ? retryField?.Open ?? OpenCurrentField : null;
                 return;
             }
         }
@@ -500,13 +577,28 @@ namespace TeamRpg
         private void VisitSecondChapter()
         {
             int lastStep = chapterTwo.Step;
-            ChapterTwoConsole.Open(chapterTwo, Chapter.Progress, () =>
+            bool continueSearch = ChapterTwoConsole.Open(chapterTwo, Chapter.Progress, () =>
             {
                 if (lastStep == 3 && chapterTwo.Step == 4 && player.Job != "육군 이등별")
                     player.EarnExperience(20);
                 lastStep = chapterTwo.Step;
                 Checkpoint();
             });
+            if (continueSearch && CanContinueFromCheckpoint()) VisitThirdChapter();
+        }
+
+        private void VisitThirdChapter()
+        {
+            if (ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint) &&
+                CanContinueFromCheckpoint())
+                OpenExpedition();
+        }
+
+        private bool CanContinueFromCheckpoint()
+        {
+            if (saveWarning == null || SaveSession(out _)) return true;
+            Console.WriteLine($"[저장 실패] {saveWarning}");
+            return false;
         }
 
         private string NextChapterGoal()
@@ -543,9 +635,13 @@ namespace TeamRpg
                 DisplayMainMenu();
 
                 // 사용자 선택에 따라 처리
-                string? choice = Screen.ReadChoice();
-                if (choice == null) return;
-                ProcessMainMenuChoice(choice);
+                while (true)
+                {
+                    string? choice = Screen.ReadChoice();
+                    if (choice == null) return;
+                    if (ProcessMainMenuChoice(choice)) break;
+                    Console.Write("선택: ");
+                }
                 if (isRunning && player.Health > 0)
                     Checkpoint();
 
@@ -558,6 +654,7 @@ namespace TeamRpg
         }
 
         // 메인 메뉴 표시 메서드
+        private bool quickArrival;
         private bool isFirstTimeInMainMenu = true; // 메인 메뉴 첫 방문 여부 추적
 
         // DisplayMainMenu 메서드 수정
@@ -569,7 +666,13 @@ namespace TeamRpg
             Screen.Clear();
 
             // 첫 방문 시에만 상세한 설명 출력
-            if (isFirstTimeInMainMenu)
+            if (quickArrival)
+            {
+                Dialogue.Say("arrival.brief", 0);
+                quickArrival = false;
+                isFirstTimeInMainMenu = false;
+            }
+            else if (isFirstTimeInMainMenu)
             {
                 // 직업 확인하여 다른 메시지 출력
                 if (player.Job == "육군 이등별")
@@ -610,111 +713,84 @@ namespace TeamRpg
             }
             Screen.ResetColor(); // 색상 초기화
 
-            // 분위기 묘사 후 메인 메뉴 타이틀 표시
+            bool army = player.Job == "육군 이등별";
             Screen.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("========================================");
-
-            // 직업에 따라 다른 타이틀 표시
-            if (player.Job == "육군 이등별")
-            {
-                Console.WriteLine("          제1원정대 군사 통제구역         ");
-            }
-            else
-            {
-                Console.WriteLine("            제1원정대 정착지            ");
-            }
-
-            Console.WriteLine("========================================");
+            Console.WriteLine(army ? "[제1원정대 군사 통제구역]" : "[제1원정대 정착지]");
             Screen.ResetColor();
-
-            // 플레이어 기본 정보 간단 표시
-            Console.WriteLine($"\n{player.Name} ({player.Job}) | 체력: {player.Health}/{player.MaxHealth} | 골드: {player.Gold}G");
-
-            // 메뉴 옵션 표시 (직업에 따라 다른 표현 사용)
-            Console.WriteLine("\n원하시는 행동을 선택하세요:");
-
-            if (player.Job == "육군 이등별")
+            Console.WriteLine($"{player.Name} ({player.Job}) | 체력: {player.Health}/{player.MaxHealth} | 골드: {player.Gold}G");
+            if (saveWarning != null) Console.WriteLine($"[저장 실패] {saveWarning}");
+            if (returnNotice != null)
             {
-                Console.WriteLine("1. 작전 상태 확인");
-                Console.WriteLine("2. 장비 점검");
-                Console.WriteLine("3. 군수품 보급소");
-                Console.WriteLine("4. 작전 구역 진입");
-                Console.WriteLine("5. 숙영지 이동");
-                Console.WriteLine("6. 야전수첩");
-                Console.WriteLine("7. 제2장 · 두 가지 필체");
-                Console.WriteLine("8. 현재 기록 저장");
-                Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
-                Console.WriteLine("0. 임무 종료");
+                Console.WriteLine(returnNotice);
+                returnNotice = null;
+            }
+            if (battle.LastSummary != null) Console.WriteLine($"최근 전투 · {battle.LastSummary}");
+            Console.WriteLine("원하시는 행동을 선택하세요:");
+            var ending = MainEnding.For(season.State);
+            if (ending != null)
+            {
+                Console.WriteLine($"본편 완료 · 〈{ending.Title}〉");
+                Console.WriteLine("E. 결말과 크레디트 다시 보기   12. 주민 부탁 보기");
+            }
+            else if (Chapter.Progress.Stage == CampaignStage.Available)
+                Console.WriteLine("12. 첫 의뢰 받으러 가기 · 상점 연락 창구에서 ‘마지막 점호’ 수락");
+            else
+                Console.WriteLine(season.NextBook is {} nextBook ? $"12. 다음 장으로 · 제{nextBook.Number}장 {nextBook.Title}"
+                    : $"12. 지금 할 일로 · {CurrentGoal()}");
+            if (army)
+            {
+                Console.WriteLine("1. 작전 상태 확인   2. 장비 점검   3. 군수품 보급소");
+                Console.WriteLine("4. 작전 구역 진입   5. 숙영지 이동   6. 야전수첩");
             }
             else
             {
-                Console.WriteLine("1. 상태 보기");
-                Console.WriteLine("2. 인벤토리");
-                Console.WriteLine("3. 상점");
-                Console.WriteLine("4. 던전 입장");
-                Console.WriteLine("5. 여관 가기");
-                Console.WriteLine("6. 야전수첩");
-                Console.WriteLine("7. 제2장 · 두 가지 필체");
-                Console.WriteLine("8. 현재 기록 저장");
-                Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
-                Console.WriteLine("0. 게임 종료");
+                Console.WriteLine("1. 상태 보기   2. 인벤토리   3. 상점");
+                Console.WriteLine("4. 던전 입장   5. 여관 가기   6. 야전수첩");
             }
-
-            if (saveWarning != null)
-                Console.WriteLine($"[저장 실패] {saveWarning}");
-            if (battle.LastSummary != null)
-                Console.WriteLine($"최근 전투 · {battle.LastSummary}");
-            if (chapterThree.Step == 4)
-                Console.WriteLine($"10. 원정 계속 · {SeasonConsole.Goal(season, chapterThree.Step)}");
-            Console.WriteLine("11. 등록소 분실물함 살피기");
-            Console.WriteLine($"12. 지금 할 일로 · {CurrentGoal()}");
-            Console.WriteLine("13. 표시 설정");
-            Console.WriteLine("14. 지나온 장 회고");
-            Console.Write("\n선택: ");
+            if (Chapter.Progress.Stage == CampaignStage.Completed) Console.WriteLine("7. 제2장 · 두 가지 필체");
+            if (chapterTwo.Step == 4) Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
+            if (chapterThree.Step == 4) Console.WriteLine(ending == null ? "10. 원정 계속" : "10. 마지막 현장 돌아보기");
+            Console.WriteLine("11. 등록소 분실물함 살피기   15. 주민과 대화   R. 주민 부탁");
+            Console.WriteLine("13. 표시 설정   14. 지나온 장 회고");
+            Console.WriteLine("P. 현재 원정의 장면 카드 열기");
+            Console.WriteLine(army ? "8. 현재 기록 저장   0. 임무 종료" : "8. 현재 기록 저장   0. 게임 종료");
+            Console.Write("선택: ");
         }
         private int secretCodeCount = 0;
         // 메인 메뉴 선택 처리 메서드 수정
-        private void ProcessMainMenuChoice(string choice)
+        private bool ProcessMainMenuChoice(string choice)
         {
+            if (choice.Trim().Equals("p", StringComparison.OrdinalIgnoreCase))
+            {
+                FieldCard.OpenSave(CurrentWorld(), player.Job);
+                return false;
+            }
             if (choice == "666")
             {
                 secretCodeCount++;
-
-                if (secretCodeCount >= 6)
-                {
-                    TrueEnding();
-                    return;
-                }
-                else
-                {
-
-                    Console.WriteLine();
-                    WaitForKeyPress();
-                    return;
-                }
+                if (secretCodeCount >= 6) TrueEnding();
+                else WaitForKeyPress();
+                return true;
             }
-            else
+            secretCodeCount = 0;
+            if (choice.Trim().Equals("e", StringComparison.OrdinalIgnoreCase) && MainEnding.For(season.State) != null)
             {
-                // 다른 숫자 입력 시 카운트 초기화
-                secretCodeCount = 0;
+                MainEnding.Show(season.State!, JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season),
+                    (key, line) => Dialogue.Show(key, line));
+                Console.WriteLine("Enter. 정착지로 돌아가기");
+                Console.ReadLine();
+                return true;
             }
-            // 입력값이 숫자인지 확인
-            if (!int.TryParse(choice, out int choiceNum))
+            if (choice.Trim().Equals("r", StringComparison.OrdinalIgnoreCase))
             {
-                Screen.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("잘못된 입력입니다.");
-                Screen.ResetColor();
-                WaitForKeyPress();
-                return;
+                VisitRequestBoard(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
+                    JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season));
+                return true;
             }
-
-            if (choiceNum < 0 || choiceNum > 14)
+            if (!int.TryParse(choice, out int choiceNum) || choiceNum < 0 || choiceNum > 15)
             {
-                Screen.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("잘못된 선택입니다.");
-                Screen.ResetColor();
-                WaitForKeyPress();
-                return;
+                Console.WriteLine("화면에 표시된 번호를 입력하세요.");
+                return false;
             }
 
             // 이후 기존 switch 문과 동일
@@ -743,7 +819,7 @@ namespace TeamRpg
                     break;
 
                 case 6:
-                    Chapter.OpenJournal(NextChapterGoal(), () => ChapterThreeConsole.WriteJournal(chapterThree, chapterTwo));
+                    Chapter.OpenJournal(CurrentGoal(), NextChapterGoal(), () => ChapterThreeConsole.WriteJournal(chapterThree, chapterTwo));
                     break;
                 case 7:
                     VisitSecondChapter();
@@ -754,7 +830,7 @@ namespace TeamRpg
                     WaitForKeyPress();
                     break;
                 case 9:
-                    ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint);
+                    VisitThirdChapter();
                     break;
                 case 10:
                     if (chapterThree.Step == 4) OpenExpedition();
@@ -763,13 +839,28 @@ namespace TeamRpg
                 case 11:
                     OpenDispatchRegistry();
                     break;
-                case 12: OpenCurrentField(); break;
+                case 12:
+                    if (MainEnding.For(season.State) != null)
+                        VisitRequestBoard(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
+                            JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season));
+                    else if (season.NextBook is {} nextBook)
+                    {
+                        if (season.StartNext(nextBook, () => SaveSession(out _))) OpenExpedition();
+                        else Console.WriteLine("저장하지 못해 이전 장에 머뭅니다.");
+                    }
+                    else OpenCurrentField();
+                    break;
                 case 13: PlaySettings.Open(); break;
                 case 14: JourneyReview.Open(Chapter.Progress, chapterTwo, chapterThree, season); break;
+                case 15:
+                    VisitResidents(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
+                        JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season));
+                    break;
                 case 0: // 게임 종료
                     ConfirmExit();
                     break;
             }
+            return true;
         }
 
         // 던전 입장 메서드
@@ -859,11 +950,17 @@ namespace TeamRpg
 
         private void StartBattle(DungeonDifficulty difficulty)
         {
-            retryField = () =>
+            string destination = difficulty switch
+            {
+                DungeonDifficulty.Easy => "쉬운 던전",
+                DungeonDifficulty.Normal => "보통 던전",
+                _ => "어려운 던전"
+            };
+            retryField = (() =>
             {
                 StartBattle(difficulty);
                 if (player.IsAlive()) Checkpoint();
-            };
+            }, destination);
             string encounter = difficulty.ToString().ToLowerInvariant();
             if (FightEncounter(encounter) && difficulty == DungeonDifficulty.Easy)
                 Chapter.OnEasyVictory();
@@ -1299,8 +1396,6 @@ namespace TeamRpg
             // 키 입력 후 버퍼를 비웁니다
             if (!Program.FastText) ClearKeyboardBuffer();
 
-            // 약간의 지연 시간을 줍니다 (너무 빠른 연속 입력 방지)
-            if (!Program.FastText) System.Threading.Thread.Sleep(150);
         }
     }
 }

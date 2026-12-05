@@ -9,7 +9,7 @@ internal sealed record ChapterTwoText(string Title, Dictionary<string, string> S
     public static ChapterTwoText Load()
     {
         string path = Dialogue.Asset("chapter2.ko.json");
-        using var file = File.OpenRead(path);
+        using var file = GameContentPath.Open(path);
         return JsonSerializer.Deserialize<ChapterTwoText>(file, new JsonSerializerOptions(JsonSerializerDefaults.Web))
             ?? throw new InvalidDataException("두 번째 장 콘텐츠를 읽을 수 없습니다.");
     }
@@ -34,13 +34,13 @@ internal static class ChapterTwoConsole
         }
     }
 
-    public static void Open(ChapterTwoProgress progress, CampaignProgress campaign, Action checkpoint)
+    public static bool Open(ChapterTwoProgress progress, CampaignProgress campaign, Action checkpoint)
     {
         if (campaign.Stage != CampaignStage.Completed || campaign.Recipient is not ReportTarget firstReport)
         {
             Console.WriteLine(Dialogue.Text("chapter2.01"));
             Choose(Dialogue.Text("chapter2.02"));
-            return;
+            return false;
         }
 
         var story = ChapterTwoText.Load();
@@ -61,8 +61,8 @@ internal static class ChapterTwoConsole
                 var puzzle = story.GetPuzzle(station);
                 Console.WriteLine(station == "archive" ? Dialogue.Text("chapter2.03") : Dialogue.Text("chapter2.04"));
                 Dialogue.Show($"chapter2.{station}.clue", puzzle.Clue);
-                int answer = Choose(Dialogue.Text("chapter2.05"), puzzle.Options);
-                if (answer == 0) return;
+                int answer = OpeningCards.Choose(OpeningCards.Second(story, firstReport, progress.Step, progress.Verdict));
+                if (answer == 0) return false;
                 if (answer != puzzle.Correct)
                 {
                     Dialogue.Show($"chapter2.{station}.retry", puzzle.Retry);
@@ -77,22 +77,22 @@ internal static class ChapterTwoConsole
             else if (progress.Step == 2)
             {
                 Dialogue.Show("chapter2.testimony", $"\n[수로 관리인의 증언]\n{story.Scenes["testimony"]}");
-                int choice = Choose(Dialogue.Text("chapter2.06"), Dialogue.Text("chapter2.07"), Dialogue.Text("chapter2.08"));
-                if (choice == 0) return;
+                int choice = OpeningCards.Choose(OpeningCards.Second(story, firstReport, 2, null));
+                if (choice == 0) return false;
                 string verdict = choice == 1 ? "public" : "sealed";
                 Console.WriteLine(choice == 1 ? Dialogue.Text("chapter2.09") :
                     Dialogue.Text("chapter2.10"));
-                if (Choose(Dialogue.Text("chapter2.11"), Dialogue.Text("chapter2.12")) == 1 && progress.Decide(verdict))
+                var confirm = new OpeningCard("testimony", [Dialogue.Text(choice == 1 ? "chapter2.09" : "chapter2.10")],
+                    [Dialogue.Text("chapter2.12")], Dialogue.Text("chapter2.11"));
+                if (OpeningCards.Choose(confirm) == 1 && progress.Decide(verdict))
                     checkpoint();
             }
             else if (progress.Step == 3)
             {
                 Dialogue.Show($"chapter2.outcome.{progress.Verdict}", story.Scenes[progress.Verdict == "public" ? "publicOutcome" : "sealedOutcome"]);
                 Dialogue.Show("chapter2.correction", $"\n[정착지 공고판] {story.Scenes["correction"]}");
-                int choice = Choose(Dialogue.Text("chapter2.13"), Dialogue.Text("chapter2.14"),
-                    Dialogue.Text("chapter2.15"),
-                    Dialogue.Text("chapter2.16"));
-                if (choice == 0) return;
+                int choice = OpeningCards.Choose(OpeningCards.Second(story, firstReport, 3, progress.Verdict));
+                if (choice == 0) return false;
                 if (choice != 2)
                 {
                     Console.WriteLine(Dialogue.Text("chapter2.17"));
@@ -102,15 +102,16 @@ internal static class ChapterTwoConsole
                 {
                     ShowEpilogue(story, progress.Verdict);
                     checkpoint();
-                    Choose(Dialogue.Text("chapter2.18"));
-                    return;
+                    const string next = "제3장 · 이름 없는 길잡이";
+                    return Screen.ContinueToChapter(next, () => FieldCard.OpenOpening(
+                        OpeningCards.Second(story, firstReport, 4, progress.Verdict) with { Enter = next }));
                 }
             }
             else
             {
                 ShowEpilogue(story, progress.Verdict);
-                Choose(Dialogue.Text("chapter2.19"));
-                return;
+                OpeningCards.Choose(OpeningCards.Second(story, firstReport, 4, progress.Verdict));
+                return false;
             }
         }
     }

@@ -1,0 +1,70 @@
+{
+  "chapter": 17,
+  "default": {
+    "background": "workshop",
+    "portraits": [],
+    "ambience": "spindle"
+  },
+  "nodes": {
+    "west": {
+      "background": "west",
+      "portraits": [
+        "taeon"
+      ]
+    },
+    "loft": {
+      "background": "loft",
+      "portraits": [
+        "eunjo"
+      ]
+    },
+    "float": {
+      "background": "float",
+      "ambience": "landing-water",
+      "portraits": [
+        "taeon",
+        "sanha"
+      ]
+    },
+    "fitting": {
+      "background": "workshop",
+      "portraits": [
+        "eunjo",
+        "taeon"
+      ]
+    },
+    "done": {
+      "background": "workshop",
+      "portraits": [
+        "eunjo",
+        "taeon"
+      ]
+    },
+    "sample": {
+      "background": "workshop",
+      "portraits": [
+        "eunjo"
+      ]
+    }
+  },
+  "signals": [
+    {
+      "text": "반납 방식 · 짝패를 맞춰 같은 창구로",
+      "when": {
+        "c16.loan": "token"
+      }
+    },
+    {
+      "text": "반납 방식 · 본 사람이 기록하면 어느 창구에서나",
+      "when": {
+        "c16.loan": "witness"
+      }
+    },
+    {
+      "text": "반납 방식 · 두 창구를 오가는 반납함",
+      "when": {
+        "c16.loan": "turn"
+      }
+    }
+  ]
+}

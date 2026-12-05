@@ -1,0 +1,63 @@
+{
+  "chapter": 18,
+  "default": {
+    "background": "wash",
+    "portraits": [],
+    "ambience": "rinsing"
+  },
+  "nodes": {
+    "basin": {
+      "background": "wash",
+      "ambience": "landing-water",
+      "portraits": [
+        "seokdam"
+      ]
+    },
+    "frame": {
+      "background": "frame",
+      "portraits": [
+        "rahee"
+      ]
+    },
+    "backlight": {
+      "background": "backlight",
+      "portraits": [
+        "rahee",
+        "seokdam"
+      ]
+    },
+    "done": {
+      "background": "wash",
+      "portraits": [
+        "rahee",
+        "seokdam"
+      ]
+    },
+    "apron": {
+      "background": "wash",
+      "portraits": [
+        "rahee"
+      ]
+    }
+  },
+  "signals": [
+    {
+      "text": "지난 결정 · 맨발에 닿는 낮은 발판",
+      "when": {
+        "c17.treadle": "low"
+      }
+    },
+    {
+      "text": "지난 결정 · 신을 받치는 뒤축 받침",
+      "when": {
+        "c17.treadle": "heel"
+      }
+    },
+    {
+      "text": "지난 결정 · 뒤집어 높이를 바꾸는 발판",
+      "when": {
+        "c17.treadle": "flip"
+      }
+    }
+  ]
+}

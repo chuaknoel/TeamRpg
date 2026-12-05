@@ -10,16 +10,53 @@ internal static class Dialogue
     internal sealed record Script(Dictionary<string, string> Lines, Dictionary<string, Page[]> Pages);
     private static readonly Lazy<Script> script = new(Load);
     private static readonly Lazy<ReadHistory> history = new(() => new ReadHistory(ProfileDirectory()));
+    [ThreadStatic] private static Passage? passage;
 
-    public static string Asset(string filename)
+    public static string Asset(string filename) => GameContentPath.For(filename);
+
+    // 연속 즉시 출력에서만 모은다. 선택지나 타자 연출이 나오기 전에 화면과 이력을 함께 확정한다.
+    internal sealed class Passage : IDisposable
     {
-        string root = Path.GetDirectoryName(typeof(Dialogue).Assembly.Location) ?? AppContext.BaseDirectory;
-        return Path.Combine(root, "Content", filename);
+        private readonly Passage? previous;
+        private readonly StringBuilder text = new();
+        private readonly HashSet<string> newKeys = new(StringComparer.Ordinal);
+
+        internal Passage()
+        {
+            previous = passage;
+            previous?.Flush();
+            passage = this;
+        }
+
+        internal bool Contains(string key) => newKeys.Contains(key);
+
+        internal void Append(string line, string? newKey)
+        {
+            text.Append(line).Append(Console.Out.NewLine);
+            if (newKey != null) newKeys.Add(newKey);
+        }
+
+        internal void Flush()
+        {
+            if (text.Length == 0) return;
+            Console.Write(text.ToString());
+            text.Clear();
+            history.Value.RememberAll(newKeys);
+            newKeys.Clear();
+        }
+
+        public void Dispose()
+        {
+            try { Flush(); }
+            finally { passage = previous; }
+        }
     }
+
+    internal static Passage BeginPassage() => new();
 
     private static Script Load()
     {
-        using var file = File.OpenRead(Asset("dialogue.ko.json"));
+        using var file = GameContentPath.Open(Asset("dialogue.ko.json"));
         using var document = JsonDocument.Parse(file);
         foreach (string table in new[] { "lines", "pages" })
         {
@@ -60,6 +97,8 @@ internal static class Dialogue
     internal static string ReadKey(string id, string template, int revision) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{id}\0{revision}\0{template}")));
 
+    internal static bool WasShown(string id, string text) => history.Value.Contains(ReadKey(id, text, 1));
+
     internal static bool HasEncounter(string key) => history.Value.Contains(ReadKey("battle", key, 1));
     internal static void RememberEncounter(string key) => history.Value.Remember(ReadKey("battle", key, 1));
 
@@ -77,25 +116,36 @@ internal static class Dialogue
         return Render(id, text, text, delay, revision, ref expand);
     }
 
-    private static bool Render(string id, string template, string text, int delay, int revision, ref bool expand)
+    private static bool Render(string id, string template, string text, double delay, int revision, ref bool expand)
     {
         string key = ReadKey(id, template, revision);
-        bool fresh = !history.Value.Contains(key);
-        delay = PlaySettings.Current.TextSpeed switch { 1 => Math.Max(0, delay / 3), 2 => 0, _ => delay };
+        bool fresh = !history.Value.Contains(key) && passage?.Contains(key) != true;
+        delay = Math.Min(delay, Math.Min(10, 450.0 / Math.Max(text.Length, 1)));
+        delay = PlaySettings.Current.TextSpeed switch { 1 => delay / 3, 2 => 0, _ => delay };
         if (fresh && !expand && !Program.FastText && delay > 0 && !Console.IsInputRedirected && !Console.IsOutputRedirected)
         {
-            for (int i = 0; i < text.Length; i++)
+            passage?.Flush();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            int written = 0;
+            while (written < text.Length)
             {
                 if (Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.Spacebar)
                 {
                     expand = true;
-                    Console.Write(text[i..]);
+                    Console.Write(text[written..]);
                     break;
                 }
-                Console.Write(text[i]);
-                Thread.Sleep(delay);
+                int visible = Math.Min(text.Length, 1 + (int)(clock.Elapsed.TotalMilliseconds / delay));
+                Console.Out.Write(text.AsSpan(written, visible - written));
+                written = visible;
+                if (written < text.Length) Thread.Sleep(10);
             }
             Console.WriteLine();
+        }
+        else if (passage != null)
+        {
+            passage.Append(text, fresh ? key : null);
+            return fresh;
         }
         else Console.WriteLine(text);
         if (fresh) history.Value.Remember(key);
@@ -112,10 +162,15 @@ internal static class Dialogue
             if (!string.IsNullOrEmpty(page.Art)) Screen.Art(page.Art);
             bool expand = false;
             bool fresh = false;
-            foreach (var line in page.Lines)
+            int characters = page.Lines.Sum(id => Text(id).Length);
+            double delay = Math.Min(page.Delay, 1200.0 / Math.Max(characters, 1));
+            using (BeginPassage())
             {
-                var text = Text(line);
-                fresh |= Render(line, text, text, page.Delay, 1, ref expand);
+                foreach (var line in page.Lines)
+                {
+                    var text = Text(line);
+                    fresh |= Render(line, text, text, delay, 1, ref expand);
+                }
             }
             if (fresh && page.Title.Length > 0)
             {
@@ -130,10 +185,11 @@ internal sealed class ReadHistory
 {
     private readonly string path;
     private readonly HashSet<string> keys = new(StringComparer.Ordinal);
+    private readonly HashSet<string> pending = new(StringComparer.Ordinal);
 
     public ReadHistory(string directory)
     {
-        path = Path.Combine(directory, "read-lines.v1");
+        path = Path.Combine(Path.GetFullPath(directory), "read-lines.v1");
         try
         {
             if (File.Exists(path))
@@ -145,14 +201,27 @@ internal sealed class ReadHistory
 
     public bool Contains(string key) => keys.Contains(key);
 
-    public void Remember(string key)
+    public void Remember(string key) => RememberAll([key]);
+
+    internal void RememberAll(IEnumerable<string> completed)
     {
-        if (!keys.Add(key)) return;
+        foreach (var key in completed)
+            if (keys.Add(key)) pending.Add(key);
+        if (pending.Count == 0) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
-            stream.Write(Encoding.ASCII.GetBytes(key + "\n"));
+            using (var stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read))
+            {
+                // 중단된 마지막 행 뒤에 새 키가 붙지 않도록 레코드 경계를 복구한다.
+                if (stream.Length != 0)
+                {
+                    stream.Seek(-1, SeekOrigin.End);
+                    if (stream.ReadByte() != '\n') stream.WriteByte((byte)'\n');
+                }
+                stream.Write(Encoding.ASCII.GetBytes(string.Join('\n', pending) + "\n"));
+            }
+            pending.Clear();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

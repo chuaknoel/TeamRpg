@@ -1,0 +1,25 @@
+{
+  "chapter": 23,
+  "default": {
+    "background": "envelopes",
+    "portraits": [],
+    "ambience": "envelope-fold"
+  },
+  "nodes": {
+    "paper": {
+      "background": "envelopes",
+      "portraits": [
+        "idam"
+      ],
+      "ambience": "envelope-fold"
+    },
+    "box": {
+      "background": "return-box",
+      "portraits": [
+        "boeuni"
+      ],
+      "ambience": "envelope-fold"
+    }
+  },
+  "signals": []
+}

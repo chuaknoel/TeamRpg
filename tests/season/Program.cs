@@ -1,6 +1,7 @@
 using System.Reflection;
 using TeamRpg;
 
+using var profile = new FinaleChecks.IsolatedProfile();
 var open = typeof(SeasonJourney).Assembly.GetType("TeamRpg.SeasonConsole", true)!.GetMethod("Open")!;
 int passed = 0;
 foreach (var recipient in new[] { ReportTarget.Crown, ReportTarget.Family })
@@ -41,6 +42,7 @@ foreach (var report in new[] { "rollcall", "sealed" })
 Console.WriteLine($"4장 실제 콘솔 핸들러 · 공개 범위와 재방문 {passed}/8");
 
 var paths = Path.Combine(AppContext.BaseDirectory, "paths");
+var previousRoutes = new Dictionary<string,Dictionary<string,string>>();
 if (Directory.Exists(paths))
 foreach (string path in Directory.GetFiles(paths, "ch*.json").Order())
 {
@@ -52,7 +54,11 @@ foreach (string path in Directory.GetFiles(paths, "ch*.json").Order())
         var third = new ChapterThreeProgress();
         var who = route.Recipient == "crown" ? ReportTarget.Crown : ReportTarget.Family;
         third.Restore(4, route.Guide, 4, route.Verdict, who);
-        var journey = new SeasonJourney(new SeasonState(chapter, "start", route.Prior));
+        var prior = route.Prior ?? previousRoutes[route.Role];
+        var expectedState = route.Prior != null ? route.Expected : new Dictionary<string,string>(prior);
+        if (route.Prior == null)
+            foreach (var (key, value) in route.Expected) expectedState[key] = value;
+        var journey = new SeasonJourney(new SeasonState(chapter, "start", prior));
         var calls = new List<string>();
         var originalIn = Console.In;
         var originalOut = Console.Out;
@@ -69,11 +75,14 @@ foreach (string path in Directory.GetFiles(paths, "ch*.json").Order())
         }
         finally { Console.SetIn(originalIn); Console.SetOut(originalOut); }
         if (journey.State?.Node != "done" || !calls.SequenceEqual(route.Battles) ||
-            !route.Expected.OrderBy(p => p.Key).SequenceEqual(journey.State.Facts.OrderBy(p => p.Key)))
+            !expectedState.OrderBy(p => p.Key).SequenceEqual(journey.State.Facts.OrderBy(p => p.Key)))
             throw new Exception($"{chapter}장 {route.Role} · 경로 또는 저장 결과 불일치");
+        if (chapter == 26)
+            FinaleChecks.Run(open, route, third, who, prior, profile.DirectoryName);
+        previousRoutes[route.Role] = journey.State.Facts;
     }
     Console.WriteLine($"제{chapter}장 · 콘솔 선택 재생과 이전 장 기록 대조 {cases.Length}/{cases.Length}");
 }
 
-record PlayRoute(string Role, Dictionary<string,string> Prior, string Recipient, string Verdict, string Guide,
+record PlayRoute(string Role, Dictionary<string,string>? Prior, string Recipient, string Verdict, string Guide,
     int[] Commands, string[] Battles, Dictionary<string,string> Expected);

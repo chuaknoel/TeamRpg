@@ -1,0 +1,236 @@
+{
+  "notice": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "마지막 점호 전단",
+    "goal": "연락 창구에서 전단을 읽고 의뢰를 맡을지 결정하자.",
+    "set": {
+      "background": "shop-counter",
+      "portraits": [],
+      "ambience": "archive-pages"
+    }
+  },
+  "contact": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "연락 창구",
+    "goal": "수첩의 진행 기록을 확인하자.",
+    "set": {
+      "background": "shop-counter",
+      "portraits": [],
+      "ambience": "archive-pages"
+    }
+  },
+  "ledger": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "여관의 귀환 장부",
+    "goal": "주인에게 장부를 부탁하고 기록을 살펴보자.",
+    "set": {
+      "background": "field-ledger",
+      "portraits": [
+        "innkeeper"
+      ],
+      "ambience": "inn-hearth"
+    }
+  },
+  "duty-ledger": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "숙영지의 당직 장부",
+    "goal": "당직자와 함께 원본 장부의 흔적을 대조하자.",
+    "set": {
+      "background": "field-ledger",
+      "portraits": [],
+      "ambience": "archive-pages"
+    }
+  },
+  "approach": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "얕은 물가로 가는 길",
+    "goal": "쉬운 던전을 조사해 장부에서 본 표식을 찾자.",
+    "set": {
+      "background": "patrol",
+      "portraits": [],
+      "ambience": "landing-water"
+    }
+  },
+  "site": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "갈고리 표식",
+    "goal": "전투가 끝난 물가에서 젖은 바위를 살펴보자.",
+    "set": {
+      "background": "wet-rock",
+      "portraits": [],
+      "ambience": "landing-water"
+    }
+  },
+  "report": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "관측패를 건넬 자리",
+    "goal": "관측패를 먼저 보여 줄 곳을 고르자.",
+    "set": {
+      "background": "recipient-table",
+      "portraits": [],
+      "ambience": "archive-pages"
+    }
+  },
+  "crown": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "왕실에 건네는 관측패",
+    "goal": "세른과 함께 왕실 접수 기록을 확인하자.",
+    "set": {
+      "background": "recipient-table",
+      "portraits": [
+        "seren"
+      ],
+      "ambience": "archive-pages"
+    }
+  },
+  "family": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "가족에게 건네는 관측패",
+    "goal": "나루와 함께 관측패에 남은 매듭을 확인하자.",
+    "set": {
+      "background": "recipient-table",
+      "portraits": [
+        "naru"
+      ]
+    }
+  },
+  "journal": {
+    "chapter": "제1장 · 마지막 점호",
+    "title": "마지막 점호 야전수첩",
+    "goal": "지금까지 얻은 단서와 남은 조사를 확인하자.",
+    "set": {
+      "background": "pocketbook",
+      "portraits": [],
+      "ambience": "archive-pages"
+    }
+  },
+  "archive": {
+    "chapter": "제2장 · 두 가지 필체",
+    "title": "왕실 서고 · 필적 대조",
+    "goal": "세른과 함께 두 기록을 대조하자.",
+    "set": {
+      "background": "royal-files",
+      "portraits": [
+        "seren"
+      ],
+      "ambience": "archive-pages"
+    }
+  },
+  "canal": {
+    "chapter": "제2장 · 두 가지 필체",
+    "title": "메아리 수로 · 소리 대조",
+    "goal": "나루와 함께 수로에서 들린 소리와 남은 흔적을 확인하자.",
+    "set": {
+      "background": "canal",
+      "portraits": [
+        "naru"
+      ],
+      "ambience": "canal-drip"
+    }
+  },
+  "testimony": {
+    "chapter": "제2장 · 두 가지 필체",
+    "title": "수로 관리인의 증언",
+    "goal": "수로 관리인의 말을 듣고 증언을 남길 방식을 결정하자.",
+    "set": {
+      "background": "hearing",
+      "portraits": [
+        "seren",
+        "naru"
+      ],
+      "ambience": "archive-pages"
+    }
+  },
+  "correction": {
+    "chapter": "제2장 · 두 가지 필체",
+    "title": "정착지 공고판",
+    "goal": "수색 자료를 근거로 공고를 바로잡자.",
+    "set": {
+      "background": "board",
+      "portraits": [],
+      "ambience": "archive-pages"
+    }
+  },
+  "corrected": {
+    "chapter": "제2장 · 두 가지 필체",
+    "title": "다시 열린 수색",
+    "goal": "정정한 공고와 수색 길을 확인하자.",
+    "set": {
+      "background": "board",
+      "portraits": [],
+      "ambience": "archive-pages"
+    }
+  },
+  "sidepath": {
+    "chapter": "제3장 · 이름 없는 길잡이",
+    "title": "가족들의 옆길",
+    "goal": "나루와 함께 빨랫줄 표식을 찾아 옆길을 건너자.",
+    "set": {
+      "background": "family-path",
+      "portraits": [
+        "naru"
+      ],
+      "ambience": "landing-water"
+    }
+  },
+  "sluice": {
+    "chapter": "제3장 · 이름 없는 길잡이",
+    "title": "제한 통행 수문",
+    "goal": "관리인이 허락한 수위와 신호를 대조하자.",
+    "set": {
+      "background": "sluice-gate",
+      "portraits": [],
+      "ambience": "canal-drip"
+    }
+  },
+  "signal": {
+    "chapter": "제3장 · 이름 없는 길잡이",
+    "title": "벽 너머의 신호",
+    "goal": "박자를 바꿔 쳤을 때 소리를 돌려주는 상대가 누구인지 확인하자.",
+    "set": {
+      "background": "canal",
+      "portraits": [],
+      "ambience": "canal-drip"
+    }
+  },
+  "rescue": {
+    "chapter": "제3장 · 이름 없는 길잡이",
+    "title": "안쪽 문턱",
+    "goal": "안에 있는 사람들과 힘을 맞춰 문을 열자.",
+    "set": {
+      "background": "water-shrine",
+      "portraits": [],
+      "ambience": "canal-drip"
+    }
+  },
+  "question": {
+    "chapter": "제3장 · 이름 없는 길잡이",
+    "title": "초소 앞의 대화",
+    "goal": "누구에게 어떤 소식을 전해도 되는지 직접 묻자.",
+    "set": {
+      "background": "checkpoint",
+      "portraits": []
+    }
+  },
+  "readback": {
+    "chapter": "제3장 · 이름 없는 길잡이",
+    "title": "길잡이의 응답",
+    "goal": "방금 들은 말을 되짚어 읽고 길잡이에게 확인받자.",
+    "set": {
+      "background": "checkpoint",
+      "portraits": []
+    }
+  },
+  "returned": {
+    "chapter": "제3장 · 이름 없는 길잡이",
+    "title": "일곱 그릇을 놓은 식탁",
+    "goal": "귀환자들의 말을 확인하고 여관으로 돌아가자.",
+    "set": {
+      "background": "inn-table",
+      "portraits": [
+        "innkeeper"
+      ],
+      "ambience": "inn-hearth"
+    }
+  }
+}

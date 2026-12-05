@@ -1,0 +1,17 @@
+{
+  "chapter": 15,
+  "default": {
+    "background": "scales",
+    "ambience": "balance",
+    "portraits": []
+  },
+  "nodes": {
+    "ticket": {
+      "ambience": "archive-pages",
+      "portraits": [
+        "iseul"
+      ]
+    }
+  },
+  "signals": []
+}

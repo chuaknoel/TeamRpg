@@ -134,9 +134,20 @@ public sealed class EncounterCatalog
 
     public static EncounterCatalog Load(string path)
     {
+        using var file = File.OpenRead(path);
+        return Read(file);
+    }
+
+    internal static EncounterCatalog LoadShipped()
+    {
+        using var file = GameContentPath.Open(GameContentPath.For("monsters.json"));
+        return Read(file);
+    }
+
+    private static EncounterCatalog Read(Stream file)
+    {
         try
         {
-            using var file = File.OpenRead(path);
             var data = JsonSerializer.Deserialize<CatalogFile>(file, new JsonSerializerOptions(JsonSerializerDefaults.Web));
             return new EncounterCatalog(data ?? throw Invalid("root"));
         }
@@ -147,6 +158,7 @@ public sealed class EncounterCatalog
     }
 
     public Forecast? ForecastFor(string id) => encounters.TryGetValue(id, out var encounter) ? encounter.Forecast : null;
+    internal bool HasEncounter(string id) => encounters.ContainsKey(id);
     public Forecast? NextForecastFor(string id) => encounters.TryGetValue(id, out var encounter) ? encounter.NextForecast : null;
 
     public List<Monster> Roll(string id, Random random)

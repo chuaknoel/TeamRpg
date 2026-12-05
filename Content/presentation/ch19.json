@@ -1,0 +1,63 @@
+{
+  "chapter": 19,
+  "default": {
+    "background": "theatre",
+    "portraits": [],
+    "ambience": "cloth"
+  },
+  "nodes": {
+    "bank": {
+      "background": "theatre",
+      "portraits": [
+        "damu"
+      ]
+    },
+    "deck": {
+      "background": "deck",
+      "ambience": "ferry-oars",
+      "portraits": [
+        "yeomin"
+      ]
+    },
+    "rehearsal": {
+      "background": "theatre",
+      "portraits": [
+        "damu",
+        "yeomin"
+      ]
+    },
+    "done": {
+      "background": "theatre",
+      "portraits": [
+        "damu",
+        "yeomin"
+      ]
+    },
+    "audience": {
+      "background": "theatre",
+      "portraits": [
+        "damu"
+      ]
+    }
+  },
+  "signals": [
+    {
+      "text": "지난 결정 · 물들인 무늬로 알아보는 띠",
+      "when": {
+        "c18.pattern": "dye"
+      }
+    },
+    {
+      "text": "지난 결정 · 솔기를 손끝으로 읽는 띠",
+      "when": {
+        "c18.pattern": "seam"
+      }
+    },
+    {
+      "text": "지난 결정 · 무늬와 솔기를 함께 쓰는 띠",
+      "when": {
+        "c18.pattern": "both"
+      }
+    }
+  ]
+}

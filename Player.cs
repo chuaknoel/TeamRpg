@@ -411,7 +411,9 @@ namespace TeamRpg
                    item.Job == "공용" || string.IsNullOrEmpty(item.Job);
         }
 
-        public bool EquipItem(Item item)
+        public bool EquipItem(Item item) => EquipItem(item, Console.WriteLine);
+
+        internal bool EquipItem(Item item, Action<string> report)
         {
             if (!CanEquipItem(item) || IsEquipped(item))
                 return false;
@@ -419,7 +421,7 @@ namespace TeamRpg
             bool armor = item.Type == JobOption.Amor;
             Item? previous = armor ? equippedArmor : equippedWeapon;
             if (previous != null)
-                UnequipItem(previous);
+                UnequipItem(previous, report);
 
             if (armor)
                 equippedArmor = item;
@@ -427,11 +429,13 @@ namespace TeamRpg
                 equippedWeapon = item;
 
             item.isEquipped = true;
-            Console.WriteLine($"{item.Name} 장착 (공격력 {attack}, 방어력 {defense})");
+            report($"{item.Name} 장착 (공격력 {attack}, 방어력 {defense})");
             return true;
         }
 
-        public bool UnequipItem(Item item)
+        public bool UnequipItem(Item item) => UnequipItem(item, Console.WriteLine);
+
+        internal bool UnequipItem(Item item, Action<string> report)
         {
             if (item == equippedWeapon)
                 equippedWeapon = null;
@@ -441,7 +445,7 @@ namespace TeamRpg
                 return false;
 
             item.isEquipped = false;
-            Console.WriteLine($"{item.Name} 해제 (공격력 {attack}, 방어력 {defense})");
+            report($"{item.Name} 해제 (공격력 {attack}, 방어력 {defense})");
             return true;
         }
 
@@ -525,49 +529,18 @@ namespace TeamRpg
             return health > 0;
         }
 
-        // ============== 직업별 특수 기술 사용 메서드 ==============
-        // 각 직업마다 다른 특수 기술을 사용할 수 있습니다.
-        // 주석 처리된 코드를 살림
+        internal (string Name, int ManaCost, int Damage) SpecialSkill => job switch
+        {
+            "검투사" => ("콜로세움의 생존자", 20, attack * 2),
+            "수렵꾼" => ("야생의 감각", 15, (int)(attack * 1.5)),
+            "암살자" => ("암습", 10, (int)(attack * 1.8)),
+            "육군 이등별" => ("포병 지원 요청", 50, attack * 5),
+            _ => ("기본 스킬", 5, attack)
+        };
+
         public int UseSpecialSkill(Monster target)
         {
-            // 직업별로 다른 특수 기술 구현
-            int skillDamage = 0;
-            int manaCost = 0;
-            string skillName = "";
-
-            // 직업에 따라 다른 스킬 효과 설정
-            switch (job)
-            {
-                case "검투사":
-                    skillName = "콜로세움의 생존자";
-                    skillDamage = (int)(attack * 2);  // 총 공격력의 2배 데미지
-                    manaCost = 20;  // 마나 20 소비
-                    break;
-
-                case "수렵꾼":
-                    skillName = "야생의 감각";
-                    skillDamage = (int)(attack * 1.5);  // 총 공격력의 1.5배 데미지
-                    manaCost = 15;  // 마나 15 소비
-                    break;
-
-                case "암살자":
-                    skillName = "암습";
-                    skillDamage = (int)(attack * 1.8);  // 총 공격력의 1.8배 데미지
-                    manaCost = 10;  // 마나 10 소비
-                    break;
-
-                case "육군 이등별":
-                    skillName = "포병 지원 요청";
-                    skillDamage = (int)(attack * 5);  // 총 공격력의 5배 데미지
-                    manaCost = 50;  // 마나 50 소비
-                    break;
-
-                default:
-                    skillName = "기본 스킬";
-                    skillDamage = attack;  // 기본 공격력과 동일한 데미지
-                    manaCost = 5;  // 마나 5 소비
-                    break;
-            }
+            var (skillName, manaCost, skillDamage) = SpecialSkill;
 
             // 마나 사용 시도
             if (UseMana(manaCost))

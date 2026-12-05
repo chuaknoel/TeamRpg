@@ -1,0 +1,70 @@
+{
+  "chapter": 4,
+  "default": {
+    "background": "hearing",
+    "ambience": "archive-pages",
+    "portraits": []
+  },
+  "nodes": {
+    "start": {
+      "background": "inn-table",
+      "ambience": "inn-hearth",
+      "portraits": [
+        "innkeeper",
+        "naru"
+      ]
+    },
+    "clinic": {
+      "background": "clinic",
+      "ambience": "archive-pages"
+    },
+    "sidereply": {
+      "background": "clinic",
+      "ambience": "archive-pages"
+    },
+    "tags": {
+      "background": "lost-property",
+      "ambience": "binding"
+    },
+    "tags2": {
+      "background": "lost-property",
+      "ambience": "binding"
+    },
+    "archive": {
+      "background": "royal-files",
+      "ambience": "archive-pages"
+    },
+    "king": {
+      "portraits": ["seren"]
+    },
+    "previewRoll": {
+      "background": "board"
+    },
+    "done": {
+      "background": "inn-table",
+      "ambience": "inn-hearth"
+    },
+    "sidesoup": {
+      "background": "inn-table",
+      "ambience": "inn-hearth"
+    },
+    "sidenail": {
+      "background": "ship-dock",
+      "ambience": "landing-water"
+    }
+  },
+  "signals": [],
+  "variants": [
+    {
+      "node": "format",
+      "when": {
+        "first": "crown"
+      },
+      "set": {
+        "portraits": [
+          "seren"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "chapter": 10,
+  "default": {
+    "background": "ship-dock",
+    "ambience": "ferry-oars",
+    "portraits": []
+  },
+  "nodes": {
+    "post": {
+      "background": "post-office",
+      "ambience": "archive-pages"
+    },
+    "kitchen": {
+      "background": "soup-kitchen",
+      "ambience": "ladle"
+    },
+    "helm": {
+      "background": "deck",
+      "ambience": "ferry-oars"
+    },
+    "town": {
+      "background": "board",
+      "ambience": "archive-pages",
+      "portraits": [
+        "naru"
+      ]
+    },
+    "rotate": {
+      "background": "sluice-gate",
+      "ambience": "canal-drip"
+    },
+    "recap": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo1": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo2": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo3": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo4": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo5": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo6": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo7": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo8": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo9": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    },
+    "memo10": {
+      "background": "trip-notes",
+      "ambience": "archive-pages"
+    }
+  },
+  "signals": []
+}
