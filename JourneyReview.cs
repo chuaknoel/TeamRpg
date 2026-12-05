@@ -63,6 +63,7 @@ internal static class JourneyReview
         int pages = Math.Max(1, (complete + pageSize - 1) / pageSize);
         int page = 0;
         int chapter = 0;
+        string? detailError = null;
         while (true)
         {
             if (chapter == 0)
@@ -77,11 +78,25 @@ internal static class JourneyReview
                         row += new string(' ', cellWidth - DisplayWidth(row) + 2) + labels[i + 1];
                     Console.WriteLine(row);
                 }
-                if (pages > 1) Console.WriteLine($"목록 {page + 1}/{pages}쪽 · P 이전 · N 다음");
+                if (pages > 1)
+                {
+                    string previous = page > 0 ? " · P 이전" : "";
+                    string next = page + 1 < pages ? " · N 다음" : "";
+                    Console.WriteLine($"목록 {page + 1}/{pages}쪽{previous}{next}");
+                }
             }
             else ShowChapter(chapter, facts, season);
-            if (complete > 0) Console.WriteLine($"장 번호 1~{complete} · L 목록");
-            Console.WriteLine("0. 정착지로 돌아가기 (Esc)");
+            if (detailError != null)
+            {
+                Console.WriteLine($"{detailError} · 1~{complete}장");
+                Console.WriteLine("L 목록 · 0. 정착지로 돌아가기 (Esc)");
+                detailError = null;
+            }
+            else
+            {
+                if (complete > 0) Console.WriteLine($"장 번호 1~{complete} · L 목록");
+                Console.WriteLine("0. 정착지로 돌아가기 (Esc)");
+            }
             while (true)
             {
                 Console.Write("선택: ");
@@ -101,9 +116,14 @@ internal static class JourneyReview
                 if (complete == 0) Console.WriteLine("열린 장이 없습니다. 첫 보고를 마친 뒤 읽을 수 있습니다. 0/Esc 정착지");
                 else
                 {
-                    string where = chapter == 0 ? $"목록 {page + 1}/{pages}쪽" : $"제{chapter}장 회고";
                     string reason = numeric && number > complete && number <= entries.Value.Length
                         ? $"제{number}장은 마친 뒤 열립니다." : "표시된 번호나 명령을 입력하세요.";
+                    if (chapter > 0)
+                    {
+                        detailError = reason;
+                        break;
+                    }
+                    string where = pages > 1 ? $"이 쪽 {page * pageSize + 1}~{Math.Min(complete, (page + 1) * pageSize)}장" : "회고 목록";
                     Console.WriteLine($"{reason} {where} · 열린 장 1~{complete} · L 목록 · 0/Esc 정착지");
                 }
             }
