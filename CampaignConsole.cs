@@ -9,7 +9,7 @@ internal sealed record CampaignText(string Title, Dictionary<string, CampaignSce
 {
     public static CampaignText Load()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Content", "campaign.ko.json");
+        string path = Dialogue.Asset("campaign.ko.json");
         using var stream = File.OpenRead(path);
         return JsonSerializer.Deserialize<CampaignText>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))
             ?? throw new InvalidDataException("첫 장 콘텐츠를 읽을 수 없습니다.");
@@ -35,20 +35,21 @@ internal sealed class CampaignConsole
 
     private string Goal => Progress.Stage switch
     {
-        CampaignStage.Available => "상점의 4번 연락 창구에서 전단지나 작전 정보를 확인하라.",
-        CampaignStage.Accepted => "여관 3번에서 귀환 장부를 확인하라.",
-        CampaignStage.LedgerRead => "쉬운 던전에서 승리한 뒤 갈고리 표식 주변을 조사하라.",
-        CampaignStage.TagFound => "상점 4번에서 관측패를 왕실 또는 가족에게 먼저 보여 주어라.",
+        CampaignStage.Available => Dialogue.Text("campaign.01"),
+        CampaignStage.Accepted => Dialogue.Text("campaign.02"),
+        CampaignStage.LedgerRead => Dialogue.Text("campaign.03"),
+        CampaignStage.TagFound => Dialogue.Text("campaign.04"),
         CampaignStage.Completed => $"제1장 완료 · 보고처 {RecipientName} · 서고 열람증 {Progress.PermitCount}개",
         _ => throw new InvalidOperationException("알 수 없는 조사 단계입니다.")
     };
 
-    private string RecipientName => Progress.Recipient == ReportTarget.Crown ? "왕실" : "가족";
+    private string RecipientName => Progress.Recipient == ReportTarget.Crown ? Dialogue.Text("campaign.05") : Dialogue.Text("campaign.06");
 
     private void ShowScene(string key)
     {
         var scene = text.Scenes[key];
-        Console.WriteLine(job == "육군 이등별" ? scene.Army : scene.Normal);
+        bool army = job == "육군 이등별";
+        Dialogue.Show($"campaign.{key}.{(army ? "army" : "normal")}", army ? scene.Army : scene.Normal);
     }
 
     private static string Choose(params string[] options)
@@ -67,7 +68,7 @@ internal sealed class CampaignConsole
 
     private static void Continue()
     {
-        Console.WriteLine("\nEnter를 누르면 돌아갑니다.");
+        Console.WriteLine(Dialogue.Text("campaign.07"));
         if (Console.ReadLine() is null)
             throw new EndOfStreamException();
     }
@@ -80,20 +81,20 @@ internal sealed class CampaignConsole
         {
             case CampaignStage.Available:
                 ShowScene("notice");
-                if (Choose("1. 마지막 점호 수락", "0. 지금은 떠난다") == "1")
+                if (Choose(Dialogue.Text("campaign.08"), Dialogue.Text("campaign.09")) == "1")
                 {
                     Progress.Accept();
                     checkpoint();
-                    Console.WriteLine("의뢰를 수락했습니다.");
+                    Console.WriteLine(Dialogue.Text("campaign.10"));
                 }
                 break;
             case CampaignStage.TagFound:
-                var choice = Choose("1. 왕실에 송부", "2. 가족에게 먼저 보여 주기", "0. 돌아가기");
+                var choice = Choose(Dialogue.Text("campaign.11"), Dialogue.Text("campaign.12"), Dialogue.Text("campaign.13"));
                 if (choice != "0")
                 {
                     var target = choice == "1" ? ReportTarget.Crown : ReportTarget.Family;
                     ShowScene(target == ReportTarget.Crown ? "crown" : "family");
-                    if (Choose("1. 이 보고처로 확정", "0. 취소") == "1" && Progress.Report(target))
+                    if (Choose(Dialogue.Text("campaign.14"), Dialogue.Text("campaign.15")) == "1" && Progress.Report(target))
                     {
                         checkpoint();
                         ShowScene(target == ReportTarget.Crown ? "epilogueCrown" : "epilogueFamily");
@@ -111,16 +112,16 @@ internal sealed class CampaignConsole
     public void VisitLedger()
     {
         Console.Clear();
-        Console.WriteLine("여관의 귀환 장부");
+        Console.WriteLine(Dialogue.Text("campaign.16"));
         if (Progress.Stage != CampaignStage.Available)
         {
             ShowScene("ledger");
             if (Progress.ReadLedger())
                 checkpoint();
-            Console.WriteLine(text.Origins[job]);
+            Dialogue.Show($"campaign.origin.{job}", text.Origins[job]);
         }
         else
-            Console.WriteLine("여관 주인이 닫힌 장부를 손으로 덮는다. 먼저 상점의 연락 창구에서 의뢰를 받아야 한다.");
+            Console.WriteLine(Dialogue.Text("campaign.17"));
         Console.WriteLine(Goal);
         Continue();
     }
@@ -129,13 +130,13 @@ internal sealed class CampaignConsole
     {
         if (Progress.Stage != CampaignStage.LedgerRead)
             return;
-        Console.WriteLine("\n젖은 바위 위에 장부와 같은 갈고리 표식이 보인다.");
-        if (Choose("1. 현장을 조사해 관측패를 건진다", "0. 조사를 넘기고 귀환한다") == "1"
+        Console.WriteLine(Dialogue.Text("campaign.18"));
+        if (Choose(Dialogue.Text("campaign.19"), Dialogue.Text("campaign.20")) == "1"
             && Progress.InspectSite(true))
         {
             checkpoint();
             ShowScene("site");
-            Console.WriteLine("관측패 13호를 확보했습니다.");
+            Console.WriteLine(Dialogue.Text("campaign.21"));
         }
         Console.WriteLine(Goal);
         Continue();
@@ -154,7 +155,7 @@ internal sealed class CampaignConsole
                 Console.WriteLine($"[{job}의 단서] {text.Origins[job]}\n");
             foreach (var entry in text.Lore.Where(entry => entry.MinStage <= (int)Progress.Stage))
                 Console.WriteLine($"[{entry.Title}] {entry.Body}\n");
-            if (Choose("1. 사건철 열기", "0. 정착지로 돌아가기") == "0")
+            if (Choose(Dialogue.Text("campaign.22"), Dialogue.Text("campaign.23")) == "0")
                 return;
             FieldCaseConsole.Browse(Casebook, (int)Progress.Stage, checkpoint);
         }
