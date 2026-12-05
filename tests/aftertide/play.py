@@ -7,7 +7,7 @@ import re
 import shutil
 
 from routes import Routes
-from terminal import Terminal, stamp
+from terminal import Terminal, has_text, stamp
 
 
 def read(path):
@@ -51,16 +51,17 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
 
     lines_checked = 0
     checked_mistake = None
+    previews_checked = 0
 
     def field(game, node, flags):
         nonlocal lines_checked
         raw=game.expect(re.escape(book['nodes'][node]['title'])+'.*0. 정착지로 돌아가기')
-        rendered=''.join(raw.split())
         context={**graph.context,**dict(flags)}
         for line in book['nodes'][node]['lines']:
             if graph.matches(line,context):
-                assert ''.join(line['text'].split()) in rendered,(node,line['text'])
+                assert has_text(raw,line['text']),(node,line['text'])
                 lines_checked+=1
+        return raw
 
     game = launch(1)
     try:
@@ -71,12 +72,17 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
             game.send('12\r','정착지에서 다음 장으로 바로 이동')
         else:
             game.send(select+'\r','이전 장에서 다음 장으로 이동')
-        field(game,book['start'],())
+        first_screen=field(game,book['start'],())
+        preview='선택 미리보기' in first_screen
         snapshot(book['start'],())
         original_bytes = disk.read_bytes()
         game.send('98765\r','잘못된 현장 선택')
         game.expect('화면에 표시된 번호')
         assert disk.read_bytes()==original_bytes
+        if preview:
+            game.send('v 98765\r','범위 밖 미리보기')
+            game.expect('V 뒤에 화면의 번호')
+            assert disk.read_bytes()==original_bytes
 
         for position, (index, option, state) in enumerate(steps):
             current=steps[position-1][2] if position else graph.start
@@ -91,6 +97,12 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
                     assert disk.read_bytes()==checkpoint
                     checked_mistake=mistake
                     mistake=None
+            if preview and option.get('set',{}).get(f'c{number}.done')=='yes':
+                checkpoint=disk.read_bytes()
+                game.send('v '+str(index)+'\r','결말 선택 미리보기')
+                expected=option.get('preview') or '이 결정으로 장을 마칩니다.'
+                game.expect(re.escape(expected));previews_checked+=1
+                assert disk.read_bytes()==checkpoint
             game.send(str(index)+'\r',option['label'])
             field(game,state.node,state.flags)
             snapshot(state.node,state.flags)
@@ -114,12 +126,12 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
             listing=game.expect('0. 정착지로 돌아가기')
             assert f'{number}. '+book['title'] in listing and not re.search(rf'\b{number+1}\. ',listing)
             game.send(str(number)+'\r','이번 장 결정 회고')
-            rendered=''.join(game.expect('0. 정착지로 돌아가기').split())
-            recap=read(exe.parent/'Content/recap.ko.json')[number-1]
-            assert ''.join(recap['body'].split()) in rendered
+            rendered=game.expect('0. 정착지로 돌아가기')
+            recap=book.get('review') or read(exe.parent/'Content/recap.ko.json')[number-1]
+            assert has_text(rendered,recap['body'])
             written={**graph.context,**dict(steps[-1][2].flags)}
             for line in recap.get('details',[]):
-                assert (''.join(line['text'].split()) in rendered)==graph.matches(line,written)
+                assert has_text(rendered,line['text'])==graph.matches(line,written)
             game.send('0\r','회고에서 정착지로');game.expect('원하시는 행동')
         game.send('0\r','게임 종료')
         game.expect('정말로 게임을 종료');game.send('1\r','최종 저장')
@@ -137,6 +149,7 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
                 states_checked=len(graph.parent), shortest_decisions=len(direct), actual_decisions=len(steps),
                 first_completion_decisions=next(i for i,(_,_,s) in enumerate(steps,1) if s.node==book['end']),
                 rendered_lines_checked=lines_checked, mistake=checked_mistake,
+                read_only_previews=previews_checked,
                 entered_from='정착지 12' if town_next else '이전 현장', reviewed=number>=11,
                 invalid_input_unchanged=True,resumed_at=resumed_node, targets=targets,
                 played=[choice['id'] for _,choice,_ in steps], saved_scene=book['end'])

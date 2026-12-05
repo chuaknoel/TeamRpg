@@ -7,25 +7,11 @@ import shutil
 from time import perf_counter
 
 from routes import Routes
-from terminal import Terminal, stamp
+from terminal import Terminal, has_text, stamp
 
 
 def read(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
-
-
-def has_text(screen, expected):
-    expected=''.join(expected.split())
-    if expected in ''.join(screen.split()):
-        return True
-    # ConPTY repeats the last double-cell Hangul glyph on some narrow-row redraws.
-    rows=screen.splitlines()
-    visible=''
-    for row in rows:
-        if visible and row and ord(row[0])>127 and visible[-1]==row[0]:
-            row=row[1:]
-        visible+=row
-    return expected in ''.join(visible.split())
 
 
 def probe(exe, root, source=None, field=False):
@@ -57,7 +43,8 @@ def probe(exe, root, source=None, field=False):
         if state and state['facts'].get(f'c{completed}.done')!='yes': completed-=1
         facts=dict(state['facts']) if state else {}
         if world.get('recipient') is not None: facts['first']='crown' if world['recipient']==0 else 'family'
-        facts.update(guide=world.get('guideConsent'),verdict=world.get('chapterTwoVerdict'))
+        if world.get('guideConsent') is not None: facts['guide']=world['guideConsent']
+        if world.get('chapterTwoVerdict') is not None: facts['verdict']=world['chapterTwoVerdict']
         def enter():
             game.send('n\r' if field else '15\r','현장 N' if field else '정착지 15')
             return game.expect('이름 또는 번호 · 0. 원래 장소로')
@@ -69,6 +56,17 @@ def probe(exe, root, source=None, field=False):
         visible=[p for p in profiles if p['afterChapter']<=completed]
         assert {p['name'] for p in visible}>={'모란','도겸'}
         assert all((p['name']+' · ' in listing)==(p in visible) for p in profiles)
+        search_checked=False
+        if 'F 검색어' in listing:
+            game.send('f 없는직업\r','일치하는 주민 없는 검색')
+            game.expect('일치하는 주민이 없습니다')
+            game.send('f 염색\r','직업으로 검색');filtered=game.expect('이름 또는 번호')
+            assert '도겸 · ' in filtered and '모란 · ' not in filtered
+            index=next(i for i,p in enumerate(visible,1) if p['name']=='도겸')
+            assert f'{index}. 도겸' in filtered
+            game.send('모란\r','검색 결과 밖 주민');game.expect('목록의 이름이나 번호')
+            game.send('l\r','검색 초기화');game.expect('이름 또는 번호')
+            search_checked=True
         game.send('없는주민\r','잘못된 이름');game.expect('목록의 이름이나 번호')
         for i,person in enumerate(visible):
             name=person['name']
@@ -102,7 +100,7 @@ def probe(exe, root, source=None, field=False):
         game.finish(True)
     result=dict(start=game.start,end=stamp(),complete=completed,source='현장' if field else '정착지',
                 entry_commands=count,entry_ms=elapsed,size=[80,24],people=[p['name'] for p in visible],
-                questions=results,original_save_equal=True)
+                questions=results,original_save_equal=True,search_checked=search_checked)
     (root/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(result,ensure_ascii=False))
 

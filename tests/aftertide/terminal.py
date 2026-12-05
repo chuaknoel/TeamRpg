@@ -58,6 +58,18 @@ def check(result):
 def stamp():
     return datetime.now().astimezone().isoformat(timespec="milliseconds")
 
+def has_text(screen, expected):
+    expected = ''.join(expected.split())
+    if expected in ''.join(screen.split()):
+        return True
+    # ConPTY can repaint the final double-cell glyph at a physical row boundary.
+    visible = ''
+    for row in screen.splitlines():
+        if visible and row and ord(row[0]) > 127 and visible[-1] == row[0]:
+            row = row[1:]
+        visible += row
+    return expected in ''.join(visible.split())
+
 class Terminal:
     def __init__(self, args, slot, logfile, columns=100, rows=36):
         a, self.input, self.output, b, self.pty = H(), H(), H(), H(), H()
