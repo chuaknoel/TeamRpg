@@ -26,9 +26,10 @@ def read_completed_chapters(w, book, ending, content, disk, checksum):
     assert has_text(final, book['review']['body']) and has_text(final, ending['recap'])
     assert '1. '+first['title'] not in final, '상세 아래에서 전체 목록을 다시 출력함'
     assert 'L' in final and 'Esc' in final
-    w.press('99\r', '없는 장 번호')
-    invalid = w.see('열린 장.*선택:')
-    assert '1~26' in invalid and '1. '+first['title'] not in invalid
+    for _ in range(6):
+        w.press('99\r', '없는 장 번호')
+        invalid = w.see('표시된 번호나 명령.*' + ready, 12)
+        assert '1~26' in invalid and '1. '+first['title'] not in invalid
     w.press('1\r', '목록을 거치지 않고 첫 장 읽기')
     first_page = w.see(ready)
     assert has_text(first_page, first['title']) and has_text(first_page, first['body'])
