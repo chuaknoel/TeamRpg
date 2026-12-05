@@ -89,16 +89,12 @@ internal static class TownVoices
                 Console.Write("L. 다른 사람 찾기   0. 원래 장소로: ");
                 input = Screen.ReadChoice()?.Trim();
                 if (input == null || input == "0") return;
-<<<<<<< HEAD
                 if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; break; }
-=======
-                if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) break;
                 if (requests != null && save != null && string.Equals(input, "r", StringComparison.OrdinalIgnoreCase))
                 {
                     ResidentRequests.Open(person.Id, completed, requests, save);
                     continue;
                 }
->>>>>>> 2b7ff57 (M15: 주민 부탁 5편과 선택형 후일담·슬롯별 이어하기 구현)
                 if (!int.TryParse(input, out int q) || q < 1 || q > person.Questions.Length)
                 { Console.WriteLine("질문 번호를 입력하세요."); continue; }
                 var question = person.Questions[q - 1];
