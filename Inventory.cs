@@ -21,7 +21,7 @@ namespace TeamRpg
         {
             while (true)
             {
-                Console.Clear();
+                Screen.Clear();
                 Console.WriteLine("인벤토리");
 
                 // 포션이 아닌 아이템 필터링
@@ -59,12 +59,12 @@ namespace TeamRpg
                     Console.Write($"{i + 1}.");
 
                     if (color.HasValue)
-                        Console.ForegroundColor = color.Value;
+                        Screen.ForegroundColor = color.Value;
 
                     Console.Write(equipMark);
 
                     if (color.HasValue)
-                        Console.ResetColor();
+                        Screen.ResetColor();
 
                     Console.WriteLine($"{item.Name,-10}|{stat,-10}|{item.Description,-30}");
                 }

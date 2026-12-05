@@ -27,7 +27,7 @@ internal sealed class DispatchRegistry
         Console.WriteLine(lines[text]);
         while (true)
         {
-            string input = Console.ReadLine() ?? throw new EndOfStreamException();
+            string input = Screen.ReadChoice() ?? throw new EndOfStreamException();
             if (options.Contains(input)) return input;
             Console.WriteLine(lines["invalid"]);
         }

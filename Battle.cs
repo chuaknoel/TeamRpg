@@ -55,7 +55,7 @@ namespace TeamRpg
                 }
                 do
                 {
-                    if (!compact) Console.Clear();
+                    if (!compact) Screen.Clear();
                     if (forecast?.FirstSupport("preview", facts) is { } preview)
                     {
                         Console.WriteLine(preview.Text);
@@ -70,12 +70,12 @@ namespace TeamRpg
                         // 체력이 0이하인 몬스터는 회색으로 표시
                         if (monster.Health <= 0)
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkGray;
+                            Screen.ForegroundColor = ConsoleColor.DarkGray;
                         }
                         //선택 색상 변경
                         if (i == selectedIndex)
                         {
-                            Console.ForegroundColor = ConsoleColor.Yellow;
+                            Screen.ForegroundColor = ConsoleColor.Yellow;
                             Console.Write("▶ ");
                         }
                         else
@@ -84,11 +84,12 @@ namespace TeamRpg
                         }
 
                         Console.WriteLine($"{monster.Name} (체력: {monster.Health}, 공격력: {monster.Attack})");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
 
                     // 키 입력 대기
                     key = singleTarget ? ConsoleKey.Enter : Console.ReadKey(true).Key;
+                    if (key == ConsoleKey.S) PlaySettings.Open();
 
                     //방향키대로 입력
                     //아래키
@@ -138,9 +139,9 @@ namespace TeamRpg
                 bool responded = PlayerTurn(target, forecast, sheltered);
                 if (target.Health <= 0)
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
+                    Screen.ForegroundColor = ConsoleColor.Red;
                     Console.Write($"\n{target.Name}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.Write("이(가) 사망했습니다.\n");
                 }
                 if (monsters.Any(monster => monster.Health > 0))
@@ -159,15 +160,15 @@ namespace TeamRpg
             if (!compact && player.IsAlive())
             {
                 Game.Instance.WaitForKeyPress();
-                Console.Clear();
+                Screen.Clear();
             }
 
             // 모든 몬스터가 죽었는지 다시 확인
             if (player.Health > 0 && monsters.All(monster => monster.Health <= 0))
             {
-                Console.ForegroundColor = ConsoleColor.Green;
+                Screen.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine("축하합니다! 전투에서 승리했습니다.");
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 player.EarnGold(Game.Instance.rewardGold);
                 player.EarnExperience(10);
@@ -189,10 +190,10 @@ namespace TeamRpg
             else if (player.Health <= 0)
             {
                 // 전투 패배
-                Console.Clear();
-                Console.ForegroundColor = ConsoleColor.Red;
+                Screen.Clear();
+                Screen.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("전투에서 패배했습니다...");
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 monsters.Clear();
                 LastSummary = null;
@@ -233,7 +234,7 @@ namespace TeamRpg
                 Console.WriteLine("2. 스킬");
                 Console.WriteLine("3. 특수행동");
                 if (forecast != null) Console.WriteLine($"4. 현장 대응 · {forecast.Response}");
-                switch (Console.ReadLine() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
+                switch (Screen.ReadChoice() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
                 {
                     case "1":
                         if (TryPlayerAction(target, BattleAction.Attack))
@@ -262,7 +263,7 @@ namespace TeamRpg
             Console.WriteLine($"1. 엘릭서 사용 [HP 회복] - 남은 개수: {player.GetPotionCount("HP")}");
             Console.WriteLine($"2. 무미야 사용 [MP 회복] - 남은 개수: {player.GetPotionCount("MP")}");
             Console.WriteLine("0. 돌아가기");
-            switch (Console.ReadLine() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
+            switch (Screen.ReadChoice() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
             {
                 case "1": return TryPlayerAction(target, BattleAction.HealthPotion);
                 case "2": return TryPlayerAction(target, BattleAction.ManaPotion);

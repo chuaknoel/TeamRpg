@@ -578,10 +578,10 @@ namespace TeamRpg
                 // 육군 이등별은 특별 메시지 추가
                 if (job == "육군 이등별")
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
+                    Screen.ForegroundColor = ConsoleColor.Red;
                     Console.WriteLine("\"포병 사격 요청! 좌표 확인! 발사!\"");
                     Console.WriteLine("*대지를 뒤흔드는 포격이 몬스터를 강타합니다!*");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                 }
 
                 target.TakeDamage(skillDamage);
