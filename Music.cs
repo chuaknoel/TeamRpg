@@ -9,7 +9,12 @@ public static class Music
     private static string? currentFile;
     private static bool warningShown;
 
-    internal static bool Muted { get; set; }
+    internal static bool ForceMute { get; private set; }
+    internal static bool Muted
+    {
+        get => ForceMute || PlaySettings.Current.Silent;
+        set => ForceMute = value;
+    }
 
     public static void PlayMusic(string filePath, int startSeconds = 0, bool forcePlay = false)
     {

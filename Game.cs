@@ -113,12 +113,12 @@ namespace TeamRpg
         // 시작 화면 표시 메서드
         private void DisplayStartScreen()
         {
-            Console.Clear();
-            Console.ForegroundColor = ConsoleColor.Yellow;
+            Screen.Clear();
+            Screen.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine("========================================");
             Console.WriteLine("          Into the Abyss            ");
             Console.WriteLine("========================================");
-            Console.ResetColor();
+            Screen.ResetColor();
             Console.WriteLine("\n정체를 알 수 없는 심연의 던전에 오신 것을 환영합니다!");
             Console.WriteLine("던전을 탐험하고, 미스테리한 사건에 직면하며 엔딩에 도달해보세요.");
 
@@ -129,7 +129,7 @@ namespace TeamRpg
         // CreatePlayer 메서드의 관련 부분을 수정합니다 - Game.cs 파일 내부
         private void CreatePlayer(bool signedDispatch = false)
         {
-            Console.Clear();
+            Screen.Clear();
             Console.WriteLine("캐릭터 생성을 시작합니다.");
 
             // 이름 입력 받기
@@ -150,7 +150,7 @@ namespace TeamRpg
                 Console.WriteLine("1. 검투사 · 체력과 방어   2. 수렵꾼 · 균형과 추적   3. 암살자 · 강한 일격");
                 Console.WriteLine("4. 등록소 주변 살피기");
                 Console.Write("선택: ");
-                switch (Console.ReadLine())
+                switch (Screen.ReadChoice())
                 {
                     case "1": job = "검투사"; break;
                     case "2": job = "수렵꾼"; break;
@@ -174,7 +174,7 @@ namespace TeamRpg
             }
 
             // 화면 지우기
-            Console.Clear();
+            Screen.Clear();
 
             // 플레이어 객체 생성
             player = new Player(name, job);
@@ -185,9 +185,9 @@ namespace TeamRpg
             Console.WriteLine("\n캐릭터 생성이 완료되었습니다! 게임을 시작합니다.");
 
             // 스토리 스킵 옵션 추가
-            Console.ForegroundColor = ConsoleColor.Red;
+            Screen.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("\n'G'키를 누르면 일반 직업의 과거 이야기를 건너뜁니다. 칙서는 이어서 진행됩니다.");
-            Console.ResetColor();
+            Screen.ResetColor();
             Console.WriteLine("아무 키나 누르세요...");
 
             // 키 입력 확인
@@ -206,7 +206,7 @@ namespace TeamRpg
             ShowRoyalDecree();
 
             // 키 입력 후 화면 다시 지우기
-            Console.Clear();
+            Screen.Clear();
         }
 
         private void ShowJobStory(string job)
@@ -269,9 +269,9 @@ namespace TeamRpg
                 // 육군 이등별인 경우 추가 메시지
                 if (player.Job == "육군 이등별" && startingWeapon.Name == "K2소총")
                 {
-                    Console.ForegroundColor = ConsoleColor.Green;
+                    Screen.ForegroundColor = ConsoleColor.Green;
                     Dialogue.Say("army.supplies.01", 0);
-                    Console.ResetColor();
+                    Screen.ResetColor();
                 }
             }
             if (startingArmor != null)
@@ -284,10 +284,10 @@ namespace TeamRpg
             if (player.Job == "육군 이등별")
             {
                 player.Gold = 1000000; // 100만 골드 지급
-                Console.ForegroundColor = ConsoleColor.Yellow;
+                Screen.ForegroundColor = ConsoleColor.Yellow;
                 Console.WriteLine("육군 이등별 특별 지원금 1,000,000G가 지급되었습니다!");
                 Dialogue.Say("army.supplies.02", 0);
-                Console.ResetColor();
+                Screen.ResetColor();
             }
             else
             {
@@ -346,15 +346,17 @@ namespace TeamRpg
                 else Console.WriteLine("원정대 기록 · 2. 새 게임   0. 종료");
                 if (dispatch.HasSave && primary.HasSave) Console.WriteLine("3. 별도 파견 기록 이어하기");
                 if (!dispatch.HasSave && registry.HasPass) Console.WriteLine("3. 야간 파견장으로 별도 기록 시작");
+                Console.WriteLine("13. 표시·소리 설정   현장 선택 중 S로 설정 열기");
                 Console.Write("선택: ");
-                string? choice = Console.ReadLine();
+                string? choice = Screen.ReadChoice();
                 if (choice == null || choice == "0") { isRunning = false; return false; }
+                if (choice == "13") { PlaySettings.Open(); continue; }
                 if (choice == "2")
                 {
                     if (primary.HasSave)
                     {
                         Console.WriteLine("새 일반 원정이 정착지에 도착하면 기본 슬롯을 교체합니다. 1. 새로 시작   0. 돌아가기");
-                        if (Console.ReadLine() != "1") continue;
+                        if (Screen.ReadChoice() != "1") continue;
                     }
                     break;
                 }
@@ -455,7 +457,7 @@ namespace TeamRpg
                     while (true)
                     {
                         Console.Write("선택: ");
-                        string? input = Console.ReadLine();
+                        string? input = Screen.ReadChoice();
                         if (input == null || input == "0") return;
                         if (input == "1") break;
                         Console.WriteLine("표시된 번호를 입력하세요.");
@@ -480,7 +482,7 @@ namespace TeamRpg
             while (true)
             {
                 Console.WriteLine("1. 마지막 안전 기록에서 재도전    2. 같은 기록의 정착지로    0. 종료");
-                string? choice = Console.ReadLine();
+                string? choice = Screen.ReadChoice();
                 if (choice == null || choice == "0") { isRunning = false; return; }
                 if (choice is not ("1" or "2")) continue;
                 if (!saveStore.TryLoad(out var restored, out var message) || restored == null)
@@ -541,7 +543,7 @@ namespace TeamRpg
                 DisplayMainMenu();
 
                 // 사용자 선택에 따라 처리
-                string? choice = Console.ReadLine();
+                string? choice = Screen.ReadChoice();
                 if (choice == null) return;
                 ProcessMainMenuChoice(choice);
                 if (isRunning && player.Health > 0)
@@ -564,7 +566,7 @@ namespace TeamRpg
         {
             string test = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Audio/Main.wav");
             Music.PlayMusic(test, 15);
-            Console.Clear();
+            Screen.Clear();
 
             // 첫 방문 시에만 상세한 설명 출력
             if (isFirstTimeInMainMenu)
@@ -573,13 +575,13 @@ namespace TeamRpg
                 if (player.Job == "육군 이등별")
                 {
                     // 육군 이등별 분위기에 맞는 묘사
-                    Console.ForegroundColor = ConsoleColor.Green; // 밝은 군대 녹색으로 색상 변경
+                    Screen.ForegroundColor = ConsoleColor.Green; // 밝은 군대 녹색으로 색상 변경
                     Dialogue.Play("settlement.armyArrival");
                 }
                 else
                 {
                     // 기존 흉흉한 분위기 묘사 (기존 코드 유지)
-                    Console.ForegroundColor = ConsoleColor.DarkGray; // 어두운 회색 설정
+                    Screen.ForegroundColor = ConsoleColor.DarkGray; // 어두운 회색 설정
                     Dialogue.Play("settlement.arrival");
                 }
 
@@ -591,25 +593,25 @@ namespace TeamRpg
                 // 두 번째 방문부터는 간략한 설명만 출력 (직업 분기 적용)
                 if (player.Job == "육군 이등별")
                 {
-                    Console.ForegroundColor = ConsoleColor.Green;
+                    Screen.ForegroundColor = ConsoleColor.Green;
                     Dialogue.Say("game.displayMainMenu.01", 0);
                     Dialogue.Say("game.displayMainMenu.02", 0);
                     Console.WriteLine("");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                 }
                 else
                 {
                     // 기존 간략 묘사 유지
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Dialogue.Say("game.displayMainMenu.03", 0);
                     Console.WriteLine("");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                 }
             }
-            Console.ResetColor(); // 색상 초기화
+            Screen.ResetColor(); // 색상 초기화
 
             // 분위기 묘사 후 메인 메뉴 타이틀 표시
-            Console.ForegroundColor = ConsoleColor.Cyan;
+            Screen.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("========================================");
 
             // 직업에 따라 다른 타이틀 표시
@@ -623,7 +625,7 @@ namespace TeamRpg
             }
 
             Console.WriteLine("========================================");
-            Console.ResetColor();
+            Screen.ResetColor();
 
             // 플레이어 기본 정보 간단 표시
             Console.WriteLine($"\n{player.Name} ({player.Job}) | 체력: {player.Health}/{player.MaxHealth} | 골드: {player.Gold}G");
@@ -667,6 +669,7 @@ namespace TeamRpg
             Console.WriteLine("11. 등록소 분실물함 살피기");
             Console.WriteLine($"12. 지금 할 일로 · {CurrentGoal()}");
             Console.WriteLine("13. 표시 설정");
+            Console.WriteLine("14. 지나온 장 회고");
             Console.Write("\n선택: ");
         }
         private int secretCodeCount = 0;
@@ -698,18 +701,18 @@ namespace TeamRpg
             // 입력값이 숫자인지 확인
             if (!int.TryParse(choice, out int choiceNum))
             {
-                Console.ForegroundColor = ConsoleColor.Red;
+                Screen.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("잘못된 입력입니다.");
-                Console.ResetColor();
+                Screen.ResetColor();
                 WaitForKeyPress();
                 return;
             }
 
-            if (choiceNum < 0 || choiceNum > 13)
+            if (choiceNum < 0 || choiceNum > 14)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
+                Screen.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("잘못된 선택입니다.");
-                Console.ResetColor();
+                Screen.ResetColor();
                 WaitForKeyPress();
                 return;
             }
@@ -718,7 +721,7 @@ namespace TeamRpg
             switch (choiceNum)
             {
                 case 1: // 상태 보기
-                    Console.Clear();
+                    Screen.Clear();
                     player.DisplayStatus();
                     WaitForKeyPress();
                     break;
@@ -762,6 +765,7 @@ namespace TeamRpg
                     break;
                 case 12: OpenCurrentField(); break;
                 case 13: PlaySettings.Open(); break;
+                case 14: JourneyReview.Open(Chapter.Progress, chapterTwo, chapterThree, season); break;
                 case 0: // 게임 종료
                     ConfirmExit();
                     break;
@@ -774,16 +778,16 @@ namespace TeamRpg
         {
             string test = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Audio/battlestart.wav");
             Music.PlayMusic(test);
-            Console.Clear();
+            Screen.Clear();
 
             // 육군 이등별 직업에 따라 다른 타이틀과 메뉴 표시
             if (player.Job == "육군 이등별")
             {
-                Console.ForegroundColor = ConsoleColor.Green;
+                Screen.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine("========================================");
                 Console.WriteLine("        작전 구역 진입 허가서          ");
                 Console.WriteLine("========================================");
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 Console.WriteLine("\n투입할 작전 구역을 선택하십시오:");
                 Console.WriteLine("1. 제1작전구역[최전방] (위험도: 하)");
@@ -794,11 +798,11 @@ namespace TeamRpg
             else
             {
                 // 기존 일반 직업 메뉴 유지
-                Console.ForegroundColor = ConsoleColor.Red;
+                Screen.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("========================================");
                 Console.WriteLine("              던전 입장                 ");
                 Console.WriteLine("========================================");
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 Console.WriteLine("\n입장할 던전을 선택하세요:");
                 Console.WriteLine("1. 쉬운 던전 (레벨 1-5)");
@@ -808,7 +812,7 @@ namespace TeamRpg
             }
 
             Console.Write("\n선택: ");
-            string choice = Console.ReadLine();
+            string choice = Screen.ReadChoice();
 
             switch (choice)
             {
@@ -873,7 +877,7 @@ namespace TeamRpg
             rewardGold = monstersInBattle[^1].RewardGold;
 
             // 전투 시작 메시지
-            Console.Clear();
+            Screen.Clear();
 
             if (player.Job == "육군 이등별")
             {
@@ -899,12 +903,12 @@ namespace TeamRpg
 
             while (true)
             {
-                Console.Clear();
+                Screen.Clear();
 
                 // === 여관 간판 ASCII 아트 추가 ===
-                Console.ForegroundColor = ConsoleColor.DarkYellow; // 간판 색상 설정
+                Screen.ForegroundColor = ConsoleColor.DarkYellow; // 간판 색상 설정
                 Console.OutputEncoding = Encoding.UTF8;                                                   // verbatim string literal (@) 사용하여 이스케이프 시퀀스 무시
-                Console.WriteLine(@"
+                Screen.Art(@"
 ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
 ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
 ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
@@ -933,22 +937,22 @@ namespace TeamRpg
                 // Game.cs - Rest 메서드의 ASCII 아트 이후 부분만 수정
                 // ASCII 아트 출력 후 계속되는 코드:
 
-                Console.ResetColor(); // 색상 초기화
+                Screen.ResetColor(); // 색상 초기화
                 Console.WriteLine(); // 아트 아래에 한 줄 띄우기
 
                 // === 여관 진입 후 분기 ===
                 // 육군 이등별 직업인 경우
                 if (player.Job == "육군 이등별")
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Dialogue.Say("game.rest.01", 0);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
-                    Console.ForegroundColor = ConsoleColor.Cyan;
+                    Screen.ForegroundColor = ConsoleColor.Cyan;
                     Dialogue.Say("game.rest.02", 40);
                     Dialogue.Say("game.rest.03", 40);
                     Dialogue.Say("game.rest.04", 40);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     // === 선택지 표시 ===
                     Console.WriteLine("\n선택하십시오:");
@@ -961,18 +965,18 @@ namespace TeamRpg
                 else
                 {
                     // === 여관 진입 묘사 강화 ===
-                    Console.ForegroundColor = ConsoleColor.DarkGray; // 묘사 색상 변경 (어두운 회색)
+                    Screen.ForegroundColor = ConsoleColor.DarkGray; // 묘사 색상 변경 (어두운 회색)
                     Dialogue.Say("game.rest.05", 20);
                     Dialogue.Say("game.rest.06", 20);
                     Dialogue.Say("game.rest.07", 20);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     // === 여관 주인 초기 대사 ===
-                    Console.ForegroundColor = ConsoleColor.DarkCyan; // 여관 주인 색상 변경 (어두운 청록)
+                    Screen.ForegroundColor = ConsoleColor.DarkCyan; // 여관 주인 색상 변경 (어두운 청록)
                     Dialogue.Say("game.rest.08", 40);
                     Dialogue.Say("game.rest.09", 40);
                     Dialogue.Say("game.rest.10", 40);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     // === 선택지 표시 ===
                     Console.WriteLine("\n무엇을 하겠나:");
@@ -982,7 +986,7 @@ namespace TeamRpg
                     Console.WriteLine("0. 이 불길한 곳에서 나가기");
                 }
                 Console.Write("\n선택: ");
-                string choice = Console.ReadLine();
+                string choice = Screen.ReadChoice();
 
                 switch (choice)
                 {
@@ -990,16 +994,16 @@ namespace TeamRpg
                         Chapter.VisitLedger();
                         break;
                     case "1": // 휴식
-                        Console.Clear();
+                        Screen.Clear();
                         int restCost = player.Job == "육군 이등별" ? 0 : 100; // 육군 이등별은 무료
 
                         // --- 골드 부족 시 (일반 직업만 해당) ---
                         if (player.Job != "육군 이등별" && player.Gold < restCost)
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkCyan;
+                            Screen.ForegroundColor = ConsoleColor.DarkCyan;
                             Dialogue.Say("game.rest.11", 40);
                             Dialogue.Say("game.rest.12", 40);
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             WaitForKeyPress();
                             continue;
                         }
@@ -1015,33 +1019,33 @@ namespace TeamRpg
                             // --- 휴식 묘사 ---
                             if (player.Job == "육군 이등별")
                             {
-                                Console.ForegroundColor = ConsoleColor.DarkGray;
+                                Screen.ForegroundColor = ConsoleColor.DarkGray;
                                 Dialogue.Say("game.rest.13", 20);
                                 Dialogue.Say("game.rest.14", 20);
                                 Dialogue.Say("game.rest.15", 20);
-                                Console.ResetColor();
+                                Screen.ResetColor();
 
                                 // --- 휴식 후 여관 주인 대사 ---
-                                Console.ForegroundColor = ConsoleColor.Cyan;
+                                Screen.ForegroundColor = ConsoleColor.Cyan;
                                 Dialogue.Say("game.rest.16", 40);
                                 Dialogue.Say("game.rest.17", 40);
                                 Dialogue.Say("game.rest.18", 40);
-                                Console.ResetColor();
+                                Screen.ResetColor();
                             }
                             else
                             {
-                                Console.ForegroundColor = ConsoleColor.DarkGray;
+                                Screen.ForegroundColor = ConsoleColor.DarkGray;
                                 Dialogue.Say("game.rest.19", 20);
                                 Dialogue.Say("game.rest.20", 20);
                                 Dialogue.Say("game.rest.21", 20);
                                 Dialogue.Say("game.rest.22", 20);
-                                Console.ResetColor();
+                                Screen.ResetColor();
 
                                 // --- 휴식 후 여관 주인 대사 ---
-                                Console.ForegroundColor = ConsoleColor.DarkCyan;
+                                Screen.ForegroundColor = ConsoleColor.DarkCyan;
                                 Dialogue.Say("game.rest.23", 40);
                                 Dialogue.Say("game.rest.24", 40);
-                                Console.ResetColor();
+                                Screen.ResetColor();
                             }
 
                             Console.WriteLine($"\n체력: {oldHealth} -> {player.Health}/{player.MaxHealth}");
@@ -1051,21 +1055,21 @@ namespace TeamRpg
                         break;
 
                     case "2": // 식당
-                        Console.Clear();
+                        Screen.Clear();
 
                         if (player.Job == "육군 이등별")
                         {
                             // --- 식당 준비 안됨 (육군 이등별) ---
-                            Console.ForegroundColor = ConsoleColor.DarkGray;
+                            Screen.ForegroundColor = ConsoleColor.DarkGray;
                             Dialogue.Say("game.rest.25", 0);
-                            Console.ResetColor();
+                            Screen.ResetColor();
 
-                            Console.ForegroundColor = ConsoleColor.Cyan;
+                            Screen.ForegroundColor = ConsoleColor.Cyan;
                             Dialogue.Say("game.rest.26", 40);
                             Dialogue.Say("game.rest.27", 40);
                             Dialogue.Say("game.rest.28", 40);
                             Dialogue.Say("game.rest.29", 40);
-                            Console.ResetColor();
+                            Screen.ResetColor();
 
                             // 비상 식량(포션) 지급
                             foreach (Item item in items)
@@ -1082,62 +1086,62 @@ namespace TeamRpg
                         else
                         {
                             // --- 식당 묘사 (일반 직업) ---
-                            Console.ForegroundColor = ConsoleColor.DarkGray;
+                            Screen.ForegroundColor = ConsoleColor.DarkGray;
                             Dialogue.Say("game.rest.30", 20);
                             Dialogue.Say("game.rest.31", 20);
                             Dialogue.Say("game.rest.32", 20);
-                            Console.ResetColor();
+                            Screen.ResetColor();
 
                             // --- 식당 관련 여관 주인 대사 ---
-                            Console.ForegroundColor = ConsoleColor.DarkCyan;
+                            Screen.ForegroundColor = ConsoleColor.DarkCyan;
                             Dialogue.Say("game.rest.33", 40);
                             Dialogue.Say("game.rest.34", 40);
                             Dialogue.Say("game.rest.35", 40);
                             Dialogue.Say("game.rest.36", 40);
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         WaitForKeyPress();
                         break;
 
                     case "0": // 나가기
-                        Console.Clear();
+                        Screen.Clear();
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Cyan;
+                            Screen.ForegroundColor = ConsoleColor.Cyan;
                             Dialogue.Say("game.rest.37", 40);
                             Dialogue.Say("game.rest.38", 40);
                             Dialogue.Say("game.rest.39", 40);
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         else
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkCyan;
+                            Screen.ForegroundColor = ConsoleColor.DarkCyan;
                             Dialogue.Say("game.rest.40", 40);
                             Dialogue.Say("game.rest.41", 40);
                             Dialogue.Say("game.rest.42", 40);
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         Music.StopMusic(); // 음악 정지
                         WaitForKeyPress();
                         return; // 메인 메뉴로
 
                     default: // 잘못된 입력
-                        Console.Clear();
+                        Screen.Clear();
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Cyan;
+                            Screen.ForegroundColor = ConsoleColor.Cyan;
                             Dialogue.Say("game.rest.43", 40);
                             Dialogue.Say("game.rest.44", 40);
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         else
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkCyan;
+                            Screen.ForegroundColor = ConsoleColor.DarkCyan;
                             Dialogue.Say("game.rest.45", 40);
                             Dialogue.Say("game.rest.46", 40);
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         WaitForKeyPress();
                         break;
@@ -1146,7 +1150,7 @@ namespace TeamRpg
         }
         private void TrueEnding()
         {
-            Console.Clear();
+            Screen.Clear();
             Music.StopMusic();
 
 
@@ -1171,10 +1175,10 @@ namespace TeamRpg
             if (key == ConsoleKey.Y)
             {
                 Console.OutputEncoding = Encoding.UTF8;
-                Console.Clear();
+                Screen.Clear();
                 Music.StopMusic();
                 string test = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Audio/HighNoon.mp3");
-                Console.WriteLine(@"
+                Screen.Art(@"
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
@@ -1243,16 +1247,16 @@ namespace TeamRpg
                 Dialogue.Say("game.trueEnding.12", 40);
                 Dialogue.Say("game.trueEnding.13");
                 Console.WriteLine();
-                Console.ForegroundColor = ConsoleColor.DarkMagenta;
+                Screen.ForegroundColor = ConsoleColor.DarkMagenta;
                 Dialogue.Say("game.trueEnding.14", 40);
-                Console.ResetColor();
+                Screen.ResetColor();
                 Console.WriteLine();
 
                 Console.ReadKey(true);
             }
             else
             {
-                Console.Clear();
+                Screen.Clear();
                 Dialogue.Say("game.trueEnding.15");
                 Console.WriteLine();
                 Console.ReadKey(true);
@@ -1263,13 +1267,13 @@ namespace TeamRpg
         // 게임 종료 확인 메서드
         private void ConfirmExit()
         {
-            Console.Clear();
+            Screen.Clear();
             Console.WriteLine("정말로 게임을 종료하시겠습니까?");
             Console.WriteLine("1. 예");
             Console.WriteLine("2. 아니오");
 
             Console.Write("\n선택: ");
-            string choice = Console.ReadLine();
+            string choice = Screen.ReadChoice();
 
             if (choice == "1")
             {
@@ -1277,7 +1281,7 @@ namespace TeamRpg
                 {
                     Console.WriteLine(message);
                     Console.WriteLine("1. 저장하지 않고 종료   0. 정착지로 돌아가기");
-                    if (Console.ReadLine() != "1")
+                    if (Screen.ReadChoice() != "1")
                         return;
                 }
                 isRunning = false;

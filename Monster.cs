@@ -48,9 +48,9 @@ namespace TeamRpg
 
             double roll = (random ?? Random.Shared).NextDouble();
             int attackPower = (int)(Attack * (0.9 + roll * 0.2));
-            Console.ForegroundColor = ConsoleColor.Red;
+            Screen.ForegroundColor = ConsoleColor.Red;
             Console.Write($"\n{Name}");
-            Console.ResetColor();
+            Screen.ResetColor();
             Console.WriteLine($"이(가) {player.Name}을(를) 공격합니다!");
             player.TakeDamage(attackPower);
         }

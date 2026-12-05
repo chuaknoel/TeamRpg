@@ -27,7 +27,7 @@ internal static class ChapterTwoConsole
         while (true)
         {
             Console.Write("선택: ");
-            var line = Console.ReadLine() ?? throw new EndOfStreamException();
+            var line = Screen.ReadChoice() ?? throw new EndOfStreamException();
             if (int.TryParse(line, out int choice) && choice >= 0 && choice <= options.Length)
                 return choice;
             Console.WriteLine("표시된 번호를 입력하세요.");
