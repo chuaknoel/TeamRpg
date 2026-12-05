@@ -19,7 +19,8 @@ def audit(player):
     blocked = {".cs", ".csproj", ".sln", ".pdb", ".map", ".zip", ".py", ".ps1"}
     for path in files:
         assert path.suffix.lower() not in blocked and path.name.lower() not in source_names, path
-        assert path.name not in (".gitattributes", ".gitignore", "HighNoon.mp3", "armytiger.wav"), path
+        assert path.name.casefold() not in (".gitattributes", ".gitignore", "mapping.txt", "obfuscar.xml",
+                                            "windowsplayer.obfuscar.xml", "highnoon.mp3", "armytiger.wav"), path
     for asset in (CONTENT / "media").rglob("*"):
         if asset.is_file() and not asset.name.startswith("."):
             actual = (player / "Content" / asset.relative_to(CONTENT)).read_bytes()
