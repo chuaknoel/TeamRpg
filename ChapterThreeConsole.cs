@@ -28,7 +28,7 @@ internal static class ChapterThreeConsole
         while (true)
         {
             Console.Write("선택: ");
-            if (int.TryParse(Console.ReadLine() ?? throw new EndOfStreamException(), out int choice)
+            if (int.TryParse(Screen.ReadChoice() ?? throw new EndOfStreamException(), out int choice)
                 && choice >= 0 && choice <= options.Length)
                 return choice;
             Console.WriteLine("화면에 표시된 번호를 입력하세요.");

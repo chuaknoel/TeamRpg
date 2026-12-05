@@ -24,7 +24,7 @@ namespace TeamRpg
                 Music.PlayMusic(test);
 
                 Console.OutputEncoding = Encoding.UTF8;
-                Console.Clear();
+                Screen.Clear();
                 string asciiArt = @"
 
 //@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -59,21 +59,21 @@ namespace TeamRpg
 //@@@@@@@@P7Y#&P5B###PY5PG#&#&&@@&G777GP?!~5&&B5PB##57!G@@@&&B###@@@@@
 //@@@@@@@@@@BJPBGB#&@&&@@@&&&&&@@&@BY7YG5Y!Y&&#GG#B577G@@@@&&B##B@@@@@
 //@@@@@@@@@@@57?YB&@&BBBBGPGGGB#BGGB&YJ5PPYG&##BGGY7!G@@@@@&#B&#B@@@@@";
-                Console.ForegroundColor = ConsoleColor.DarkGreen;
+                Screen.ForegroundColor = ConsoleColor.DarkGreen;
 
                 // 육군 이등별 여부에 따라 다른 대사 출력
                 if (player.Job == "육군 이등별")
                 {
                     Console.WriteLine();
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Dialogue.Say("shop.shopMenu.01", 0);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
-                    Console.ForegroundColor = ConsoleColor.Green;
+                    Screen.ForegroundColor = ConsoleColor.Green;
                     Dialogue.Say("shop.shopMenu.02");
                     Dialogue.Say("shop.shopMenu.03");
                     Dialogue.Say("shop.shopMenu.04");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                 }
                 else // 일반 직업인 경우 기존 대사
                 {
@@ -93,7 +93,7 @@ namespace TeamRpg
                     Dialogue.Say("shop.shopMenu.08");
                     Dialogue.Say("shop.shopMenu.09");
                 }
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 // 메뉴 옵션 표시 - 육군 이등별인 경우 다른 텍스트
                 if (player.Job == "육군 이등별")
@@ -114,7 +114,7 @@ namespace TeamRpg
                 }
 
                 Console.Write("\n선택: ");
-                string input = Console.ReadLine();
+                string input = Screen.ReadChoice();
 
                 if (input == "1")
                 {
@@ -135,23 +135,23 @@ namespace TeamRpg
                 }
                 else if (input == "0")
                 {
-                    Console.Clear();
+                    Screen.Clear();
 
                     // 육군 이등별 직업일 때 다른 메시지 표시
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.shopMenu.10");
                         Dialogue.Say("shop.shopMenu.11");
                         Dialogue.Say("shop.shopMenu.12");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
                         // 기존 코드 유지
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.shopMenu.13");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
 
                     Music.StopMusic();
@@ -159,22 +159,22 @@ namespace TeamRpg
                 }
                 else
                 {
-                    Console.Clear();
+                    Screen.Clear();
 
                     // 육군 이등별 직업일 때 다른 메시지 표시
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.shopMenu.14");
                         Dialogue.Say("shop.shopMenu.15");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
                         // 기존 코드 유지
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.shopMenu.16");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
 
                     Console.ReadKey(); // 임시로 ReadKey 사용
@@ -238,9 +238,9 @@ namespace TeamRpg
 
                     if (!token.IsCancellationRequested)
                     {
-                        Console.ForegroundColor = ConsoleColor.DarkGray;
+                        Screen.ForegroundColor = ConsoleColor.DarkGray;
                         Dialogue.Say(talk[random.Next(talk.Length)], 0);
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                 }
                 catch (TaskCanceledException)
@@ -253,21 +253,21 @@ namespace TeamRpg
         {
             while (true)
             {
-                Console.Clear();
-                Console.ForegroundColor = ConsoleColor.DarkGreen; // 상점 주인 색상
+                Screen.Clear();
+                Screen.ForegroundColor = ConsoleColor.DarkGreen; // 상점 주인 색상
 
                 // 육군 이등별 직업 여부에 따라 다른 대사 출력
                 if (player.Job == "육군 이등별")
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Dialogue.Say("shop.weaponShop.01", 0);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
-                    Console.ForegroundColor = ConsoleColor.Green;
+                    Screen.ForegroundColor = ConsoleColor.Green;
                     Dialogue.Say("shop.weaponShop.02");
                     Dialogue.Say("shop.weaponShop.03");
                     Dialogue.Say("shop.weaponShop.04");
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     Console.WriteLine("\n1. 무기 지급받기");
                     Console.WriteLine("2. 무기 반납하기");
@@ -275,10 +275,10 @@ namespace TeamRpg
                 }
                 else // 일반 직업 대사
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkGreen;
+                    Screen.ForegroundColor = ConsoleColor.DarkGreen;
                     Dialogue.Say("shop.weaponShop.05");
                     Dialogue.Say("shop.weaponShop.06");
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     Console.WriteLine("\n1. 아이템 구매");
                     Console.WriteLine("2. 아이템 판매");
@@ -286,26 +286,26 @@ namespace TeamRpg
                 }
 
                 Console.Write("\n선택: ");
-                string input1 = Console.ReadLine();
+                string input1 = Screen.ReadChoice();
 
                 if (input1 == "1") { WeaponBuy(); }
                 else if (input1 == "2") { WeaponSell(); }
                 else if (input1 == "0") { return; }
                 else
                 {
-                    Console.Clear();
+                    Screen.Clear();
 
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.weaponShop.07");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.weaponShop.08");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     Console.ReadKey(); // 임시
                 }
@@ -319,7 +319,7 @@ namespace TeamRpg
 
             while (true)
             {
-                Console.Clear();
+                Screen.Clear();
                 Console.WriteLine($"보유 골드:{player.Gold} G");
                 Console.WriteLine("\n[아이템 목록]");
 
@@ -334,23 +334,23 @@ namespace TeamRpg
                 for (int i = 0; i < weaponItems.Count; i++)
                 {
                     Item item = weaponItems[i];
-                    Console.ForegroundColor = item.isBuy ? ConsoleColor.DarkGray : ConsoleColor.White;
+                    Screen.ForegroundColor = item.isBuy ? ConsoleColor.DarkGray : ConsoleColor.White;
                     Console.Write($"{i + 1}. ");
                     Console.Write($"{item.Name,-15}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.Write($"| ");
-                    if (item.Attack > 0) Console.ForegroundColor = ConsoleColor.Red;
-                    else if (item.Defense > 0) Console.ForegroundColor = ConsoleColor.Blue;
+                    if (item.Attack > 0) Screen.ForegroundColor = ConsoleColor.Red;
+                    else if (item.Defense > 0) Screen.ForegroundColor = ConsoleColor.Blue;
                     Console.Write($"{(item.Attack > 0 ? $"공격력 +{item.Attack}" : $"방어력 +{item.Defense}"),-12}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.Write($"| ");
-                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Screen.ForegroundColor = ConsoleColor.Yellow;
                     Console.Write($"{item.Gold + " G",-10}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.WriteLine($"{(item.isBuy ? (player.Job == "육군 이등별" ? " [지급 완료]" : " [구매 완료]") : "")}");
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Console.WriteLine($"   └ {item.Description}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.WriteLine();
                 }
 
@@ -362,7 +362,7 @@ namespace TeamRpg
                 var idleTask = IdleTalkAsync(idleTalkTokenSource.Token);
 
                 // 사용자 입력 대기
-                string input = Console.ReadLine();
+                string input = Screen.ReadChoice();
 
                 // 사용자 입력 후 IdleTalkAsync 취소
                 idleTalkTokenSource.Cancel();
@@ -376,20 +376,20 @@ namespace TeamRpg
 
                     if (item.isBuy)
                     {
-                        Console.Clear();
+                        Screen.Clear();
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.weaponBuy.01");
                             Dialogue.Say("shop.weaponBuy.02");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         else
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkGreen;
+                            Screen.ForegroundColor = ConsoleColor.DarkGreen;
                             Dialogue.Say("shop.weaponBuy.03");
                             Dialogue.Say("shop.weaponBuy.04");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         Console.ReadKey(); // 임시
                         continue;
@@ -398,11 +398,11 @@ namespace TeamRpg
                     if ((item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin) &&
                         item.Job != player.Job && item.Job != "공용" && player.Job != "육군 이등별") // 육군 이등별은 모든 무기 사용 가능
                     {
-                        Console.Clear();
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.Clear();
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.weaponBuy.05", 30, player.Job);
                         Dialogue.Say("shop.weaponBuy.06");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                         Console.ReadKey(); // 임시
                         continue;
                     }
@@ -410,53 +410,53 @@ namespace TeamRpg
                     // 육군 이등별은 무기를 공짜로 받음
                     if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
                     {
-                        Console.Clear();
+                        Screen.Clear();
                         item.isBuy = true;
                         player.inventory.Add(item);
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.weaponBuy.07", 30, item.Name);
                             Dialogue.Say("shop.weaponBuy.08");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 지급 완료)");
                         }
                         else
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkGreen;
+                            Screen.ForegroundColor = ConsoleColor.DarkGreen;
                             Dialogue.Say("shop.weaponBuy.09", 30, item.Name);
                             Dialogue.Say("shop.weaponBuy.10");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
                         Console.ReadKey(); // 임시
                     }
                     else
                     {
-                        Console.Clear();
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.Clear();
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.weaponBuy.11");
                         Dialogue.Say("shop.weaponBuy.12");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                         Console.ReadKey(); // 임시
                         continue;
                     }
                 }
                 else
                 {
-                    Console.Clear();
+                    Screen.Clear();
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.weaponBuy.13");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.weaponBuy.14");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     Console.ReadKey(); // 임시
                     continue;
@@ -468,8 +468,8 @@ namespace TeamRpg
         {
             while (true)
             {
-                Console.Clear();
-                Console.ForegroundColor = ConsoleColor.Yellow;
+                Screen.Clear();
+                Screen.ForegroundColor = ConsoleColor.Yellow;
 
                 // 직업에 따라 다른 타이틀 표시
                 if (player.Job == "육군 이등별")
@@ -480,7 +480,7 @@ namespace TeamRpg
                 {
                     Console.WriteLine("아이템 판매 메뉴");
                 }
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 List<Item> buyItems =
                 player.inventory.Where(item => item.isBuy && !player.IsEquipped(item) && (item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin)).ToList();
@@ -489,10 +489,10 @@ namespace TeamRpg
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.weaponSell.01");
                         Dialogue.Say("shop.weaponSell.02");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
@@ -526,7 +526,7 @@ namespace TeamRpg
                     Console.Write("판매할 아이템 번호 입력: ");
                 }
 
-                string input = Console.ReadLine();
+                string input = Screen.ReadChoice();
 
                 if (int.TryParse(input, out int sellchoice))
                 {
@@ -541,10 +541,10 @@ namespace TeamRpg
                         {
                             if (player.Job == "육군 이등별")
                             {
-                                Console.ForegroundColor = ConsoleColor.Green;
+                                Screen.ForegroundColor = ConsoleColor.Green;
                                 Dialogue.Say("shop.weaponSell.03");
                                 Dialogue.Say("shop.weaponSell.04");
-                                Console.ResetColor();
+                                Screen.ResetColor();
                             }
                             else
                             {
@@ -561,10 +561,10 @@ namespace TeamRpg
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.weaponSell.05", 30, sellitem.Name);
                             Dialogue.Say("shop.weaponSell.06");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({sellitem.Name} 반납 완료)");
                         }
                         else
@@ -578,9 +578,9 @@ namespace TeamRpg
                     {
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.weaponSell.07");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         else
                         {
@@ -593,9 +593,9 @@ namespace TeamRpg
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.weaponSell.08");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
@@ -610,20 +610,20 @@ namespace TeamRpg
         {
             while (true)
             {
-                Console.Clear();
+                Screen.Clear();
 
                 // 육군 이등별 직업 여부에 따라 다른 대사 출력
                 if (player.Job == "육군 이등별")
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Dialogue.Say("shop.armorShop.01", 0);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
-                    Console.ForegroundColor = ConsoleColor.Green;
+                    Screen.ForegroundColor = ConsoleColor.Green;
                     Dialogue.Say("shop.armorShop.02");
                     Dialogue.Say("shop.armorShop.03");
                     Dialogue.Say("shop.armorShop.04");
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     Console.WriteLine("\n1. 방어구 지급받기");
                     Console.WriteLine("2. 방어구 반납하기");
@@ -631,11 +631,11 @@ namespace TeamRpg
                 }
                 else // 일반 직업 대사
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkGreen;
+                    Screen.ForegroundColor = ConsoleColor.DarkGreen;
                     Dialogue.Say("shop.armorShop.05");
                     Dialogue.Say("shop.armorShop.06");
                     Dialogue.Say("shop.armorShop.07");
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     Console.WriteLine("\n1. 아이템 구매");
                     Console.WriteLine("2. 아이템 판매");
@@ -643,26 +643,26 @@ namespace TeamRpg
                 }
 
                 Console.Write("\n선택: ");
-                string input1 = Console.ReadLine();
+                string input1 = Screen.ReadChoice();
 
                 if (input1 == "1") { ArmorBuy(); }
                 else if (input1 == "2") { ArmorSell(); }
                 else if (input1 == "0") { return; }
                 else
                 {
-                    Console.Clear();
+                    Screen.Clear();
 
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.armorShop.08");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.armorShop.09");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     Console.ReadKey(); // 임시
                 }
@@ -676,7 +676,7 @@ namespace TeamRpg
 
             while (true)
             {
-                Console.Clear();
+                Screen.Clear();
                 Console.WriteLine($"보유 골드:{player.Gold} G");
                 Console.WriteLine("\n[아이템 목록]");
 
@@ -687,23 +687,23 @@ namespace TeamRpg
                 for (int i = 0; i < armorItems.Count; i++)
                 {
                     Item item = armorItems[i];
-                    Console.ForegroundColor = item.isBuy ? ConsoleColor.DarkGray : ConsoleColor.White;
+                    Screen.ForegroundColor = item.isBuy ? ConsoleColor.DarkGray : ConsoleColor.White;
                     Console.Write($"{i + 1}. ");
                     Console.Write($"{item.Name,-15}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.Write($"| ");
-                    if (item.Attack > 0) Console.ForegroundColor = ConsoleColor.Red;
-                    else if (item.Defense > 0) Console.ForegroundColor = ConsoleColor.Blue;
+                    if (item.Attack > 0) Screen.ForegroundColor = ConsoleColor.Red;
+                    else if (item.Defense > 0) Screen.ForegroundColor = ConsoleColor.Blue;
                     Console.Write($"{(item.Attack > 0 ? $"공격력 +{item.Attack}" : $"방어력 +{item.Defense}"),-12}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.Write($"| ");
-                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Screen.ForegroundColor = ConsoleColor.Yellow;
                     Console.Write($"{item.Gold + " G",-10}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.WriteLine($"{(item.isBuy ? (player.Job == "육군 이등별" ? " [지급 완료]" : " [구매 완료]") : "")}");
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Console.WriteLine($"   └ {item.Description}");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                     Console.WriteLine();
                 }
 
@@ -715,7 +715,7 @@ namespace TeamRpg
                 var idleTask = IdleTalkAsync(idleTalkTokenSource.Token);
 
                 // 사용자 입력 대기
-                string input = Console.ReadLine();
+                string input = Screen.ReadChoice();
 
                 // 사용자 입력 후 IdleTalkAsync 취소
                 idleTalkTokenSource.Cancel();
@@ -728,20 +728,20 @@ namespace TeamRpg
 
                     if (item.isBuy)
                     {
-                        Console.Clear();
+                        Screen.Clear();
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.armorBuy.01");
                             Dialogue.Say("shop.armorBuy.02");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         else
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkGreen;
+                            Screen.ForegroundColor = ConsoleColor.DarkGreen;
                             Dialogue.Say("shop.armorBuy.03");
                             Dialogue.Say("shop.armorBuy.04");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         Console.ReadKey();
                         continue;
@@ -752,53 +752,53 @@ namespace TeamRpg
                     // 육군 이등별은 방어구를 공짜로 받음
                     if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
                     {
-                        Console.Clear();
+                        Screen.Clear();
                         item.isBuy = true;
                         player.inventory.Add(item);
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.armorBuy.05", 30, item.Name);
                             Dialogue.Say("shop.armorBuy.06");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 지급 완료)");
                         }
                         else
                         {
-                            Console.ForegroundColor = ConsoleColor.DarkGreen;
+                            Screen.ForegroundColor = ConsoleColor.DarkGreen;
                             Dialogue.Say("shop.armorBuy.07", 30, item.Name);
                             Dialogue.Say("shop.armorBuy.08");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
                         Console.ReadKey();
                     }
                     else
                     {
-                        Console.Clear();
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.Clear();
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.armorBuy.09");
                         Dialogue.Say("shop.armorBuy.10");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                         Console.ReadKey();
                         continue;
                     }
                 }
                 else
                 {
-                    Console.Clear();
+                    Screen.Clear();
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.armorBuy.11");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.armorBuy.12");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     Console.ReadKey();
                     continue;
@@ -810,8 +810,8 @@ namespace TeamRpg
         {
             while (true)
             {
-                Console.Clear();
-                Console.ForegroundColor = ConsoleColor.Yellow;
+                Screen.Clear();
+                Screen.ForegroundColor = ConsoleColor.Yellow;
 
                 // 직업에 따라 다른 타이틀 표시
                 if (player.Job == "육군 이등별")
@@ -822,7 +822,7 @@ namespace TeamRpg
                 {
                     Console.WriteLine("아이템 판매 메뉴");
                 }
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 List<Item> buyItems = player.inventory.Where(item => item.isBuy && !player.IsEquipped(item) && item.Type == JobOption.Amor).ToList();
 
@@ -830,10 +830,10 @@ namespace TeamRpg
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.armorSell.01");
                         Dialogue.Say("shop.armorSell.02");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
@@ -868,7 +868,7 @@ namespace TeamRpg
                     Console.Write("판매할 아이템 번호 입력: ");
                 }
 
-                string input = Console.ReadLine();
+                string input = Screen.ReadChoice();
 
                 if (int.TryParse(input, out int sellchoice))
                 {
@@ -884,10 +884,10 @@ namespace TeamRpg
                         {
                             if (player.Job == "육군 이등별")
                             {
-                                Console.ForegroundColor = ConsoleColor.Green;
+                                Screen.ForegroundColor = ConsoleColor.Green;
                                 Dialogue.Say("shop.armorSell.03");
                                 Dialogue.Say("shop.armorSell.04");
-                                Console.ResetColor();
+                                Screen.ResetColor();
                             }
                             else
                             {
@@ -904,10 +904,10 @@ namespace TeamRpg
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.armorSell.05", 30, sellitem.Name);
                             Dialogue.Say("shop.armorSell.06");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({sellitem.Name} 반납 완료)");
                         }
                         else
@@ -921,9 +921,9 @@ namespace TeamRpg
                     {
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.armorSell.07");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         else
                         {
@@ -936,9 +936,9 @@ namespace TeamRpg
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.armorSell.08");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
@@ -953,20 +953,20 @@ namespace TeamRpg
         {
             while (true)
             {
-                Console.Clear();
+                Screen.Clear();
 
                 // 육군 이등별 직업 여부에 따라 다른 대사 출력
                 if (player.Job == "육군 이등별")
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Dialogue.Say("shop.haberDasheryShop.01", 0);
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
-                    Console.ForegroundColor = ConsoleColor.Green;
+                    Screen.ForegroundColor = ConsoleColor.Green;
                     Dialogue.Say("shop.haberDasheryShop.02");
                     Dialogue.Say("shop.haberDasheryShop.03");
                     Dialogue.Say("shop.haberDasheryShop.04");
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     Console.WriteLine("\n1. 보급품 지급받기");
                     Console.WriteLine("2. 보급품 반납하기");
@@ -974,11 +974,11 @@ namespace TeamRpg
                 }
                 else // 일반 직업 대사
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkGreen;
+                    Screen.ForegroundColor = ConsoleColor.DarkGreen;
                     Dialogue.Say("shop.haberDasheryShop.05");
                     Dialogue.Say("shop.haberDasheryShop.06");
                     Dialogue.Say("shop.haberDasheryShop.07");
-                    Console.ResetColor();
+                    Screen.ResetColor();
 
                     Console.WriteLine("\n1. 아이템 구매");
                     Console.WriteLine("2. 아이템 판매");
@@ -986,26 +986,26 @@ namespace TeamRpg
                 }
 
                 Console.Write("\n선택: ");
-                string input1 = Console.ReadLine();
+                string input1 = Screen.ReadChoice();
 
                 if (input1 == "1") { haberdasheryBuy(); }
                 else if (input1 == "2") { haberdasherySell(); }
                 else if (input1 == "0") { return; }
                 else
                 {
-                    Console.Clear();
+                    Screen.Clear();
 
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.haberDasheryShop.08");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
-                        Console.ForegroundColor = ConsoleColor.DarkGreen;
+                        Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.haberDasheryShop.09");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     Console.ReadKey(); // 임시
                 }
@@ -1016,7 +1016,7 @@ namespace TeamRpg
         {
             while (true) // 아이템 구매 전용 루프
             {
-                Console.Clear();
+                Screen.Clear();
 
                 // 직업에 따라 다른 화면 표시
                 if (player.Job == "육군 이등별")
@@ -1045,10 +1045,10 @@ namespace TeamRpg
                 for (int i = 0; i < potionItems.Count; i++)
                 {
                     var item = potionItems[i];
-                    Console.ForegroundColor = ConsoleColor.White;
+                    Screen.ForegroundColor = ConsoleColor.White;
                     Console.WriteLine($"{i + 1}. {item.Name} - {item.Gold}G");
                     Console.WriteLine(item.Description);
-                    Console.ResetColor();
+                    Screen.ResetColor();
                 }
                 Console.WriteLine("0. 나가기");
 
@@ -1066,7 +1066,7 @@ namespace TeamRpg
                 idleTalkTokenSource = new CancellationTokenSource();
                 var idleTask = IdleTalkAsync(idleTalkTokenSource.Token);
 
-                string input = Console.ReadLine();
+                string input = Screen.ReadChoice();
 
                 // 혼잣말 중지
                 idleTalkTokenSource.Cancel();
@@ -1082,15 +1082,15 @@ namespace TeamRpg
                     // 육군 이등별은 무료, 일반 직업은 골드 소비
                     if (TryBuyPotion(item))
                     {
-                        Console.Clear();
+                        Screen.Clear();
 
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.haberdasheryBuy.01", 30, item.Name);
                             Dialogue.Say("shop.haberdasheryBuy.02");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 지급 완료)");
                         }
                         else
@@ -1102,7 +1102,7 @@ namespace TeamRpg
                     }
                     else
                     {
-                        Console.Clear();
+                        Screen.Clear();
                         Dialogue.Say("shop.counter.09", 0);
                         Dialogue.Say("shop.counter.10", 0);
                         Console.ReadKey();
@@ -1113,10 +1113,10 @@ namespace TeamRpg
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Console.Clear();
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.Clear();
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.haberdasheryBuy.03");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
@@ -1133,8 +1133,8 @@ namespace TeamRpg
         {
             while (true)
             {
-                Console.Clear();
-                Console.ForegroundColor = ConsoleColor.Yellow;
+                Screen.Clear();
+                Screen.ForegroundColor = ConsoleColor.Yellow;
 
                 // 직업에 따라 다른 타이틀 표시
                 if (player.Job == "육군 이등별")
@@ -1145,7 +1145,7 @@ namespace TeamRpg
                 {
                     Console.WriteLine("아이템 판매 메뉴");
                 }
-                Console.ResetColor();
+                Screen.ResetColor();
 
                 List<Item> buyItems = player.inventory.Where(item => item.Type == JobOption.Potion).ToList();
 
@@ -1153,10 +1153,10 @@ namespace TeamRpg
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.haberdasherySell.01");
                         Dialogue.Say("shop.haberdasherySell.02");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {
@@ -1190,7 +1190,7 @@ namespace TeamRpg
                     Console.Write("판매할 아이템 번호 입력: ");
                 }
 
-                string input = Console.ReadLine();
+                string input = Screen.ReadChoice();
 
                 if (int.TryParse(input, out int sellchoice))
                 {
@@ -1206,9 +1206,9 @@ namespace TeamRpg
                         {
                             if (player.Job == "육군 이등별")
                             {
-                                Console.ForegroundColor = ConsoleColor.Green;
+                                Screen.ForegroundColor = ConsoleColor.Green;
                                 Dialogue.Say("shop.haberdasherySell.03");
-                                Console.ResetColor();
+                                Screen.ResetColor();
                             }
                             else
                             {
@@ -1225,10 +1225,10 @@ namespace TeamRpg
 
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.haberdasherySell.04", 30, sellitem.Name);
                             Dialogue.Say("shop.haberdasherySell.05");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                             Console.WriteLine($"\n({sellitem.Name} 반납 완료)");
                         }
                         else
@@ -1242,9 +1242,9 @@ namespace TeamRpg
                     {
                         if (player.Job == "육군 이등별")
                         {
-                            Console.ForegroundColor = ConsoleColor.Green;
+                            Screen.ForegroundColor = ConsoleColor.Green;
                             Dialogue.Say("shop.haberdasherySell.06");
-                            Console.ResetColor();
+                            Screen.ResetColor();
                         }
                         else
                         {
@@ -1257,9 +1257,9 @@ namespace TeamRpg
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Console.ForegroundColor = ConsoleColor.Green;
+                        Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.haberdasherySell.07");
-                        Console.ResetColor();
+                        Screen.ResetColor();
                     }
                     else
                     {

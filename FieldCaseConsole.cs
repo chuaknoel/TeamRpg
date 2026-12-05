@@ -20,7 +20,7 @@ internal static class FieldCaseConsole
                 Console.WriteLine(Dialogue.Text("casebook.05"));
             Console.WriteLine(Dialogue.Text("casebook.06"));
             Console.Write("선택: ");
-            string? input = Console.ReadLine();
+            string? input = Screen.ReadChoice();
             if (input == null || input == "0") return;
             if (!int.TryParse(input, out int number) || number < 1 || number > book.Cases.Count)
             {
@@ -57,7 +57,7 @@ internal static class FieldCaseConsole
             if (heard.Count > 0) Console.WriteLine(Dialogue.Text("casebook.09"));
             Console.WriteLine(Dialogue.Text("casebook.10"));
             Console.Write("선택: ");
-            string? input = Console.ReadLine();
+            string? input = Screen.ReadChoice();
             if (input == null || input == "0") return;
             if (!int.TryParse(input, out int number)) continue;
             if (number >= 1 && number <= entry.Witnesses.Length)
@@ -72,7 +72,7 @@ internal static class FieldCaseConsole
                 Console.WriteLine($"{i + 1}. {entry.Verdicts[i].Label}");
             Console.WriteLine(Dialogue.Text("casebook.11"));
             Console.Write(Dialogue.Text("casebook.12"));
-            input = Console.ReadLine();
+            input = Screen.ReadChoice();
             if (input == null) return;
             if (!int.TryParse(input, out number) || number < 1 || number > entry.Verdicts.Length) continue;
             if (book.Conclude(entry.Id, stage, number - 1))
