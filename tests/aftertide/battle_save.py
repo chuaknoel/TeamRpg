@@ -35,7 +35,7 @@ def verify(exe, source, out):
         before = json.loads(disk.read_bytes())
         assert before['world']['season']['node']=='pier' and 'c16.pier' not in before['world']['season']['facts']
         game.send(re.search(r'(\d+)\. 반납함에서 물비늘등',menu)[1]+'\r','선택 조우')
-        game.expect('공격할 몬스터를 선택')
+        game.expect('공격할 몬스터를 선택|3. 특수행동')
         lock = kernel.CreateFileW(str(slot/'.save.lock'),0x80000000,0,None,3,0,None)
         if lock == ctypes.c_void_p(-1).value:
             lock=None

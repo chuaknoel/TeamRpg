@@ -141,13 +141,14 @@ def first_chapter(w):
     back(w); menu_objective(w)
     w.choose('쉬운 던전 조사를 시작한다')
     for turn in range(120):
-        view = w.see('공격할 몬스터를 선택|계속하려면 아무 키|현장을 조사해|패배했습니다')
+        view = w.see('공격할 몬스터를 선택|3. 특수행동|계속하려면 아무 키|현장을 조사해|패배했습니다')
         assert '패배했습니다' not in view, '보통 난이도 첫 전투에서 패배'
         if '현장을 조사해' in view:
             break
         if '공격할 몬스터를 선택' in view:
             w.press('\r', '표시된 적 선택', 'target')
-            w.see('3. 특수행동')
+            view = w.see('3. 특수행동')
+        if '3. 특수행동' in view:
             w.press('2\r' if turn < 10 else '1\r', '공격 행동 선택', 'battle')
         else:
             w.press('\r', '공격·피격 경과 넘기기', 'battle-page')
