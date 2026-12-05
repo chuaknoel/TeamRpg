@@ -445,7 +445,7 @@ namespace TeamRpg
             try
             {
                 SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
-                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents);
+                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents, VisitRequestBoard);
             }
             finally
             {
@@ -457,8 +457,14 @@ namespace TeamRpg
             }
         }
 
-        private void VisitResidents(int completed, IReadOnlyDictionary<string,string> facts) =>
-            TownVoices.Browse(completed, facts, requests, () => SaveSession(out _));
+        private void VisitResidents(int completed, IReadOnlyDictionary<string,string> facts, string? name = null)
+        {
+            if (name == null) TownVoices.Browse(completed, facts, requests, () => SaveSession(out _));
+            else TownVoices.BrowseFrom(completed, facts, requests, () => SaveSession(out _), name);
+        }
+
+        private void VisitRequestBoard(int completed, IReadOnlyDictionary<string,string> facts) =>
+            ResidentRequests.OpenBoard(completed, facts, requests, () => SaveSession(out _));
 
         private string CurrentGoal() => Chapter.Progress.Stage switch
         {
@@ -697,7 +703,7 @@ namespace TeamRpg
             }
             Console.WriteLine("7. 제2장 · 두 가지 필체   9. 제3장 · 이름 없는 길잡이");
             if (chapterThree.Step == 4) Console.WriteLine("10. 원정 계속");
-            Console.WriteLine("11. 등록소 분실물함 살피기   15. 주민과 대화");
+            Console.WriteLine("11. 등록소 분실물함 살피기   15. 주민과 대화   R. 주민 부탁");
             Console.WriteLine("13. 표시 설정   14. 지나온 장 회고");
             Console.WriteLine(army ? "8. 현재 기록 저장   0. 임무 종료" : "8. 현재 기록 저장   0. 게임 종료");
             Console.Write("선택: ");
@@ -714,6 +720,12 @@ namespace TeamRpg
                 return true;
             }
             secretCodeCount = 0;
+            if (choice.Trim().Equals("r", StringComparison.OrdinalIgnoreCase))
+            {
+                VisitRequestBoard(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
+                    JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season));
+                return true;
+            }
             if (!int.TryParse(choice, out int choiceNum) || choiceNum < 0 || choiceNum > 15)
             {
                 Console.WriteLine("화면에 표시된 번호를 입력하세요.");

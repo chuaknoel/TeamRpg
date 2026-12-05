@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{chapter}} · {{title}}</title>
+<style>
+:root{color-scheme:light;background:#f5f2e9;color:#202d31;font:17px/1.7 system-ui,sans-serif}
+body{max-width:48rem;margin:0 auto;padding:clamp(1.15rem,4vw,3.5rem);overflow-wrap:anywhere}
+header{border-bottom:2px solid #345f5f;padding:0 0 1rem}
+header p{color:#375a59;margin:0;font-weight:650}h1{font:700 clamp(1.7rem,5vw,2.8rem)/1.25 Georgia,serif;margin:.5rem 0}
+h2{font-size:1.1rem;margin:1.6rem 0 .3rem}figure{margin:0}img{max-width:100%;height:auto}
+.backdrop img{display:block;width:100%;max-height:26rem;object-fit:contain;margin-top:1.2rem}
+.people{display:flex;flex-wrap:wrap;gap:1.2rem;margin:.8rem 0}.people img{display:block;max-width:7rem}
+.signal{border-inline-start:.22rem solid #97571d;padding-inline-start:.7rem}.signal:empty,.people:empty{display:none}
+ol{padding-inline-start:1.7rem}li{padding:.3rem 0}audio{max-width:100%}
+</style>
+<main>
+<header><p>{{chapter}}</p><h1>{{title}}</h1><span>{{location}}</span></header>
+<div class="backdrop">{{backdrop}}</div><div class="people">{{people}}</div>
+<p class="signal">{{signal}}</p><h2>지금 할 일</h2><p>{{goal}}</p>
+<section>{{lines}}</section>{{ambience}}
+<h2>현장 선택지</h2><ol>{{choices}}<li value="0">정착지로 돌아가기</li></ol>
+</main></html>

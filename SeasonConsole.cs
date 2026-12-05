@@ -32,11 +32,17 @@ internal static class SeasonConsole
 
     public static void Open(SeasonJourney journey, ChapterThreeProgress previous, ReportTarget? recipient,
         string? verdict, Func<bool> checkpoint, Func<string,bool> battle, Action<string,string> speak)
-        => OpenWithResidents(journey, previous, recipient, verdict, checkpoint, battle, speak, TownVoices.Open);
+        => OpenWithResidents(journey, previous, recipient, verdict, checkpoint, battle, speak,
+            (completed,facts,name) =>
+            {
+                if (name == null) TownVoices.Open(completed,facts);
+                else TownVoices.BrowseFrom(completed,facts,null,null,name);
+            });
 
     internal static void OpenWithResidents(SeasonJourney journey, ChapterThreeProgress previous, ReportTarget? recipient,
         string? verdict, Func<bool> checkpoint, Func<string,bool> battle, Action<string,string> speak,
-        Action<int,IReadOnlyDictionary<string,string>> visitResidents)
+        Action<int,IReadOnlyDictionary<string,string>,string?> visitResidents,
+        Action<int,IReadOnlyDictionary<string,string>>? visitRequests = null)
     {
         if (previous.Step != 4 || previous.GuideConsent == null || recipient == null || verdict == null)
         {
@@ -50,21 +56,36 @@ internal static class SeasonConsole
             var node = book.Nodes[state.Node];
             var context = SeasonJourney.Context(state, consent, recipient.Value, verdict);
             string key = $"season.{book.Number}.{state.Node}";
+            var view = FieldPresentation.Resolve(book.Number, state.Node, context);
             Console.WriteLine($"\n[제{book.Number}장 · {book.Title}] {node.Title}");
+            if (view != null)
+            {
+                Console.WriteLine(view.Signal ?? view.Background.Label);
+                if (view.Portraits.Length > 0)
+                    Console.WriteLine("함께 있는 주민 · " + string.Join(" / ", view.Portraits.Select(a => a.Label)));
+                Console.WriteLine($"지금 할 일 · {node.Goal}");
+            }
             Speak(node.Lines, key, context, speak);
             var choices = node.Choices.Where(c => c.Matches(context)).ToArray();
             var nextBook = journey.NextBook;
-            void ShowChoices()
+            void ShowChoices(bool showGoal = true)
             {
-                Console.WriteLine($"지금 할 일 · {node.Goal}");
-                for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
+                if (showGoal) Console.WriteLine($"지금 할 일 · {node.Goal}");
+                for (int i = 0; i < choices.Length; i++)
+                {
+                    var choice = choices[i];
+                    string ending = view != null && choice.Set.ContainsKey($"c{book.Number}.done") ? "  [장 마침]" : "";
+                    Console.WriteLine($"{i + 1}. {choice.Label}{ending}");
+                }
                 if (nextBook != null) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}");
                 Console.WriteLine(book.Notes.Length > 0
                     ? "J. 행선지표와 도구 주머니 펼치기   V 번호. 선택 미리보기"
                     : "V 번호. 선택 미리보기");
-                Console.WriteLine("0. 정착지로 돌아가기   N. 주민과 대화   S. 표시·소리 설정");
+                if (view != null) Console.WriteLine("N 이름. 바로 대화   P. 장면 카드 열기");
+                Console.WriteLine("0. 정착지로 돌아가기   N. 주민과 대화" +
+                    (visitRequests == null ? "" : "   R. 주민 부탁") + "   S. 표시·소리 설정");
             }
-            ShowChoices();
+            ShowChoices(view == null);
             int selected;
             while (true)
             {
@@ -89,11 +110,19 @@ internal static class SeasonConsole
                     }
                     continue;
                 }
-                if (string.Equals(input.Trim(), "n", StringComparison.OrdinalIgnoreCase))
+                if (view != null && input.Equals("p", StringComparison.OrdinalIgnoreCase))
+                {
+                    FieldCard.Open(state, context);
+                    continue;
+                }
+                bool requests = visitRequests != null && input.Equals("r", StringComparison.OrdinalIgnoreCase);
+                string? name = input.StartsWith("n ", StringComparison.OrdinalIgnoreCase) ? input[2..].Trim() : null;
+                if (requests || name != null || input.Equals("n", StringComparison.OrdinalIgnoreCase))
                 {
                     int complete = state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes"
                         ? state.Chapter : state.Chapter - 1;
-                    visitResidents(complete, context);
+                    if (requests) visitRequests!(complete, context);
+                    else visitResidents(complete, context, name);
                     Console.WriteLine($"현장으로 · {node.Title}");
                     ShowChoices();
                     continue;

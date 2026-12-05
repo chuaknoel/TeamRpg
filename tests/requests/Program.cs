@@ -122,6 +122,7 @@ try
     Check(second.TrySave(game!.Player, game.Items, game.World, out _) && second.TryLoad(out var dispatch, out _) &&
         dispatch!.World.Requests == null && JsonNode.Parse(File.ReadAllBytes(second.FilePath))!["version"]!.GetValue<int>() == 2, "분리 슬롯 및 구 형식 유지");
     Console.WriteLine("PASS 초반 3편, v1→v4 이어하기·원본 백업, 동시 저장 거절, 실패·예외 복구, 독립 슬롯, 잘못된 진척 거절");
+    BoardChecks.Run(args, slot, saved => Journal(saved), States);
 }
 finally
 {
@@ -130,4 +131,8 @@ finally
 }
 
 internal sealed record Route(string Id, string Helper, string Delivered, Dictionary<string,string> Echoes);
-internal sealed record Quest(string Id, string Title, string Issuer, Route[] Routes);
+internal sealed record Quest(string Id, string Title, string Issuer, Route[] Routes)
+{
+    public int AfterChapter { get; init; }
+    public Dictionary<string,string> When { get; init; } = new();
+}

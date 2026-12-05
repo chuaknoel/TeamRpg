@@ -1,0 +1,67 @@
+{
+  "chapter": 20,
+  "default": {
+    "background": "fog",
+    "portraits": [],
+    "ambience": "oars"
+  },
+  "nodes": {
+    "pier": {
+      "background": "fog",
+      "portraits": [
+        "neuti"
+      ]
+    },
+    "raft": {
+      "background": "raft",
+      "portraits": [
+        "chaerok"
+      ]
+    },
+    "crossing": {
+      "background": "crossing",
+      "portraits": [
+        "neuti",
+        "chaerok"
+      ]
+    },
+    "done": {
+      "background": "fog",
+      "portraits": [
+        "neuti",
+        "chaerok"
+      ]
+    },
+    "backstage": {
+      "background": "theatre",
+      "portraits": ["eunjo", "yeomin"]
+    },
+    "morning": {
+      "background": "fog",
+      "portraits": [
+        "neuti",
+        "iseul"
+      ]
+    }
+  },
+  "signals": [
+    {
+      "text": "지난 결정 · 그림자막은 뭍의 객석 쪽으로",
+      "when": {
+        "c19.signal": "screen"
+      }
+    },
+    {
+      "text": "지난 결정 · 난간 고정등으로만 출항",
+      "when": {
+        "c19.signal": "rail"
+      }
+    },
+    {
+      "text": "지난 결정 · 목탁 한 번에 뱃전에서 두 번 답하기",
+      "when": {
+        "c19.signal": "echo"
+      }
+    }
+  ]
+}

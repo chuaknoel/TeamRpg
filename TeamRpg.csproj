@@ -14,6 +14,7 @@
     <Content Remove="tests/**/*" />
     <EmbeddedResource Remove="tests/**/*" />
     <None Update="Content/**/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Content/media/**/*;Content/presentation/*.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
