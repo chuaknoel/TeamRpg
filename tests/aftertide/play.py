@@ -14,6 +14,22 @@ def read(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
+def battle(game):
+    attacks=0
+    for _ in range(150):
+        screen=game.expect('공격할 몬스터를 선택|특수행동|계속하려면 아무 키|0. 정착지로 돌아가기|패배했습니다')
+        if '0. 정착지로 돌아가기' in screen:
+            return attacks
+        assert '패배했습니다' not in screen,'선택 조우에서 패배함'
+        if '공격할 몬스터를 선택' in screen:
+            game.send('\r','첫 생존 표적 선택')
+        elif '특수행동' in screen:
+            game.send('1\r','직접 공격');attacks+=1
+        else:
+            game.send('x','전투 경과 확인')
+    raise AssertionError('선택 조우가 끝나지 않았습니다')
+
+
 def test_chapter(exe, source, output, number, targets, limit, mistake=None, town_next=False):
     output.mkdir(parents=True, exist_ok=False)
     slot = output/'slot'
@@ -52,6 +68,7 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
     lines_checked = 0
     checked_mistake = None
     previews_checked = 0
+    encounters=[]
 
     def field(game, node, flags):
         nonlocal lines_checked
@@ -104,6 +121,12 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
                 game.expect(re.escape(expected));previews_checked+=1
                 assert disk.read_bytes()==checkpoint
             game.send(str(index)+'\r',option['label'])
+            if option.get('battle'):
+                stats_before=read(disk)['player']
+                actions=battle(game)
+                stats_after=read(disk)['player']
+                assert actions>0 and stats_after['gold']>stats_before['gold']
+                encounters.append({'id':option['battle'],'attacks':actions,'gold_gain':stats_after['gold']-stats_before['gold']})
             field(game,state.node,state.flags)
             snapshot(state.node,state.flags)
             if position == (len(steps)-1)//2:
@@ -117,6 +140,16 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
 
         next_path=books/f'ch{number+1:02}.ko.json'
         assert mistake is None,('경로에서 지정한 오답 선택을 찾지 못함',mistake)
+        if 'c16.pier' in dict(steps[-1][2].flags):
+            finish=steps[-1][2]; flags_before=finish.flags;stats=read(disk)['player']
+            entry=next((c,i,s) for c,(i,s) in graph.options(finish) if c['to']=='pier')
+            game.send(str(entry[1])+'\r','처리한 부두 다시 방문')
+            screen=field(game,'pier',flags_before)
+            for c in book['nodes']['pier']['choices']:
+                if c.get('battle'): assert not has_text(screen,c['label'])
+            back=next((c,i,s) for c,(i,s) in graph.options(entry[2]) if s.node==book['end'])
+            game.send(str(back[1])+'\r','같은 결말로 돌아가기');field(game,book['end'],flags_before)
+            assert read(disk)['player']==stats
         if next_path.exists():
             game.expect(r'\d+\. 다음 장 · '+re.escape(read(next_path)['title']))
         game.send('0\r','종결 후 정착지')
@@ -150,6 +183,7 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
                 first_completion_decisions=next(i for i,(_,_,s) in enumerate(steps,1) if s.node==book['end']),
                 rendered_lines_checked=lines_checked, mistake=checked_mistake,
                 read_only_previews=previews_checked,
+                encounters=encounters,
                 entered_from='정착지 12' if town_next else '이전 현장', reviewed=number>=11,
                 invalid_input_unchanged=True,resumed_at=resumed_node, targets=targets,
                 played=[choice['id'] for _,choice,_ in steps], saved_scene=book['end'])
