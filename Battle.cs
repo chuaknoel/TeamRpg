@@ -39,6 +39,11 @@ namespace TeamRpg
                 do
                 {
                     Console.Clear();
+                    if (forecast?.FirstSupport("preview", facts) is { } preview)
+                    {
+                        Console.WriteLine(preview.Text);
+                        Console.WriteLine($"미리 본 첫 반격 · {forecast.Tell} (위력 {forecast.Power})");
+                    }
                     Console.WriteLine("공격할 몬스터를 선택하세요 (↑ ↓, 엔터):\n");
                     
                     for (int i = 0; i < monsters.Count; i++)
@@ -108,6 +113,10 @@ namespace TeamRpg
                 Console.WriteLine($"{player.Name}의 체력: {player.Health}, {target.Name}의 체력: {target.Health}\n");
 
                 bool sheltered = forecast?.IsSheltered(facts) == true;
+                if (forecast?.FirstSupport("shield", facts) != null)
+                    Console.WriteLine("동료·특기 효과 · 첫 반격 피해 0");
+                else if (forecast?.FirstSupport("reduce", facts) is { } aid)
+                    Console.WriteLine($"동료 효과 · 첫 반격 위력 -{aid.Reduction}");
                 bool responded = PlayerTurn(target, forecast, sheltered);
                 if (target.Health <= 0)
                 {
