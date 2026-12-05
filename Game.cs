@@ -434,7 +434,11 @@ namespace TeamRpg
             }
             bool SaveResult()
             {
-                if (!SaveSession(out _)) return false;
+                if (!SaveSession(out string message))
+                {
+                    Console.WriteLine(message);
+                    return false;
+                }
                 beforeBattle = null;
                 return true;
             }
