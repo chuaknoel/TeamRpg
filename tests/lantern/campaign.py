@@ -70,11 +70,11 @@ def current_scene(game,book,state,graph,presentation):
     return seen
 
 
-def residents(game,exe,book,state,context,direct):
+def residents(game,content,book,state,context,direct):
     # 새 결정 또는 16장의 실제 선택을 언급하는 질문을 해당 주민에게 묻는다.
     number=book['number'];prefix=f'c{number}.'
     relevant=[];locked_names=[]
-    for source in sorted((exe.parent/'Content/residents').glob('*.json')):
+    for source in sorted((content/'residents').glob('*.json')):
         for p in read(source):
             if p['afterChapter']>number:
                 locked_names.append(p['name']);continue
@@ -148,7 +148,7 @@ def run(exe,output,policy,last,source=None,with_board=False,extras=False):
             task=None
             if with_board:
                 from board import act
-                task=act(t,exe,disk,n,policy,1 if policy=='witness' else 0)
+                task=act(t,exe.parent/'Content',disk,n,policy,1 if policy=='witness' else 0)
                 # 장 진행은 그대로 유지되고 허용된 부탁 진행만 새 대조 기준에 합친다.
                 before={**before,'world':{**before['world'],'requests':read(disk)['world']['requests']}}
             original=disk.read_bytes();t.send('98765\r','잘못된 번호');t.expect('화면에 표시된 번호');assert disk.read_bytes()==original
@@ -167,7 +167,7 @@ def run(exe,output,policy,last,source=None,with_board=False,extras=False):
                 prior=checkpoint(state);decisions.append(opt['id']);previous=state
             assert state.node==book['end']
             locked=disk.read_bytes();context={**graph.context,**dict(state.flags)}
-            voices,access=residents(t,exe,book,state,context,presentation is not None);assert disk.read_bytes()==locked
+            voices,access=residents(t,exe.parent/'Content',book,state,context,presentation is not None);assert disk.read_bytes()==locked
             t.send('0\r','정착지');t.expect('원하시는 행동');t.send('14\r','진행 기록 회고')
             menu=t.expect('0. 정착지로 돌아가기');assert f"{n}. {book['title']}" in menu
             assert not re.search(rf'\b{n+1}\. ',menu)

@@ -181,8 +181,12 @@ public sealed class SaveStore
         if (hasSeason && (number < 3 || season.ValueKind != JsonValueKind.Object) || number == 3 && !hasSeason)
             throw new InvalidDataException("후속 장의 저장 데이터와 버전이 맞지 않습니다.");
         bool hasRequests = world.TryGetProperty("requests", out var requests);
-        if (number == 4 ? !hasRequests || requests.ValueKind != JsonValueKind.Object : hasRequests)
+        if (hasRequests && (number < 4 || requests.ValueKind != JsonValueKind.Object) || number == 4 && !hasRequests)
             throw new InvalidDataException("주민 부탁 기록과 저장 버전이 맞지 않습니다.");
+
+        bool hasRoad = world.TryGetProperty("roadMeetings", out var road);
+        if (number == 5 ? !hasRoad || road.ValueKind != JsonValueKind.Object : hasRoad)
+            throw new InvalidDataException("길에서 만난 일과 저장 버전이 맞지 않습니다.");
 
         var snapshot = root.Deserialize<SaveSnapshot>(Json) ?? throw new InvalidDataException("빈 저장 파일입니다.");
         if (number == 1)

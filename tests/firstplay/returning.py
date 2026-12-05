@@ -14,6 +14,32 @@ FIXTURES = {
 }
 
 
+def read_completed_chapters(w, book, ending, content, disk, checksum):
+    """완료 슬롯에서 목록·상세·오입력·직접 이동을 실제 키로 확인한다."""
+    w.choose('지나온 장 회고')
+    ready = r'0\. 정착지로 돌아가기.*선택:'
+    listing = w.see(r'\[지나온 장 회고\].*' + ready)
+    chapter = re.search(r'(\d+)\. ' + re.escape(book['title']), listing)[1]
+    w.press(chapter + '\r', '읽고 싶은 장 번호 선택')
+    first = read(content/'recap.ko.json')[0]
+    final = w.see(ready)
+    assert has_text(final, book['review']['body']) and has_text(final, ending['recap'])
+    assert '1. '+first['title'] not in final, '상세 아래에서 전체 목록을 다시 출력함'
+    assert 'L' in final and 'Esc' in final
+    for _ in range(6):
+        w.press('99\r', '없는 장 번호')
+        invalid = w.see('표시된 번호나 명령.*' + ready, 12)
+        assert '1~26' in invalid and '1. '+first['title'] not in invalid
+    w.press('1\r', '목록을 거치지 않고 첫 장 읽기')
+    first_page = w.see(ready)
+    assert has_text(first_page, first['title']) and has_text(first_page, first['body'])
+    w.press('l\r', '장 목록 다시 열기')
+    listing = w.see(ready)
+    assert has_text(listing, '26. '+book['title'])
+    assert digest(disk) == checksum
+    w.press('\x1b', 'Esc 한 번으로 정착지에 복귀')
+
+
 def run(exe, source, out):
     origin = read(source)
     facts = origin['world']['season']['facts']
@@ -35,9 +61,7 @@ def run(exe, source, out):
         view = w.see('Enter. 정착지로 돌아가기')
         assert has_text(view, ending['recap']) and '[크레디트]' in view
         w.press('\r', '크레디트에서 정착지로', 'page')
-        w.choose('지나온 장 회고'); w.choose(re.escape(book['title']))
-        assert has_text(w.see('0. 정착지로 돌아가기'), book['review']['body'])
-        w.press('0\r', '회고에서 정착지로')
+        read_completed_chapters(w, book, ending, exe.parent/'Content', disk, checksum)
         w.choose('마지막 현장 돌아보기')
         w.see(r'제26장.*선택:')
         w.press('0\r', '현장에서 정착지로')

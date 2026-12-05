@@ -14,7 +14,7 @@ internal sealed class DispatchRegistry
         string root = Path.GetDirectoryName(primary.FilePath)!;
         passPath = Path.Combine(root, "dispatch.pass");
         DispatchSlot = new SaveStore(Path.Combine(root, "dispatch"));
-        using var file = File.OpenRead(GameContentPath.For("dispatch.ko.json"));
+        using var file = GameContentPath.Open(GameContentPath.For("dispatch.ko.json"));
         lines = JsonSerializer.Deserialize<Dictionary<string, string>>(file)
             ?? throw new InvalidDataException("dispatch.ko.json · 빈 등록소 원고입니다.");
         foreach (string key in new[]{"box","puzzle","wrong","found","sign","saved","return","invalid","passMenu"})

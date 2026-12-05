@@ -11,6 +11,9 @@ internal static class Program
         Console.OutputEncoding = Encoding.UTF8;
         try
         {
+#if PLAYER_EDITION
+            PlayerProfile.SelectDirectory();
+#endif
             if (args.FirstOrDefault() == "--field-card") return FieldCard.Export(args);
             if (Console.IsInputRedirected || Console.IsOutputRedirected)
             {
@@ -26,6 +29,7 @@ internal static class Program
             MainEnding.Validate();
             JourneyReview.Validate();
             TownVoices.Validate();
+            _ = RoadCatalog.All;
             Game.Instance.Start();
             return 0;
         }

@@ -56,7 +56,7 @@ internal static class Dialogue
 
     private static Script Load()
     {
-        using var file = File.OpenRead(Asset("dialogue.ko.json"));
+        using var file = GameContentPath.Open(Asset("dialogue.ko.json"));
         using var document = JsonDocument.Parse(file);
         foreach (string table in new[] { "lines", "pages" })
         {
@@ -96,6 +96,8 @@ internal static class Dialogue
     // Player names, transaction values and other substitutions do not create new read entries.
     internal static string ReadKey(string id, string template, int revision) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{id}\0{revision}\0{template}")));
+
+    internal static bool WasShown(string id, string text) => history.Value.Contains(ReadKey(id, text, 1));
 
     internal static bool HasEncounter(string key) => history.Value.Contains(ReadKey("battle", key, 1));
     internal static void RememberEncounter(string key) => history.Value.Remember(ReadKey("battle", key, 1));

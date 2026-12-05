@@ -4,13 +4,30 @@ on:
   pull_request:
     branches: [test, develop, main]
   push:
-    branches: [test, develop]
+    branches: [test, develop, main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  player-package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: Windows 플레이어 ZIP 제작과 인수 테스트
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'TeamRpg-Windows.zip'
+          ./tools/Publish-Windows.ps1 -Dotnet (Get-Command dotnet).Source -OutputDirectory "$env:RUNNER_TEMP/player" -ZipPath $zip
+          ./tests/launcher-profile.ps1 -Launcher "$env:RUNNER_TEMP/player/Play.bat"
+          python tests/player_package.py $zip "$env:RUNNER_TEMP/package-play"
   release:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -92,3 +109,14 @@ jobs:
             python tests/firstplay/returning.py "$publish/TeamRpg.exe" "tests/firstplay/fixtures/$policy.json" "$env:RUNNER_TEMP/first-return-$policy"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+      - name: M27 장비·상점·부탁 비교와 전투 재도전 플레이
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          python tests/firstplay/m27_friction.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-friction"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/weapon_listing.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-weapon-list"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/combat_retry.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-combat-retry"

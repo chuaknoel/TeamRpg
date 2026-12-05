@@ -23,7 +23,7 @@ def verify(exe):
             ("notice", dict(stage=0, recipient=None, chapterTwoStep=0, chapterTwoVerdict=None), "마지막 점호 수락"),
             ("archive", dict(chapterTwoStep=0, chapterTwoVerdict=None), "필적 대조"),
             ("route", {}, "빨랫줄"),
-            ("consent", dict(chapterThreeStep=3, guideConsent=None), "어떤 말을 듣는 데 동의"),
+            ("consent", dict(chapterThreeStep=3, guideConsent=None), "듣는 데까지 동의하시나요"),
         ]:
             slot = root / name
             slot.mkdir()

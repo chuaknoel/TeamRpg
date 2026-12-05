@@ -43,10 +43,11 @@ namespace TeamRpg
         private readonly ChapterThreeProgress chapterThree = new();
         private SeasonJourney season = new();
         private RequestJournal requests = new();
+        private RoadJournal road = new();
         private string? saveWarning;
         private string? returnNotice;
         private Action? nextField;
-        private Action? retryField;
+        private (Action Open, string? Dungeon)? retryField;
 
         private Random random;       // 랜덤 요소를 위한 난수 생성기
 
@@ -89,7 +90,7 @@ namespace TeamRpg
             isRunning = true;
 
             // 게임 시작 화면 표시
-            encounters = EncounterCatalog.Load(GameContentPath.For("monsters.json"));
+            encounters = EncounterCatalog.LoadShipped();
             foreach (var book in SeasonCatalog.Load().Values)
             foreach (var node in book.Nodes.Values)
             foreach (var choice in node.Choices)
@@ -314,7 +315,8 @@ namespace TeamRpg
         private void InitializeGameObjects(RestoredGame? restored = null)
         {
             season = new SeasonJourney(restored?.World.Season);
-            requests = new RequestJournal(restored?.World.Requests);
+            road = new RoadJournal(restored?.World.RoadMeetings);
+            requests = new RequestJournal(restored?.World.Requests) { Road = road, CurrentChapter = () => season.State?.Chapter ?? 4 };
             var progress = restored?.Campaign ?? new CampaignProgress();
             var book = new FieldCasebook();
             if (restored != null)
@@ -409,7 +411,7 @@ namespace TeamRpg
         private WorldCheckpoint CurrentWorld() =>
             new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
                 Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
-                chapterThree.Step, chapterThree.GuideConsent, season.State, requests.Snapshot);
+                chapterThree.Step, chapterThree.GuideConsent, season.State, requests.Snapshot) { RoadMeetings = road.Snapshot };
 
         private bool SaveSession(out string message)
         {
@@ -422,7 +424,7 @@ namespace TeamRpg
 
         private void OpenExpedition()
         {
-            retryField = OpenExpedition;
+            retryField = (OpenExpedition, null);
             SaveSnapshot? beforeBattle = null;
             bool Fight(string encounter)
             {
@@ -445,7 +447,9 @@ namespace TeamRpg
             try
             {
                 SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
-                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents, VisitRequestBoard);
+                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents, VisitRequestBoard,
+                    road.Hint, chapter => road.Open(chapter, player, SaveResult),
+                    (chapter, completed) => RoadRequests.Notice(road, requests, chapter, completed));
             }
             finally
             {
@@ -459,8 +463,7 @@ namespace TeamRpg
 
         private void VisitResidents(int completed, IReadOnlyDictionary<string,string> facts, string? name = null)
         {
-            if (name == null) TownVoices.Browse(completed, facts, requests, () => SaveSession(out _));
-            else TownVoices.BrowseFrom(completed, facts, requests, () => SaveSession(out _), name);
+            TownVoices.Conversations(completed, facts, requests, () => SaveSession(out _), name?.Trim(), road);
         }
 
         private void VisitRequestBoard(int completed, IReadOnlyDictionary<string,string> facts) =>
@@ -545,18 +548,28 @@ namespace TeamRpg
             Console.WriteLine("전투에서 쓰거나 얻은 물품과 경험치는 마지막 저장 시점으로 돌아갑니다.");
             while (true)
             {
+                bool available = saveStore.TryLoad(out var restored, out var message);
+                if (available && restored != null)
+                {
+                    string destination = retryField?.Dungeon is string dungeon
+                        ? $"{dungeon} · 같은 난이도의 전투를 다시 시작합니다."
+                        : SeasonConsole.RetryLocation(new SeasonJourney(restored.World.Season)) + " · 현장에서 행동을 다시 고릅니다.";
+                    Console.WriteLine($"재도전 위치 · {destination}");
+                    Console.WriteLine($"복원할 상태 · HP {restored.Player.Health}/{restored.Player.MaxHealth} · MP {restored.Player.Mana}/{restored.Player.MaxMana}");
+                }
+                else Console.WriteLine(message);
                 Console.WriteLine("1. 마지막 안전 기록에서 재도전    2. 같은 기록의 정착지로    0. 종료");
                 string? choice = Screen.ReadChoice();
                 if (choice == null || choice == "0") { isRunning = false; return; }
-                if (choice is not ("1" or "2")) continue;
-                if (!saveStore.TryLoad(out var restored, out var message) || restored == null)
+                if (choice is not ("1" or "2"))
                 {
-                    Console.WriteLine(message);
+                    Console.WriteLine("1은 재도전, 2는 정착지, 0은 종료입니다.");
                     continue;
                 }
+                if (!available || restored == null) continue;
                 InitializeGameObjects(restored);
                 Console.WriteLine($"마지막으로 확인한 목표 · {CurrentGoal()}");
-                nextField = choice == "1" ? retryField ?? OpenCurrentField : null;
+                nextField = choice == "1" ? retryField?.Open ?? OpenCurrentField : null;
                 return;
             }
         }
@@ -806,7 +819,7 @@ namespace TeamRpg
                     break;
 
                 case 6:
-                    Chapter.OpenJournal(NextChapterGoal(), () => ChapterThreeConsole.WriteJournal(chapterThree, chapterTwo));
+                    Chapter.OpenJournal(CurrentGoal(), NextChapterGoal(), () => ChapterThreeConsole.WriteJournal(chapterThree, chapterTwo));
                     break;
                 case 7:
                     VisitSecondChapter();
@@ -937,11 +950,17 @@ namespace TeamRpg
 
         private void StartBattle(DungeonDifficulty difficulty)
         {
-            retryField = () =>
+            string destination = difficulty switch
+            {
+                DungeonDifficulty.Easy => "쉬운 던전",
+                DungeonDifficulty.Normal => "보통 던전",
+                _ => "어려운 던전"
+            };
+            retryField = (() =>
             {
                 StartBattle(difficulty);
                 if (player.IsAlive()) Checkpoint();
-            };
+            }, destination);
             string encounter = difficulty.ToString().ToLowerInvariant();
             if (FightEncounter(encounter) && difficulty == DungeonDifficulty.Easy)
                 Chapter.OnEasyVictory();
