@@ -1,76 +1,88 @@
 ﻿using NAudio.Wave;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-namespace TeamRpg
+
+namespace TeamRpg;
+
+public static class Music
 {
-    public static class Music
+    private static IWavePlayer? outputDevice;
+    private static AudioFileReader? audioFile;
+    private static string? currentFile;
+    private static bool warningShown;
+
+    internal static bool ForceMute { get; private set; }
+    internal static bool Muted
     {
-        private static IWavePlayer outputDevice;
-        private static AudioFileReader audioFile;
-        private static string currentFile = null;
+        get => ForceMute || PlaySettings.Current.Silent;
+        set => ForceMute = value;
+    }
 
+    public static void PlayMusic(string filePath, int startSeconds = 0, bool forcePlay = false)
+    {
+        if (Muted) return;
 
-        public static void PlayMusic(string filePath, int startSeconds = 0, bool forcePlay = false) // 음악 재생 메서드
+        if (!forcePlay && Game.Instance.player?.Job == "육군 이등별")
         {
-            // 육군 이등별인 경우, armytiger.wav 파일을 재생
-            if (!forcePlay && Game.Instance.player != null && Game.Instance.player.Job == "육군 이등별")
-            {
-                // 이미 육군 이등별 테마가 재생 중이면 또 재생하지 않음
-                string armyTigerPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Audio/armytiger.wav");
-                if (IsPlaying && currentFile == armyTigerPath)
-                    return;
+            string armyTheme = Path.Combine(AppContext.BaseDirectory, "Audio", "armytiger.wav");
+            if (File.Exists(armyTheme)) filePath = armyTheme;
+        }
 
-                StopMusic();
-
-                // 파일 존재 여부 확인 (없으면 기본 음악 재생)
-                if (System.IO.File.Exists(armyTigerPath))
-                {
-                    audioFile = new AudioFileReader(armyTigerPath);
-                    outputDevice = new WaveOutEvent();
-                    outputDevice.Init(audioFile);
-                    audioFile.CurrentTime = TimeSpan.FromSeconds(startSeconds);
-                    outputDevice.Play();
-                    currentFile = armyTigerPath;
-                    return; // 육군 이등별 테마 재생 후 종료
-                }
-            }
-
-            // 기존 로직 - 일반 음악 재생
-            if (IsPlaying && currentFile == filePath)// 이미 재생 중이면 다시 재생안함
-                return;
-
+        try
+        {
+            if (currentFile == filePath && IsPlaying) return;
             StopMusic();
+            if (!File.Exists(filePath))
+            {
+                WarnOnce();
+                return;
+            }
 
             audioFile = new AudioFileReader(filePath);
             outputDevice = new WaveOutEvent();
             outputDevice.Init(audioFile);
             audioFile.CurrentTime = TimeSpan.FromSeconds(startSeconds);
             outputDevice.Play();
-            currentFile = filePath;//현재 파일 기억
+            currentFile = filePath;
         }
-
-        public static void StopMusic()
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            if (outputDevice != null)
-            {
-                outputDevice.Stop();
-                outputDevice.Dispose();
-                outputDevice = null;
-            }
+            StopMusic();
+            WarnOnce();
+        }
+    }
 
-            if (audioFile != null)
+    private static void WarnOnce()
+    {
+        if (warningShown) return;
+        warningShown = true;
+        Console.WriteLine("음원 또는 출력 장치를 사용할 수 없어 음악 없이 진행합니다.");
+    }
+
+    public static void StopMusic()
+    {
+        try
+        {
+            outputDevice?.Dispose();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            WarnOnce();
+        }
+        finally
+        {
+            outputDevice = null;
+            currentFile = null;
+            var reader = audioFile;
+            audioFile = null;
+            try
             {
-                audioFile.Dispose();
-                audioFile = null;
+                reader?.Dispose();
+            }
+            catch (IOException)
+            {
+                WarnOnce();
             }
         }
-
-        //재생상태확인
-        public static bool IsPlaying => outputDevice != null && outputDevice.PlaybackState == PlaybackState.Playing;
-
     }
-}
 
+    public static bool IsPlaying => outputDevice?.PlaybackState == PlaybackState.Playing;
+}

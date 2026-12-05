@@ -1,0 +1,95 @@
+namespace TeamRpg;
+
+internal static class SeasonConsole
+{
+    public static string CheckpointSummary(SeasonJourney journey) 
+    {
+        var (state, book) = Current(journey);
+        if (state.Node == book.End) return $"제{book.Number}장 〈{book.Title}〉을 마쳤다.";
+        return $"제{book.Number}장 〈{book.Title}〉 · {book.Nodes[state.Node].Title}에서 기록을 남겼다.";
+    }
+
+    public static string Goal(SeasonJourney journey, int previousStep)
+    {
+        if (previousStep != 4) return "길잡이에게 전달 범위를 확인하면 후방 진료소로 간다.";
+        var (state, book) = Current(journey);
+        return $"[제{book.Number}장 · {book.Title}] {book.Nodes[state.Node].Goal}";
+    }
+
+    private static (SeasonState, SeasonBook) Current(SeasonJourney journey)
+    {
+        var books = SeasonCatalog.Load();
+        var state = journey.State ?? new SeasonState(4, books[4].Start, new());
+        return (state, books[state.Chapter]);
+    }
+
+    private static void Speak(SeasonLine[] lines, string prefix, Dictionary<string,string> context, Action<string,string> speak)
+    {
+        for (int i = 0; i < lines.Length; i++)
+            if (lines[i].Matches(context)) speak($"{prefix}.{i}", lines[i].Text);
+    }
+
+    public static void Open(SeasonJourney journey, ChapterThreeProgress previous, ReportTarget? recipient,
+        string? verdict, Func<bool> checkpoint, Func<string,bool> battle, Action<string,string> speak)
+    {
+        if (previous.Step != 4 || previous.GuideConsent == null || recipient == null || verdict == null)
+        {
+            Console.WriteLine(Goal(journey, previous.Step));
+            return;
+        }
+        string consent = previous.GuideConsent;
+        while (true)
+        {
+            var (state, book) = Current(journey);
+            var node = book.Nodes[state.Node];
+            var context = SeasonJourney.Context(state, consent, recipient.Value, verdict);
+            string key = $"season.{book.Number}.{state.Node}";
+            Console.WriteLine($"\n[제{book.Number}장 · {book.Title}] {node.Title}");
+            Speak(node.Lines, key, context, speak);
+            Console.WriteLine($"지금 할 일 · {node.Goal}");
+            var choices = node.Choices.Where(c => c.Matches(context)).ToArray();
+            for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
+            var books = SeasonCatalog.Load();
+            bool next = state.Node == book.End && books.ContainsKey(book.Number + 1);
+            if (next) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {books[book.Number + 1].Title}");
+            if (book.Notes.Length > 0) Console.WriteLine("J. 행선지표와 도구 주머니 펼치기");
+            Console.WriteLine("0. 정착지로 돌아가기   S. 표시·소리 설정");
+            int selected;
+            while (true)
+            {
+                Console.Write("선택: ");
+                string? input = Screen.ReadChoice();
+                if (input == null || input.Trim() == "0") return;
+                if (book.Notes.Length > 0 && string.Equals(input.Trim(), "j", StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine($"[현장 수첩 · {node.Title}]");
+                    Speak(book.Notes, $"season.{book.Number}.notes", context, speak);
+                    Console.WriteLine($"지금 할 일 · {node.Goal}");
+                    for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
+                    if (next) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {books[book.Number + 1].Title}");
+                    Console.WriteLine("0. 정착지로 돌아가기");
+                    continue;
+                }
+                if (int.TryParse(input, out selected) && selected >= 1 && selected <= choices.Length + (next ? 1 : 0)) break;
+                Console.WriteLine("화면에 표시된 번호를 입력하세요.");
+            }
+            if (selected > choices.Length)
+            {
+                var nextBook = books[book.Number + 1];
+                if (!journey.Checkpoint(state with { Chapter = nextBook.Number, Node = nextBook.Start }, checkpoint))
+                { Console.WriteLine("저장하지 못해 현재 현장에 머뭅니다."); return; }
+                continue;
+            }
+            var choice = choices[selected - 1];
+            if (choice.Battle != null && !battle(choice.Battle))
+            {
+                Console.WriteLine("현장을 확보하지 못했다. 다음 원정에서 다시 시도할 수 있다.");
+                return;
+            }
+            var updated = SeasonJourney.Follow(state, choice, consent);
+            if ((choice.Set.Count != 0 || choice.To != state.Node) && !journey.Checkpoint(updated, checkpoint))
+            { Console.WriteLine("저장하지 못해 직전 현장으로 돌아갑니다."); return; }
+            Speak(choice.Result, $"{key}.{choice.Id}", SeasonJourney.Context(updated, consent, recipient.Value, verdict), speak);
+        }
+    }
+}

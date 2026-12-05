@@ -1,0 +1,44 @@
+name: Console RPG
+
+on:
+  pull_request:
+    branches: [test, develop, main]
+  push:
+    branches: [test, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: 복원
+        run: dotnet restore TeamRpg.csproj
+      - name: Release 빌드
+        run: dotnet build TeamRpg.csproj --configuration Release --no-restore
+      - name: 배포 폴더 생성
+        run: dotnet publish TeamRpg.csproj --configuration Release --no-build --output "$env:RUNNER_TEMP/rpg-publish"
+      - name: 배포본의 M1 회귀 검사
+        run: ./tests/m1-regression.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+      - name: 배포본의 M2 회귀 검사
+        run: ./tests/m2-regression.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+      - name: M2 실저장 이행과 제3장 회귀 검사
+        run: ./tests/m3-regression.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+      - name: 몬스터 데이터와 4장 동의·결말 검사
+        run: |
+          ./tests/m4-encounters.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+          ./tests/m4-dialogue.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+          Get-ChildItem tests/m*-encounters.ps1 | Where-Object Name -ne 'm4-encounters.ps1' | ForEach-Object { & $_.FullName -PublishDir "$env:RUNNER_TEMP/rpg-publish" }
+          dotnet build tests/season/SeasonRegression.csproj -c Release "-p:GamePublishDir=$env:RUNNER_TEMP/rpg-publish"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet tests/season/bin/Release/net8.0/SeasonRegression.dll

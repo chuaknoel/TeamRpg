@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "player": {
+    "name": "Star",
+    "job": "육군 이등별",
+    "level": 1,
+    "experience": 0,
+    "health": 15000,
+    "mana": 8000,
+    "baseAttack": 2000,
+    "baseDefense": 1000,
+    "gold": 1005488
+  },
+  "inventory": [
+    "K2소총",
+    "패디드 아머"
+  ],
+  "weapon": null,
+  "armor": null,
+  "purchased": [
+    "K2소총",
+    "패디드 아머"
+  ],
+  "world": {
+    "stage": 4,
+    "recipient": 1,
+    "cases": {},
+    "chapterTwoStep": 4,
+    "chapterTwoVerdict": "sealed",
+    "firstShopVisit": true,
+    "secretCodeCount": 0
+  }
+}

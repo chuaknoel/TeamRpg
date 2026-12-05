@@ -1,0 +1,750 @@
+{
+  "number": 5,
+  "completionFacts": ["c5.ferry", "c5.dike", "c5.float", "c5.gear", "c5.delivery", "c5.cargo", "c5.route"],
+  "title": "빵이 식기 전",
+  "start": "start",
+  "end": "done",
+  "facts": {
+    "c5.ferry": [
+      "yes"
+    ],
+    "c5.dike": [
+      "yes"
+    ],
+    "c5.float": [
+      "yes"
+    ],
+    "c5.gear": [
+      "cloth",
+      "cart"
+    ],
+    "c5.tide": [
+      "low",
+      "high"
+    ],
+    "c5.delivery": [
+      "dike",
+      "pontoon"
+    ],
+    "c5.cargo": [
+      "dry",
+      "cool",
+      "extra"
+    ],
+    "c5.route": [
+      "pontoon",
+      "dike"
+    ],
+    "c5.done": [
+      "yes"
+    ],
+    "c5.tea": [
+      "yes"
+    ],
+    "c5.twine": [
+      "yes"
+    ],
+    "c5.lantern": [
+      "yes"
+    ]
+  },
+  "nodes": {
+    "start": {
+      "title": "부서진 빵 껍질",
+      "goal": "세 지점의 길표를 확인하고 첫 화물을 싣는다.",
+      "lines": [
+        {
+          "text": "정정 공고 옆에 구겨진 배달표가 붙었다. 제빵사가 껍질이 갈라진 빵으로 종이를 눌러 두었다.",
+          "when": {
+            "c4.report": "rollcall"
+          }
+        },
+        {
+          "text": "열쇠 보관자가 문을 열자 찬 빵 한 덩이가 굴러 나왔다. 제빵사가 배달표를 뒤집어 보인다.",
+          "when": {
+            "c4.report": "sealed"
+          }
+        },
+        {
+          "text": "제빵사 «출발 종은 아홉인데 받은 종은 여덟. 빵이 저 혼자 한 시간 먼저 식었단 말입니까?»"
+        },
+        {
+          "text": "의뢰 · 빵과 약재를 맞은편으로 보내고 빈 궤짝을 돌려받는다. 물때는 행동을 확정할 때만 움직인다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "survey",
+          "label": "나루 지도를 펴고 세 길을 답사한다",
+          "to": "survey"
+        },
+        {
+          "id": "optional",
+          "label": "선택 배달표 세 장을 살핀다",
+          "to": "orders"
+        }
+      ]
+    },
+    "survey": {
+      "title": "나루 지도",
+      "goal": "세 길표를 회수한다. 표시된 장소에서 바로 관찰한다.",
+      "lines": [
+        {
+          "text": "나루터의 배는 뒤집혀 있고, 둑엔 마른 바퀴 자국이 이어진다. 세탁장 발판은 물이 들 때만 마지막 칸과 닿는다."
+        },
+        {
+          "text": "확보 · 나루터의 인수 시각표.",
+          "when": {
+            "c5.ferry": "yes"
+          }
+        },
+        {
+          "text": "확보 · 옛 둑의 바퀴 폭.",
+          "when": {
+            "c5.dike": "yes"
+          }
+        },
+        {
+          "text": "확보 · 부잔교의 물눈금.",
+          "when": {
+            "c5.float": "yes"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "ferry",
+          "label": "나루터 · 배 밑면의 시각표를 옮긴다",
+          "to": "survey",
+          "unless": {
+            "c5.ferry": "*"
+          },
+          "set": {
+            "c5.ferry": "yes"
+          },
+          "result": [
+            {
+              "text": "물때보다 먼저 찍힌 시각이다. 배를 뒤집어 말린 뒤에도 인수 도장을 한 번 더 찍었다."
+            }
+          ]
+        },
+        {
+          "id": "dike",
+          "label": "옛 둑 · 바퀴 두 줄의 폭을 잰다",
+          "to": "survey",
+          "unless": {
+            "c5.dike": "*"
+          },
+          "set": {
+            "c5.dike": "yes"
+          },
+          "result": [
+            {
+              "text": "두 줄이 평행하다. 마른 둑에서는 한 사람이 두 궤를 끌고 갈 수 있다."
+            }
+          ]
+        },
+        {
+          "id": "float",
+          "label": "세탁장 · 끊긴 발판의 물눈금을 읽는다",
+          "to": "survey",
+          "unless": {
+            "c5.float": "*"
+          },
+          "set": {
+            "c5.float": "yes"
+          },
+          "result": [
+            {
+              "text": "둘째 눈금에 발판이 이어진다. 젖는 화물은 덮고 건너야 한다."
+            }
+          ]
+        },
+        {
+          "id": "load",
+          "label": "세 길표를 나란히 놓고 창고에서 짐을 싣는다",
+          "to": "gear",
+          "when": {
+            "c5.ferry": "yes",
+            "c5.dike": "yes",
+            "c5.float": "yes"
+          }
+        },
+        {
+          "id": "extra",
+          "label": "선택 배달표를 본다",
+          "to": "orders"
+        }
+      ]
+    },
+    "gear": {
+      "title": "창고 · 무료 대여",
+      "goal": "도구의 효과를 보고 하나를 빌린다.",
+      "lines": [
+        {
+          "text": "실은 짐 · 오늘 구운 빵 한 묶음 / 분진에 약한 약초 한 묶음. 물때 · 첫 눈금, 썰물 끝."
+        },
+        {
+          "text": "왁스 천은 높은 물에서 두 짐을 덮는다. 손수레는 둑길에서 짐을 한 번에 싣고 빈 궤도 회수한다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "cloth",
+          "label": "왁스 천을 빌려 두 묶음을 덮는다",
+          "to": "route",
+          "set": {
+            "c5.gear": "cloth",
+            "c5.tide": "low"
+          }
+        },
+        {
+          "id": "cart",
+          "label": "손수레를 빌려 짐을 나누어 싣는다",
+          "to": "route",
+          "set": {
+            "c5.gear": "cart",
+            "c5.tide": "low"
+          }
+        }
+      ]
+    },
+    "route": {
+      "title": "출발판",
+      "goal": "물때와 도착할 화물 상태를 비교해 길을 정한다.",
+      "lines": [
+        {
+          "text": "지금 첫 눈금 · 썰물. 옛 둑은 열렸고 부잔교는 둘째 눈금에 이어진다.",
+          "when": {
+            "c5.tide": "low"
+          }
+        },
+        {
+          "text": "지금 둘째 눈금 · 밀물. 발판이 이어졌다. 물이 튀어 왁스 천이 유용하다.",
+          "when": {
+            "c5.tide": "high"
+          }
+        },
+        {
+          "text": "대여 도구 · 왁스 천. 물을 건너는 두 짐을 한꺼번에 덮는다.",
+          "when": {
+            "c5.gear": "cloth"
+          }
+        },
+        {
+          "text": "대여 도구 · 손수레. 둑에서 빈 궤까지 함께 옮긴다.",
+          "when": {
+            "c5.gear": "cart"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "dike",
+          "label": "옛 둑 · 두 묶음과 빈 궤, 마른 길로 간다",
+          "to": "outDike",
+          "set": {
+            "c5.delivery": "dike",
+            "c5.tide": "low"
+          }
+        },
+        {
+          "id": "wait",
+          "label": "부잔교 · 밀물 한 칸을 기다린다",
+          "to": "route",
+          "when": {
+            "c5.tide": "low"
+          },
+          "set": {
+            "c5.tide": "high"
+          },
+          "result": [
+            {
+              "text": "사공이 때가 됐다며 발판을 당겼다. 도착 예상은 둘째 종이다."
+            }
+          ]
+        },
+        {
+          "id": "float",
+          "label": "부잔교 · 이어진 발판으로 건너간다",
+          "to": "outFloat",
+          "when": {
+            "c5.tide": "high"
+          },
+          "set": {
+            "c5.delivery": "pontoon"
+          }
+        },
+        {
+          "id": "back",
+          "label": "도구를 무료로 바꾼다",
+          "to": "gear"
+        }
+      ]
+    },
+    "outFloat": {
+      "title": "부잔교 · 부풀어 오른 등",
+      "goal": "둥개복이 물을 튀기기 전 짐을 보호한다.",
+      "lines": [
+        {
+          "text": "둥개복의 등이 둥글어졌다. 다음 움직임에 물이 튄다. 빈 부표가 다른 발판에 묶여 있다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "cover",
+          "label": "왁스 천으로 두 짐을 덮고 건넌다",
+          "to": "receipt",
+          "when": {
+            "c5.gear": "cloth"
+          },
+          "set": {
+            "c5.cargo": "dry"
+          },
+          "result": [
+            {
+              "text": "둥개복이 뱉은 물이 천 위에서 구른다. 빵과 약초가 모두 마른 채 도착한다."
+            }
+          ]
+        },
+        {
+          "id": "raise",
+          "label": "손수레에서 궤를 하나씩 들어 건넌다",
+          "to": "receipt",
+          "when": {
+            "c5.gear": "cart"
+          },
+          "set": {
+            "c5.cargo": "cool"
+          },
+          "result": [
+            {
+              "text": "약초는 살렸지만 두 번 왕복하는 동안 빵이 식었다. 다음 손님 몫으로 굽기로 한다."
+            }
+          ]
+        },
+        {
+          "id": "decoy",
+          "label": "빈 부표로 관심을 돌려 짐을 통과시킨다",
+          "to": "receipt",
+          "set": {
+            "c5.cargo": "dry"
+          },
+          "result": [
+            {
+              "text": "부표가 물방울을 대신 맞는다. 두 묶음에 물이 닿지 않았다."
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "둥개복을 몰아낸다 · 전투",
+          "to": "receipt",
+          "battle": "ferry-puffer",
+          "set": {
+            "c5.cargo": "dry"
+          }
+        }
+      ]
+    },
+    "outDike": {
+      "title": "옛 둑 · 물자국의 압력",
+      "goal": "둑수달이 막고 선 턱을 지나 짐을 운반한다.",
+      "lines": [
+        {
+          "text": "둑수달이 젖은 털을 일으켰다. 바퀴에 매단 빈 종이 턱에 닿을 때마다 방향을 바꾼다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "roll",
+          "label": "수레를 천천히 굴려 빈 궤와 짐을 한 번에 민다",
+          "to": "receipt",
+          "when": {
+            "c5.gear": "cart"
+          },
+          "set": {
+            "c5.cargo": "extra"
+          },
+          "result": [
+            {
+              "text": "수달이 종을 따라 옆으로 간다. 두 묶음과 빈 궤가 한 번에 도착했다."
+            }
+          ]
+        },
+        {
+          "id": "wrap",
+          "label": "왁스 천으로 약재를 받치고 안전한 쪽으로 두 번 건넌다",
+          "to": "receipt",
+          "when": {
+            "c5.gear": "cloth"
+          },
+          "set": {
+            "c5.cargo": "cool"
+          },
+          "result": [
+            {
+              "text": "약재는 온전했다. 두 번째 짐을 옮길 때 빵이 식는다."
+            }
+          ]
+        },
+        {
+          "id": "decoy",
+          "label": "바닥의 조개껍질을 울려 발판을 비운다",
+          "to": "receipt",
+          "set": {
+            "c5.cargo": "dry"
+          },
+          "result": [
+            {
+              "text": "둑수달이 소리를 따라가는 동안 여닫이 턱을 지난다."
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "둑수달을 몰아낸다 · 전투",
+          "to": "receipt",
+          "battle": "ferry-otter",
+          "set": {
+            "c5.cargo": "dry"
+          }
+        }
+      ]
+    },
+    "receipt": {
+      "title": "맞은편 빵집",
+      "goal": "도착각을 확인하고 빈 궤에 답장을 싣는다.",
+      "lines": [
+        {
+          "text": "약초에서 가루가 새지 않았다. 따뜻한 빵을 받은 제빵사가 유리창에 김으로 동그라미를 그렸다.",
+          "when": {
+            "c5.cargo": "dry"
+          }
+        },
+        {
+          "text": "빈 궤까지 한꺼번에 왔다. 제빵사가 궤 바닥에서 오래된 출항표를 떼 낸다.",
+          "when": {
+            "c5.cargo": "extra"
+          }
+        },
+        {
+          "text": "식은 빵은 조각 내어 국에 담갔다. 약초는 말라 있고 영수증의 시각은 여전히 거꾸로다.",
+          "when": {
+            "c5.cargo": "cool"
+          }
+        },
+        {
+          "text": "제빵사 «도착 종을 쳤을 때 부두 종은 조용했어요. 두 종을 같은 시계로 쓴 게 누굴까요?»"
+        }
+      ],
+      "choices": [
+        {
+          "id": "backBoat",
+          "label": "빈 궤와 시각표를 싣고 나루로 돌아온다",
+          "to": "repair",
+          "result": [
+            {
+              "text": "첫 왕복 배달 완료. 두 종 아래에서 찍은 영수증을 다음 장터에 가져간다."
+            }
+          ]
+        }
+      ]
+    },
+    "repair": {
+      "title": "첫 왕복의 보수",
+      "goal": "다음 손님이 사용할 길 하나를 먼저 고친다.",
+      "lines": [
+        {
+          "text": "부잔교에는 긴 못 하나, 둑에는 바퀴턱 하나가 부족하다. 방앗간 주인과 짐꾼이 공구를 들고 기다린다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "pontoon",
+          "label": "부잔교부터 이어 방앗간 주인을 안내한다",
+          "to": "done",
+          "set": {
+            "c5.route": "pontoon",
+            "c5.done": "yes"
+          },
+          "result": [
+            {
+              "text": "발판이 마지막 칸과 이어졌다. 방앗간 주인이 작은 종을 들고 장터로 간다."
+            }
+          ]
+        },
+        {
+          "id": "dike",
+          "label": "옛 둑의 바퀴턱부터 고쳐 짐꾼을 안내한다",
+          "to": "done",
+          "set": {
+            "c5.route": "dike",
+            "c5.done": "yes"
+          },
+          "result": [
+            {
+              "text": "수레가 턱을 넘었다. 짐꾼이 젖은 양말을 가방에 넣고 장터로 간다."
+            }
+          ]
+        }
+      ]
+    },
+    "orders": {
+      "title": "나루터 · 선택 배달표",
+      "goal": "관심 있는 배달을 고른다. 미완료 배달은 이곳에서 무료로 재포장한다.",
+      "lines": [
+        {
+          "text": "첫 왕복과 별개인 작은 부탁 세 건. 손님이 원하는 상태로 건네면 바로 후일담을 본다."
+        },
+        {
+          "text": "찻집 아이가 식기 전에 차를 따라 할머니께 건넸다.",
+          "when": {
+            "c5.tea": "yes"
+          }
+        },
+        {
+          "text": "세탁장 빨랫줄이 새 실로 팽팽해졌다.",
+          "when": {
+            "c5.twine": "yes"
+          }
+        },
+        {
+          "text": "야간 접안대에서 심지를 갈자 등불이 오래 켜졌다.",
+          "when": {
+            "c5.lantern": "yes"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tea",
+          "label": "결명차 첫물을 배달한다",
+          "to": "teapot",
+          "unless": {
+            "c5.tea": "*"
+          }
+        },
+        {
+          "id": "twine",
+          "label": "마른 실패을 배달한다",
+          "to": "spool",
+          "unless": {
+            "c5.twine": "*"
+          }
+        },
+        {
+          "id": "lantern",
+          "label": "등잔 심지을 배달한다",
+          "to": "lamp",
+          "unless": {
+            "c5.lantern": "*"
+          }
+        },
+        {
+          "id": "return",
+          "label": "지도에 돌아간다",
+          "to": "survey",
+          "unless": {
+            "c5.done": "*"
+          }
+        },
+        {
+          "id": "end",
+          "label": "첫 왕복 후일담으로",
+          "to": "done",
+          "when": {
+            "c5.done": "yes"
+          }
+        }
+      ]
+    },
+    "teapot": {
+      "title": "결명차 첫물 · 물가",
+      "goal": "짐을 보호할 행동을 고른다.",
+      "lines": [
+        {
+          "text": "물장군의 긴 다리가 수면 아래로 접힌다. 다음에는 짐꾼의 그림자에 뛰어오른다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "safe",
+          "label": "주전자 뚜껑에 비친 그림자를 빈 발판 쪽으로 옮긴다",
+          "to": "orders",
+          "set": {
+            "c5.tea": "yes"
+          },
+          "result": [
+            {
+              "text": "찻집 아이가 식기 전에 차를 따라 할머니께 건넸다."
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "조우를 해결한다 · 전투",
+          "to": "orders",
+          "battle": "ferry-skater",
+          "set": {
+            "c5.tea": "yes"
+          },
+          "result": [
+            {
+              "text": "찻집 아이가 식기 전에 차를 따라 할머니께 건넸다."
+            }
+          ]
+        },
+        {
+          "id": "retry",
+          "label": "포장을 먼저 열어 확인한다",
+          "to": "orders",
+          "result": [
+            {
+              "text": "물방울이 안쪽까지 스며들었다. 의뢰인이 새 포장지를 내민다. 추가 비용 없이 부두에서 다시 준비한다."
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "짐을 내려놓고 돌아간다",
+          "to": "orders"
+        }
+      ]
+    },
+    "spool": {
+      "title": "마른 실패 · 물가",
+      "goal": "짐을 보호할 행동을 고른다.",
+      "lines": [
+        {
+          "text": "갈대장어가 물풀을 휘감는다. 하얀 실패가 물에 비치자 몸을 곧게 편다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "safe",
+          "label": "빈 갈대 다발에 빛을 반사시킨다",
+          "to": "orders",
+          "set": {
+            "c5.twine": "yes"
+          },
+          "result": [
+            {
+              "text": "세탁장 빨랫줄이 새 실로 팽팽해졌다."
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "조우를 해결한다 · 전투",
+          "to": "orders",
+          "battle": "ferry-eel",
+          "set": {
+            "c5.twine": "yes"
+          },
+          "result": [
+            {
+              "text": "세탁장 빨랫줄이 새 실로 팽팽해졌다."
+            }
+          ]
+        },
+        {
+          "id": "retry",
+          "label": "포장을 먼저 열어 확인한다",
+          "to": "orders",
+          "result": [
+            {
+              "text": "물방울이 안쪽까지 스며들었다. 의뢰인이 새 포장지를 내민다. 추가 비용 없이 부두에서 다시 준비한다."
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "짐을 내려놓고 돌아간다",
+          "to": "orders"
+        }
+      ]
+    },
+    "lamp": {
+      "title": "등잔 심지 · 물가",
+      "goal": "짐을 보호할 행동을 고른다.",
+      "lines": [
+        {
+          "text": "둑수달이 궤짝을 종종 건드린다. 등잔 심지는 밀랍 포장을 벗기면 젖게 된다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "safe",
+          "label": "심지 꾸러미를 밀랍 봉투째 들고 사공과 걸어간다",
+          "to": "orders",
+          "set": {
+            "c5.lantern": "yes"
+          },
+          "result": [
+            {
+              "text": "야간 접안대에서 심지를 갈자 등불이 오래 켜졌다."
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "조우를 해결한다 · 전투",
+          "to": "orders",
+          "battle": "ferry-otter",
+          "set": {
+            "c5.lantern": "yes"
+          },
+          "result": [
+            {
+              "text": "야간 접안대에서 심지를 갈자 등불이 오래 켜졌다."
+            }
+          ]
+        },
+        {
+          "id": "retry",
+          "label": "포장을 먼저 열어 확인한다",
+          "to": "orders",
+          "result": [
+            {
+              "text": "물방울이 안쪽까지 스며들었다. 의뢰인이 새 포장지를 내민다. 추가 비용 없이 부두에서 다시 준비한다."
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "label": "짐을 내려놓고 돌아간다",
+          "to": "orders"
+        }
+      ]
+    },
+    "done": {
+      "title": "제5장 완료 · 한 장에 찍힌 두 시각",
+      "goal": "장터의 두 종을 확인하거나 선택 배달을 더 맡는다.",
+      "lines": [
+        {
+          "text": "수리한 부잔교에서 방앗간 주인이 먼저 손을 흔든다.",
+          "when": {
+            "c5.route": "pontoon"
+          }
+        },
+        {
+          "text": "수리한 옛 둑에서 짐꾼이 먼저 수레를 돌린다.",
+          "when": {
+            "c5.route": "dike"
+          }
+        },
+        {
+          "text": "출발과 도착이 거꾸로 찍힌 표는 야전수첩 속에서 함께 마른다."
+        }
+      ],
+      "choices": [
+        {
+          "id": "extras",
+          "label": "선택 배달과 나루의 후일담",
+          "to": "orders"
+        }
+      ]
+    }
+  }
+}

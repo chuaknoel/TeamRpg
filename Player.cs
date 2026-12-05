@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,7 +14,7 @@ namespace TeamRpg
 
         // ============== 플레이어의 기본 속성들 ==============
         private string name;        // 플레이어 이름
-        private string job;         // 플레이어 직업 (전사, 궁수, 도적 중 하나)
+        private string job = "";
 
         private int health;         // 현재 체력
         private int maxHealth;      // 최대 체력
@@ -23,24 +23,21 @@ namespace TeamRpg
         private int level;       // 플레이어 레벨
         private int experience;  // 누적 경험치 (비공개, 출력 X)
 
-        // 기존 코드와의 호환성을 위해 public으로 변경
-        public int attack;          // 전체 공격력 (기본 + 장비 보너스)
-        public int defense;         // 전체 방어력 (기본 + 장비 보너스)
+        public int attack => baseAttack + (equippedWeapon?.Attack ?? 0);
+        public int defense => baseDefense + (equippedArmor?.Defense ?? 0);
 
         // 내부적으로 사용할 속성들
         private int baseAttack;     // 기본 공격력 (장비 효과 제외)
         private int baseDefense;    // 기본 방어력 (장비 효과 제외)
-        private int bonusAttack;    // 장비로부터 얻는 추가 공격력
-        private int bonusDefense;   // 장비로부터 얻는 추가 방어력
         private int gold;           // 보유 골드
 
-        // ============== 장착 아이템 관련 속성들 - 기존 코드와 호환되도록 public ==============
-        public Item equippedWeapon; // 현재 장착된 무기
-        public Item equippedArmor;  // 현재 장착된 방어구
-        private List<Item> equippedItems; // 장착된 모든 아이템 목록
+        public Item? equippedWeapon { get; private set; }
+        public Item? equippedArmor { get; private set; }
 
         // ============== 생성자 - 플레이어 객체를 생성할 때 이름과 직업을 지정합니다. ==============
-        public Player(string name, string job)
+        public Player(string name, string job) : this(name, job, true) { }
+
+        private Player(string name, string job, bool announce)
         {
             // 인벤토리 초기화 (다른 클래스에서 접근 가능하도록 먼저 생성)
             inventory = new Inventory(this);
@@ -49,7 +46,8 @@ namespace TeamRpg
             this.name = name;
 
             // 직업을 설정하고 유효한지 확인합니다.
-            SetJob(job);
+            if (!SetJob(job))
+                throw new ArgumentException("지원하지 않는 직업입니다.", nameof(job));
 
             // 직업에 맞는 초기 능력치를 설정합니다.
             InitializeStats();
@@ -61,50 +59,28 @@ namespace TeamRpg
             // 초기 골드를 0으로 설정합니다.
             this.gold = 0;
 
-            // 장비 효과 초기화 (시작 시 장비 없음)
-            this.bonusAttack = 0;
-            this.bonusDefense = 0;
-
-            // 총 공격력과 방어력 초기화
-            this.attack = this.baseAttack + this.bonusAttack;
-            this.defense = this.baseDefense + this.bonusDefense;
-
             // 레벨과 경험치 초기화
-            this.level = 1;      // 레벨 1로 고정
+            this.level = 1;
             this.experience = 0; // 경험치 0으로 시작
 
-            // 장착된 아이템 리스트 초기화
-            this.equippedItems = new List<Item>();
-            this.equippedWeapon = null;
-            this.equippedArmor = null;
-
-            // 인벤토리에 플레이어 참조 설정 - 이 부분을 추가
-            inventory.SetPlayer(this);
-
             // 플레이어 생성 메시지를 출력합니다.
-            Console.WriteLine($"{name} {job}(이)가 생성되었습니다!");
-            Console.WriteLine("초기 스탯:");
-            DisplayStatus();
+            if (announce)
+            {
+                if (this.job == "육군 이등별")
+                    Console.WriteLine("당신은 육군 이등별의 강력한 힘을 느낍니다!");
+                Console.WriteLine($"{name} {job}(이)가 생성되었습니다!");
+                Console.WriteLine("초기 스탯:");
+                DisplayStatus();
+            }
         }
 
         // ============== 직업 설정 메서드 - 유효한 직업인지 검사하고 설정합니다. ==============
         // 유효하지 않으면 다시 입력받도록 false를 반환합니다.
         public bool SetJob(string job)
         {
-            // 입력된 직업이 유효한지 확인 (전사, 궁수, 도적만 가능)
-            if (job == "검투사" || job == "수렵꾼" || job == "암살자")
-            {
-                this.job = job;
-                return true; // 유효한 직업
-            }
-            else
-            {
-                // 잘못된 직업 입력 시 "육군 이등별" 직업으로 설정
-                Console.WriteLine("잘못된 직업입니다. 하지만...");
-                Console.WriteLine("축하합니다! 당신은 '육군 이등별'로 특별 징집되었습니다!");
-                this.job = "육군 이등별";
-                return true; // 육군 이등별로 설정되었으므로 true 반환
-            }
+            if (job is not ("검투사" or "수렵꾼" or "암살자" or "육군 이등별")) return false;
+            this.job = job;
+            return true;
         }
 
         // ============== 직업별 초기 능력치 설정 메서드 ==============
@@ -144,7 +120,6 @@ namespace TeamRpg
                     this.maxMana = 8000;     // 수렵꾼 마나의 100배
                     this.baseAttack = 2000;  // 암살자 공격력의 100배
                     this.baseDefense = 1000; // 검투사 방어력의 100배
-                    Console.WriteLine("당신은 육군 이등별의 강력한 힘을 느낍니다!");
                     break;
 
                 default:
@@ -158,9 +133,6 @@ namespace TeamRpg
                     break;
             }
 
-            // 기본값으로 총 공격력과 방어력 초기화
-            this.attack = this.baseAttack;
-            this.defense = this.baseDefense;
         }
 
         // ============== 플레이어 상태 표시 메서드 ==============
@@ -173,7 +145,10 @@ namespace TeamRpg
             // 각 속성별로 정보 출력
             Console.WriteLine($"이름: {name}");
             Console.WriteLine($"직업: {job}");
-            Console.WriteLine($"레벨: {level}");  // 레벨 정보 출력 추가
+            Console.WriteLine($"레벨: {level}");
+            Console.WriteLine(job == "육군 이등별" ? "성장: 군 특별 전력 (고정)" :
+                level == MaxLevel ? $"경험치: {experience} XP (최고 레벨)" :
+                $"경험치: {experience} / {level * ExperiencePerLevel} XP");
             Console.WriteLine($"체력: {health}/{maxHealth}");
             Console.WriteLine($"마나: {mana}/{maxMana}");
             Console.WriteLine($"기본 공격력: {baseAttack} (장비 보너스: +{attack - baseAttack})");
@@ -183,10 +158,10 @@ namespace TeamRpg
             Console.WriteLine($"보유 골드: {gold}G");
 
             // 장착 중인 아이템이 있으면 표시
-            if (equippedItems.Count > 0)
+            if (equippedWeapon != null || equippedArmor != null)
             {
                 Console.WriteLine("\n[장착 중인 아이템]");
-                foreach (Item item in equippedItems)
+                foreach (Item item in new[] { equippedWeapon, equippedArmor }.OfType<Item>())
                 {
                     Console.WriteLine($"- {item.Name} (공격력: +{item.Attack}, 방어력: +{item.Defense})");
                 }
@@ -200,10 +175,64 @@ namespace TeamRpg
             Console.WriteLine("========================\n");
         }
 
+        public const int MaxLevel = 5;
+        public const int ExperiencePerLevel = 30;
+        public const int MaxExperience = (MaxLevel - 1) * ExperiencePerLevel;
+
         public void EarnExperience(int amount)
         {
-            experience += amount;
-            // 현재는 레벨업 기능이 없으므로 단순히 누적만 함
+            if (amount <= 0 || job == "육군 이등별" || experience >= MaxExperience)
+                return;
+            int previous = level;
+            int gained = Math.Min(amount, MaxExperience - experience);
+            ApplyExperience(experience + gained);
+            Console.WriteLine($"경험치 +{gained} XP (누적 {experience} XP)");
+            if (level > previous)
+                Console.WriteLine($"레벨 상승! Lv.{previous} → Lv.{level} · 최대 HP {maxHealth} · 기본 공격 {baseAttack}");
+        }
+
+        private void ApplyExperience(int total)
+        {
+            int next = 1 + total / ExperiencePerLevel;
+            int steps = next - level;
+            maxHealth += steps * 10;
+            health += steps * 10;
+            baseAttack += steps * 2;
+            level = next;
+            experience = total;
+        }
+
+        internal static Player FromSave(PlayerSnapshot state)
+        {
+            if (string.IsNullOrWhiteSpace(state.Name) ||
+                state.Job is not ("검투사" or "수렵꾼" or "암살자" or "육군 이등별") ||
+                state.Experience < 0 || state.Experience > MaxExperience ||
+                (state.Job == "육군 이등별" && state.Experience != 0))
+                throw new InvalidDataException("캐릭터 이름·직업·경험치가 올바르지 않습니다.");
+
+            var player = new Player(state.Name, state.Job, false);
+            player.ApplyExperience(state.Experience);
+            if (state.Level != player.level || state.Health < 1 || state.Health > player.maxHealth ||
+                state.Mana < 0 || state.Mana > player.maxMana || state.Gold < 0 ||
+                state.BaseAttack < 1 || state.BaseDefense < 0)
+                throw new InvalidDataException("생존 캐릭터의 성장 단계와 능력치를 확인할 수 없습니다.");
+            player.health = state.Health;
+            player.mana = state.Mana;
+            player.gold = state.Gold;
+            player.baseAttack = state.BaseAttack;
+            player.baseDefense = state.BaseDefense;
+            return player;
+        }
+
+        internal void RestoreSlots(Item? weapon, Item? armor)
+        {
+            if ((weapon != null && (weapon.Type == JobOption.Amor || !CanEquipItem(weapon))) ||
+                (armor != null && (armor.Type != JobOption.Amor || !CanEquipItem(armor))))
+                throw new InvalidDataException("장착 슬롯과 소유 장비가 일치하지 않습니다.");
+            equippedWeapon = weapon;
+            equippedArmor = armor;
+            if (weapon != null) weapon.isEquipped = true;
+            if (armor != null) armor.isEquipped = true;
         }
 
         public int Level
@@ -243,7 +272,7 @@ namespace TeamRpg
         public int Attack(Monster target)
         {
             // 랜덤 요소를 위한 난수 생성기
-            Random rand = new Random();
+            Random rand = Random.Shared;
 
             // 공격력의 90~110% 범위에서 실제 공격력 결정 (기본+장비 보너스 포함)
             int actualAttack = (int)(attack * (0.9 + rand.NextDouble() * 0.2));
@@ -252,7 +281,7 @@ namespace TeamRpg
             Console.WriteLine($"{name}이(가) 공격합니다! (데미지: {actualAttack})");
 
             //적 체력 감소
-            target.Health -= actualAttack;
+            target.TakeDamage(actualAttack);
 
             // 계산된 공격력 반환
             return actualAttack;
@@ -267,7 +296,7 @@ namespace TeamRpg
             if (potionType == "HP")
             {
                 // HP 포션 (엘릭서) 찾기
-                Item hpPotion = inventory.FirstOrDefault(item => item.Name == "엘릭서" && item.isBuy);
+                Item hpPotion = inventory.FirstOrDefault(item => item.Name == "엘릭서");
 
                 // 포션이 없으면 사용 실패
                 if (hpPotion == null)
@@ -289,7 +318,7 @@ namespace TeamRpg
             else if (potionType == "MP")
             {
                 // MP 포션 (무미야) 찾기
-                Item mpPotion = inventory.FirstOrDefault(item => item.Name == "무미야" && item.isBuy);
+                Item mpPotion = inventory.FirstOrDefault(item => item.Name == "무미야");
 
                 // 포션이 없으면 사용 실패
                 if (mpPotion == null)
@@ -321,12 +350,12 @@ namespace TeamRpg
             if (potionType == "HP")
             {
                 // HP 포션 (엘릭서) 개수 반환
-                return inventory.Count(item => item.Name == "엘릭서" && item.isBuy);
+                return inventory.Count(item => item.Name == "엘릭서");
             }
             else if (potionType == "MP")
             {
                 // MP 포션 (무미야) 개수 반환
-                return inventory.Count(item => item.Name == "무미야" && item.isBuy);
+                return inventory.Count(item => item.Name == "무미야");
             }
 
             // 잘못된 포션 타입
@@ -371,155 +400,49 @@ namespace TeamRpg
             }
         }
 
-        // ============== 아이템 장착 가능 여부 확인 메서드 ==============
-        // 해당 아이템을 플레이어가 장착할 수 있는지 확인합니다.
+        public bool IsEquipped(Item item) => item == equippedWeapon || item == equippedArmor;
+
         public bool CanEquipItem(Item item)
         {
-            // 1. 직업 제한 확인
-            // 아이템에 직업 제한이 없거나(빈 문자열), "공용" 표시가 있거나, 플레이어 직업과 일치하면 장착 가능
-            bool jobMatches = string.IsNullOrEmpty(item.Job) || item.Job == "공용" || item.Job == job;
-
-            if (!jobMatches)
-            {
-                Console.WriteLine($"{name}의 직업({job})은 이 아이템({item.Name})을 장착할 수 없습니다. (필요 직업: {item.Job})");
+            if (!inventory.Contains(item) || item.Type == JobOption.Potion)
                 return false;
-            }
 
-            // 2. 이미 장착된 아이템인지 확인
-            if (item.isEquipped)
-            {
-                Console.WriteLine($"{item.Name}은(는) 이미 장착되어 있습니다.");
+            return item.Type == JobOption.Amor || item.Job == job || job == "육군 이등별" ||
+                   item.Job == "공용" || string.IsNullOrEmpty(item.Job);
+        }
+
+        public bool EquipItem(Item item)
+        {
+            if (!CanEquipItem(item) || IsEquipped(item))
                 return false;
-            }
 
-            // 모든 조건 충족 - 장착 가능
+            bool armor = item.Type == JobOption.Amor;
+            Item? previous = armor ? equippedArmor : equippedWeapon;
+            if (previous != null)
+                UnequipItem(previous);
+
+            if (armor)
+                equippedArmor = item;
+            else
+                equippedWeapon = item;
+
+            item.isEquipped = true;
+            Console.WriteLine($"{item.Name} 장착 (공격력 {attack}, 방어력 {defense})");
             return true;
         }
 
-        // ============== 아이템 장착 메서드 ==============
-        // 아이템을 장착하고 능력치에 효과를 적용합니다.
-        public bool EquipItem(Item item)
-        {
-            // 아이템 장착 가능 여부 확인
-            if (!CanEquipItem(item))
-            {
-                return false; // 장착 불가
-            }
-
-            // 이전 능력치 저장 (변화량 표시용)
-            int oldAttack = attack;
-            int oldDefense = defense;
-
-            // 아이템 종류에 따라 다르게 처리
-            if (item.Attack > 0)
-            {
-                // 무기인 경우
-                if (equippedWeapon != null)
-                {
-                    // 이미 무기를 장착 중이면 해제
-                    UnequipItem(equippedWeapon);
-                }
-                equippedWeapon = item;
-                // 공격력 증가
-                bonusAttack += item.Attack;
-                attack += item.Attack;
-            }
-            else if (item.Defense > 0)
-            {
-                // 방어구인 경우
-                if (equippedArmor != null)
-                {
-                    // 이미 방어구를 장착 중이면 해제
-                    UnequipItem(equippedArmor);
-                }
-                equippedArmor = item;
-                // 방어력 증가
-                bonusDefense += item.Defense;
-                defense += item.Defense;
-            }
-
-            // 아이템을 장착 상태로 변경
-            item.isEquipped = true;
-
-            // 장착된 아이템 리스트에 추가
-            equippedItems.Add(item);
-
-            // 능력치 변화 메시지 출력
-            Console.WriteLine($"{item.Name}을(를) 장착했습니다.");
-
-            // 공격력 변화가 있으면 표시
-            if (item.Attack != 0)
-            {
-                Console.WriteLine($"공격력: {oldAttack} -> {attack} (+{item.Attack})");
-            }
-
-            // 방어력 변화가 있으면 표시
-            if (item.Defense != 0)
-            {
-                Console.WriteLine($"방어력: {oldDefense} -> {defense} (+{item.Defense})");
-            }
-
-            return true; // 장착 성공
-        }
-
-        // ============== 아이템 해제 메서드 ==============
-        // 장착된 아이템을 해제하고 능력치 효과를 제거합니다.
         public bool UnequipItem(Item item)
         {
-            // 장착되지 않은 아이템은 해제할 수 없음
-            if (!item.isEquipped)
-            {
-                Console.WriteLine($"{item.Name}은(는) 장착되어 있지 않습니다.");
-                return false;
-            }
-
-            // 이 아이템이 플레이어의 장착 목록에 있는지 확인
-            if (!equippedItems.Contains(item))
-            {
-                Console.WriteLine($"{item.Name}은(는) 이 플레이어가 장착한 아이템이 아닙니다.");
-                return false;
-            }
-
-            // 이전 능력치 저장 (변화량 표시용)
-            int oldAttack = attack;
-            int oldDefense = defense;
-
-            // 아이템 종류에 따라 참조 제거 및 능력치 감소
-            if (equippedWeapon == item)
-            {
+            if (item == equippedWeapon)
                 equippedWeapon = null;
-                bonusAttack -= item.Attack;
-                attack -= item.Attack;
-            }
-            else if (equippedArmor == item)
-            {
+            else if (item == equippedArmor)
                 equippedArmor = null;
-                bonusDefense -= item.Defense;
-                defense -= item.Defense;
-            }
+            else
+                return false;
 
-            // 아이템 장착 상태 변경
             item.isEquipped = false;
-
-            // 장착된 아이템 리스트에서 제거
-            equippedItems.Remove(item);
-
-            // 능력치 변화 메시지 출력
-            Console.WriteLine($"{item.Name}을(를) 해제했습니다.");
-
-            // 공격력 변화가 있으면 표시
-            if (item.Attack != 0)
-            {
-                Console.WriteLine($"공격력: {oldAttack} -> {attack} (-{item.Attack})");
-            }
-
-            // 방어력 변화가 있으면 표시
-            if (item.Defense != 0)
-            {
-                Console.WriteLine($"방어력: {oldDefense} -> {defense} (-{item.Defense})");
-            }
-
-            return true; // 해제 성공
+            Console.WriteLine($"{item.Name} 해제 (공격력 {attack}, 방어력 {defense})");
+            return true;
         }
 
         // ============== 체력 회복 메서드 ==============
@@ -655,13 +578,13 @@ namespace TeamRpg
                 // 육군 이등별은 특별 메시지 추가
                 if (job == "육군 이등별")
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
+                    Screen.ForegroundColor = ConsoleColor.Red;
                     Console.WriteLine("\"포병 사격 요청! 좌표 확인! 발사!\"");
                     Console.WriteLine("*대지를 뒤흔드는 포격이 몬스터를 강타합니다!*");
-                    Console.ResetColor();
+                    Screen.ResetColor();
                 }
 
-                target.Health -= skillDamage;
+                target.TakeDamage(skillDamage);
                 return skillDamage;
             }
             else
@@ -733,8 +656,6 @@ namespace TeamRpg
             set
             {
                 baseAttack = Math.Max(1, value);  // 최소 1의 공격력 보장
-                // 총 공격력도 함께 업데이트
-                attack = baseAttack + bonusAttack;
             }
         }
 
@@ -745,8 +666,6 @@ namespace TeamRpg
             set
             {
                 baseDefense = Math.Max(0, value);  // 최소 0의 방어력 보장
-                // 총 방어력도 함께 업데이트
-                defense = baseDefense + bonusDefense;
             }
         }
 

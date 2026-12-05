@@ -9,6 +9,11 @@
 
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
+    <Compile Remove="tests/**/*.cs" />
+    <None Remove="tests/**/*" />
+    <Content Remove="tests/**/*" />
+    <EmbeddedResource Remove="tests/**/*" />
+    <None Update="Content/**/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,163 @@
+using System.Text.Json;
+
+namespace TeamRpg;
+
+internal sealed record CampaignScene(string Normal, string Army);
+internal sealed record LoreEntry(string Title, string Body, int MinStage);
+internal sealed record CampaignText(string Title, Dictionary<string, CampaignScene> Scenes,
+    Dictionary<string, string> Origins, LoreEntry[] Lore)
+{
+    public static CampaignText Load()
+    {
+        string path = Dialogue.Asset("campaign.ko.json");
+        using var stream = File.OpenRead(path);
+        return JsonSerializer.Deserialize<CampaignText>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))
+            ?? throw new InvalidDataException("첫 장 콘텐츠를 읽을 수 없습니다.");
+    }
+}
+
+internal sealed class CampaignConsole
+{
+    internal CampaignProgress Progress { get; }
+    internal FieldCasebook Casebook { get; }
+    private readonly Action checkpoint;
+    private readonly CampaignText text;
+    private readonly string job;
+
+    internal CampaignConsole(CampaignText text, string job, CampaignProgress progress, FieldCasebook casebook, Action checkpoint)
+    {
+        this.text = text;
+        this.job = job;
+        Progress = progress;
+        Casebook = casebook;
+        this.checkpoint = checkpoint;
+    }
+
+    private string Goal => Progress.Stage switch
+    {
+        CampaignStage.Available => Dialogue.Text("campaign.01"),
+        CampaignStage.Accepted => Dialogue.Text("campaign.02"),
+        CampaignStage.LedgerRead => Dialogue.Text("campaign.03"),
+        CampaignStage.TagFound => Dialogue.Text("campaign.04"),
+        CampaignStage.Completed => $"제1장 완료 · 보고처 {RecipientName} · 서고 열람증 {Progress.PermitCount}개",
+        _ => throw new InvalidOperationException("알 수 없는 조사 단계입니다.")
+    };
+
+    private string RecipientName => Progress.Recipient == ReportTarget.Crown ? Dialogue.Text("campaign.05") : Dialogue.Text("campaign.06");
+
+    private void ShowScene(string key)
+    {
+        var scene = text.Scenes[key];
+        bool army = job == "육군 이등별";
+        Dialogue.Show($"campaign.{key}.{(army ? "army" : "normal")}", army ? scene.Army : scene.Normal);
+    }
+
+    private static string Choose(params string[] options)
+    {
+        while (true)
+        {
+            foreach (string option in options)
+                Console.WriteLine(option);
+            Console.Write("선택: ");
+            string answer = Screen.ReadChoice()?.Trim() ?? throw new EndOfStreamException();
+            if (options.Any(option => option.StartsWith(answer + ". ", StringComparison.Ordinal)))
+                return answer;
+            Console.WriteLine("표시된 번호를 입력하세요.");
+        }
+    }
+
+    private static void Continue()
+    {
+        Console.WriteLine(Dialogue.Text("campaign.07"));
+        if (Console.ReadLine() is null)
+            throw new EndOfStreamException();
+    }
+
+    public void VisitContact()
+    {
+        Screen.Clear();
+        Console.WriteLine(text.Title);
+        switch (Progress.Stage)
+        {
+            case CampaignStage.Available:
+                ShowScene("notice");
+                if (Choose(Dialogue.Text("campaign.08"), Dialogue.Text("campaign.09")) == "1")
+                {
+                    Progress.Accept();
+                    checkpoint();
+                    Console.WriteLine(Dialogue.Text("campaign.10"));
+                }
+                break;
+            case CampaignStage.TagFound:
+                var choice = Choose(Dialogue.Text("campaign.11"), Dialogue.Text("campaign.12"), Dialogue.Text("campaign.13"));
+                if (choice != "0")
+                {
+                    var target = choice == "1" ? ReportTarget.Crown : ReportTarget.Family;
+                    ShowScene(target == ReportTarget.Crown ? "crown" : "family");
+                    if (Choose(Dialogue.Text("campaign.14"), Dialogue.Text("campaign.15")) == "1" && Progress.Report(target))
+                    {
+                        checkpoint();
+                        ShowScene(target == ReportTarget.Crown ? "epilogueCrown" : "epilogueFamily");
+                    }
+                }
+                break;
+            case CampaignStage.Completed:
+                ShowScene(Progress.Recipient == ReportTarget.Crown ? "epilogueCrown" : "epilogueFamily");
+                break;
+        }
+        Console.WriteLine(Goal);
+        Continue();
+    }
+
+    public void VisitLedger()
+    {
+        Screen.Clear();
+        Console.WriteLine(Dialogue.Text("campaign.16"));
+        if (Progress.Stage != CampaignStage.Available)
+        {
+            ShowScene("ledger");
+            if (Progress.ReadLedger())
+                checkpoint();
+            Dialogue.Show($"campaign.origin.{job}", text.Origins[job]);
+        }
+        else
+            Console.WriteLine(Dialogue.Text("campaign.17"));
+        Console.WriteLine(Goal);
+        Continue();
+    }
+
+    public void OnEasyVictory()
+    {
+        if (Progress.Stage != CampaignStage.LedgerRead)
+            return;
+        Console.WriteLine(Dialogue.Text("campaign.18"));
+        if (Choose(Dialogue.Text("campaign.19"), Dialogue.Text("campaign.20")) == "1"
+            && Progress.InspectSite(true))
+        {
+            checkpoint();
+            ShowScene("site");
+            Console.WriteLine(Dialogue.Text("campaign.21"));
+        }
+        Console.WriteLine(Goal);
+        Continue();
+    }
+
+    public void OpenJournal(string nextChapterGoal, Action writeRescueJournal)
+    {
+        while (true)
+        {
+            Screen.Clear();
+            Console.WriteLine($"야전수첩 · {text.Title}");
+            Console.WriteLine($"현재 목표 · {Goal}\n");
+            Console.WriteLine($"제2장 조사 · {nextChapterGoal}\n");
+            writeRescueJournal();
+            if ((int)Progress.Stage >= (int)CampaignStage.LedgerRead)
+                Console.WriteLine($"[{job}의 단서] {text.Origins[job]}\n");
+            foreach (var entry in text.Lore.Where(entry => entry.MinStage <= (int)Progress.Stage))
+                Console.WriteLine($"[{entry.Title}] {entry.Body}\n");
+            if (Choose(Dialogue.Text("campaign.22"), Dialogue.Text("campaign.23")) == "0")
+                return;
+            FieldCaseConsole.Browse(Casebook, (int)Progress.Stage, checkpoint);
+        }
+    }
+}

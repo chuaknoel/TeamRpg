@@ -1,0 +1,911 @@
+{
+  "species": [
+    {
+      "id": "abyss-pool",
+      "name": "심연의 웅덩이"
+    },
+    {
+      "id": "shade-hand",
+      "name": "그림자 손길"
+    },
+    {
+      "id": "echo-terror",
+      "name": "메아리치는 공포"
+    },
+    {
+      "id": "drifting-eye",
+      "name": "부유하는 안광"
+    },
+    {
+      "id": "cursed-debris",
+      "name": "저주받은 잔해"
+    },
+    {
+      "id": "lost-scout",
+      "name": "길 잃은 선발대원"
+    },
+    {
+      "id": "void-stalker",
+      "name": "공허의 추적자"
+    },
+    {
+      "id": "nightmare-form",
+      "name": "악몽의 형체"
+    },
+    {
+      "id": "screaming-wall",
+      "name": "비명 지르는 벽"
+    },
+    {
+      "id": "broken-ward",
+      "name": "부서진 파수꾼"
+    },
+    {
+      "id": "abyss-colossus",
+      "name": "나락의 거수"
+    },
+    {
+      "id": "untouchable",
+      "name": "만져선 안될 것"
+    },
+    {
+      "id": "wailing-abyss",
+      "name": "울부짖는 심연"
+    },
+    {
+      "id": "first-nightmare",
+      "name": "첫 번째 악몽"
+    },
+    {
+      "id": "formless-lord",
+      "name": "무형의 공포 군주"
+    },
+    {
+      "id": "ink-moth",
+      "name": "잉크 먹는 좀"
+    },
+    {
+      "id": "paper-ward",
+      "name": "종이껍질 파수꾼"
+    },
+    {
+      "id": "ferry-puffer",
+      "name": "둥개복"
+    },
+    {
+      "id": "ferry-otter",
+      "name": "둑수달"
+    },
+    {
+      "id": "ferry-skater",
+      "name": "그림자 물장군"
+    },
+    {
+      "id": "ferry-eel",
+      "name": "갈대장어"
+    },
+    {
+      "id": "rake-foot",
+      "name": "갈퀴발"
+    },
+    {
+      "id": "ripple-newt",
+      "name": "잔물결 도마뱀",
+      "stats": "mill-stream"
+    },
+    {
+      "id": "reed-weevil",
+      "name": "갈대바구미",
+      "stats": "mill-shell"
+    },
+    {
+      "id": "bell-back",
+      "name": "벼락등"
+    },
+    {
+      "id": "flood-drift",
+      "name": "떼풀잔향"
+    },
+    {
+      "id": "flood-chain",
+      "name": "정박줄 메아리"
+    },
+    {
+      "id": "flood-boss",
+      "name": "빈 배를 끄는 잔향"
+    }
+  ],
+  "stats": [
+    {
+      "id": "easy",
+      "hp": {
+        "min": 15,
+        "max": 29
+      },
+      "mp": {
+        "min": 5,
+        "max": 14
+      },
+      "attack": {
+        "min": 3,
+        "max": 7
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 5000,
+        "max": 6999
+      }
+    },
+    {
+      "id": "normal",
+      "hp": {
+        "min": 30,
+        "max": 49
+      },
+      "mp": {
+        "min": 15,
+        "max": 29
+      },
+      "attack": {
+        "min": 8,
+        "max": 14
+      },
+      "defense": {
+        "min": 4,
+        "max": 7
+      },
+      "gold": {
+        "min": 10000,
+        "max": 19999
+      }
+    },
+    {
+      "id": "hard",
+      "hp": {
+        "min": 50,
+        "max": 79
+      },
+      "mp": {
+        "min": 30,
+        "max": 49
+      },
+      "attack": {
+        "min": 15,
+        "max": 24
+      },
+      "defense": {
+        "min": 8,
+        "max": 11
+      },
+      "gold": {
+        "min": 60000,
+        "max": 99999
+      }
+    },
+    {
+      "id": "archive",
+      "hp": {
+        "min": 16,
+        "max": 25
+      },
+      "mp": {
+        "min": 1,
+        "max": 5
+      },
+      "attack": {
+        "min": 3,
+        "max": 7
+      },
+      "defense": {
+        "min": 1,
+        "max": 2
+      },
+      "gold": {
+        "min": 30,
+        "max": 54
+      }
+    },
+    {
+      "id": "ferry-puffer",
+      "hp": {
+        "min": 32,
+        "max": 41
+      },
+      "mp": {
+        "min": 5,
+        "max": 9
+      },
+      "attack": {
+        "min": 9,
+        "max": 13
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 45,
+        "max": 68
+      }
+    },
+    {
+      "id": "ferry-otter",
+      "hp": {
+        "min": 32,
+        "max": 38
+      },
+      "mp": {
+        "min": 4,
+        "max": 9
+      },
+      "attack": {
+        "min": 10,
+        "max": 13
+      },
+      "defense": {
+        "min": 2,
+        "max": 5
+      },
+      "gold": {
+        "min": 52,
+        "max": 79
+      }
+    },
+    {
+      "id": "ferry-skater",
+      "hp": {
+        "min": 28,
+        "max": 36
+      },
+      "mp": {
+        "min": 8,
+        "max": 12
+      },
+      "attack": {
+        "min": 10,
+        "max": 14
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 38,
+        "max": 64
+      }
+    },
+    {
+      "id": "ferry-eel",
+      "hp": {
+        "min": 30,
+        "max": 39
+      },
+      "mp": {
+        "min": 8,
+        "max": 14
+      },
+      "attack": {
+        "min": 12,
+        "max": 14
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 41,
+        "max": 69
+      }
+    },
+    {
+      "id": "mill-shelf",
+      "hp": {
+        "min": 29,
+        "max": 37
+      },
+      "mp": {
+        "min": 5,
+        "max": 9
+      },
+      "attack": {
+        "min": 8,
+        "max": 12
+      },
+      "defense": {
+        "min": 2,
+        "max": 5
+      },
+      "gold": {
+        "min": 55,
+        "max": 79
+      }
+    },
+    {
+      "id": "market-boss",
+      "hp": {
+        "min": 56,
+        "max": 61
+      },
+      "mp": {
+        "min": 12,
+        "max": 16
+      },
+      "attack": {
+        "min": 12,
+        "max": 15
+      },
+      "defense": {
+        "min": 4,
+        "max": 6
+      },
+      "gold": {
+        "min": 96,
+        "max": 113
+      }
+    },
+    {
+      "id": "mill-stream",
+      "hp": {
+        "min": 24,
+        "max": 27
+      },
+      "mp": {
+        "min": 15,
+        "max": 20
+      },
+      "attack": {
+        "min": 13,
+        "max": 15
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 50,
+        "max": 76
+      }
+    },
+    {
+      "id": "mill-shell",
+      "hp": {
+        "min": 37,
+        "max": 42
+      },
+      "mp": {
+        "min": 0,
+        "max": 3
+      },
+      "attack": {
+        "min": 6,
+        "max": 10
+      },
+      "defense": {
+        "min": 5,
+        "max": 7
+      },
+      "gold": {
+        "min": 53,
+        "max": 80
+      }
+    },
+    {
+      "id": "flood-drift",
+      "hp": {
+        "min": 31,
+        "max": 39
+      },
+      "mp": {
+        "min": 2,
+        "max": 6
+      },
+      "attack": {
+        "min": 11,
+        "max": 13
+      },
+      "defense": {
+        "min": 2,
+        "max": 4
+      },
+      "gold": {
+        "min": 62,
+        "max": 82
+      }
+    },
+    {
+      "id": "flood-chain",
+      "hp": {
+        "min": 35,
+        "max": 43
+      },
+      "mp": {
+        "min": 7,
+        "max": 12
+      },
+      "attack": {
+        "min": 11,
+        "max": 15
+      },
+      "defense": {
+        "min": 3,
+        "max": 6
+      },
+      "gold": {
+        "min": 70,
+        "max": 91
+      }
+    },
+    {
+      "id": "flood-boss",
+      "hp": {
+        "min": 70,
+        "max": 77
+      },
+      "mp": {
+        "min": 17,
+        "max": 25
+      },
+      "attack": {
+        "min": 13,
+        "max": 18
+      },
+      "defense": {
+        "min": 4,
+        "max": 7
+      },
+      "gold": {
+        "min": 122,
+        "max": 151
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "id": "easy",
+      "stats": "easy",
+      "count": {
+        "min": 1,
+        "max": 4
+      },
+      "pool": [
+        {
+          "species": "abyss-pool",
+          "weight": 1
+        },
+        {
+          "species": "shade-hand",
+          "weight": 1
+        },
+        {
+          "species": "echo-terror",
+          "weight": 1
+        },
+        {
+          "species": "drifting-eye",
+          "weight": 1
+        },
+        {
+          "species": "cursed-debris",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "stats": "normal",
+      "count": {
+        "min": 1,
+        "max": 4
+      },
+      "pool": [
+        {
+          "species": "lost-scout",
+          "weight": 1
+        },
+        {
+          "species": "void-stalker",
+          "weight": 1
+        },
+        {
+          "species": "nightmare-form",
+          "weight": 1
+        },
+        {
+          "species": "screaming-wall",
+          "weight": 1
+        },
+        {
+          "species": "broken-ward",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "hard",
+      "stats": "hard",
+      "count": {
+        "min": 1,
+        "max": 4
+      },
+      "pool": [
+        {
+          "species": "abyss-colossus",
+          "weight": 1
+        },
+        {
+          "species": "untouchable",
+          "weight": 1
+        },
+        {
+          "species": "wailing-abyss",
+          "weight": 1
+        },
+        {
+          "species": "first-nightmare",
+          "weight": 1
+        },
+        {
+          "species": "formless-lord",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "recordEcho",
+      "stats": "archive",
+      "count": {
+        "min": 1,
+        "max": 2
+      },
+      "pool": [
+        {
+          "species": "ink-moth",
+          "weight": 1
+        },
+        {
+          "species": "paper-ward",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ferry-puffer",
+      "stats": "ferry-puffer",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-puffer",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "둥개복이 뺨을 부풀린다. 살아 있으면 첫 반격으로 물살을 터뜨린다.",
+        "response": "궤를 발판 위로 들어 물살을 보낸다",
+        "counter": "물살은 궤 아래를 지난다. 당신과 짐 모두 젖지 않았다.",
+        "hit": "둥개복의 물살이 무릎을 친다. 짐을 놓치지 않으려 한 발을 버텼다.",
+        "power": 24,
+        "shelter": {
+          "c5.gear": "cloth",
+          "c5.tide": "high"
+        },
+        "sheltered": "밀물에 펼친 왁스 천이 물줄기를 옆으로 흘려 보낸다."
+      }
+    },
+    {
+      "id": "ferry-otter",
+      "stats": "ferry-otter",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-otter",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "둑수달이 빈 궤 소리를 향해 웅크린다. 첫 반격에 수레턱을 밀어붙인다.",
+        "response": "조개껍질을 울려 빈 발판으로 유인한다",
+        "counter": "수달이 물가로 굴러간 껍질을 따라간다. 짐을 고쳐 잡을 틈이 생겼다.",
+        "hit": "수달이 궤를 밀어낸다. 돌아가는 궤를 붙잡다 어깨를 부딪쳤다.",
+        "power": 22,
+        "shelter": {
+          "c5.gear": "cart"
+        },
+        "sheltered": "손수레의 종이 한쪽으로 울린다. 수달이 빈 바퀴 쪽으로 몸을 돌린다."
+      }
+    },
+    {
+      "id": "ferry-skater",
+      "stats": "ferry-skater",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-skater",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "긴 다리를 움츠린 물장군은 다음에 짐꾼의 그림자에 뛰어오른다.",
+        "response": "주전자 뚜껑의 그림자를 옆 발판에 보낸다",
+        "counter": "뚜껑의 그림자에 물장군이 떨어진다. 찻물이 잔잔해졌다.",
+        "hit": "등 뒤 그림자로 뛰어든 물장군이 발판을 쳤다. 찻주전자를 안고 중심을 잡았다.",
+        "power": 19
+      }
+    },
+    {
+      "id": "ferry-eel",
+      "stats": "ferry-eel",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-eel",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "갈대장어의 꼬리가 곧게 펴졌다. 다음에는 물에 비친 하얀 실패를 친다.",
+        "response": "갈대 다발로 반짝임을 가린다",
+        "counter": "장어는 갈대 그림자 아래를 지난다. 마른 실패를 가슴에서 떼도 좋겠다.",
+        "hit": "갈대장어가 물가를 후려친다. 하얀 실패를 움켜쥔 손이 배 옆판에 긁혔다.",
+        "power": 21,
+        "shelter": {
+          "c5.gear": "cloth"
+        },
+        "sheltered": "왁스 천 아래 가린 실패에는 빛이 비치지 않는다. 장어가 돌아선다."
+      }
+    },
+    {
+      "id": "mill-guard",
+      "stats": "mill-shelf",
+      "count": {
+        "min": 1,
+        "max": 2
+      },
+      "pool": [
+        {
+          "species": "rake-foot",
+          "weight": 1
+        },
+        {
+          "species": "ripple-newt",
+          "weight": 1
+        },
+        {
+          "species": "reed-weevil",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "창고 보가 젖었다. 짐승들이 가장 낮은 선반으로 몰리며 다음 반격을 준비한다.",
+        "response": "빈 선반을 낮추어 짐승을 발판 밖으로 돌린다",
+        "counter": "빈 선반이 기운다. 짐승들은 그 아래로 몰려가 사람을 놓쳤다.",
+        "hit": "낮은 선반과 함께 널빤지가 무너져 정강이를 스쳤다.",
+        "power": 23,
+        "support": "marketTeam"
+      }
+    },
+    {
+      "id": "bell-boss",
+      "stats": "market-boss",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "bell-back",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "새끼 소리에 벼락등의 지느러미가 오른쪽으로 휘었다. 첫 물살이 곧 좌판에 부딪힌다.",
+        "response": "보급통을 낮추고 비어 있는 왼쪽 길로 비킨다",
+        "counter": "보급통이 바닥에 닿자 벼락등은 물살을 거둬들였다. 잠깐 길이 열렸다.",
+        "hit": "좌판 아래로 몰려든 물이 다리를 쳤다.",
+        "power": 30,
+        "support": "marketTeam"
+      }
+    },
+    {
+      "id": "flood-drift",
+      "stats": "flood-drift",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "flood-drift",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "떼풀이 뿌리부터 떠올랐다. 한 덩어리가 다음 물살에 둑턱을 내려친다.",
+        "response": "더 높은 발판으로 옮겨 떼풀을 아래로 보낸다",
+        "counter": "풀 뭉치가 빈 발판을 훑고 지나갔다.",
+        "hit": "떠밀린 떼풀이 발목에 감긴다.",
+        "power": 24,
+        "shelter": {
+          "c7.facility": "cart",
+          "c8.wheel": "yes"
+        },
+        "sheltered": "고정한 우편차 바퀴 뒤로 낮게 숨었다. 떼풀이 빈 차축을 넘는다.",
+        "support": "marketTeam"
+      }
+    },
+    {
+      "id": "flood-chain",
+      "stats": "flood-chain",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "flood-chain",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "닻줄의 오른쪽 고리가 가라앉았다. 놓아둔 줄이 다음 물살에서 거꾸로 당겨진다.",
+        "response": "느슨한 왼쪽 고리를 놓고 얕은 홈으로 건넌다",
+        "counter": "당겨지는 오른쪽 밧줄만 깊은 웅덩이로 돌아갔다.",
+        "hit": "보이지 않던 닻줄이 발판 밑에서 튕겨 올랐다.",
+        "power": 27,
+        "shelter": {
+          "c7.facility": "buoy",
+          "c8.float": "yes"
+        },
+        "sheltered": "우편 부표함의 등과 새 물눈금이 나란히 섰다. 놓인 줄을 미리 피했다.",
+        "support": "marketTeam"
+      }
+    },
+    {
+      "id": "flood-boss",
+      "stats": "flood-boss",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "flood-boss",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "비어 있는 뱃전에 검은 고리가 맺힌다. 밧줄 잔향이 가벼운 배를 다리 앞으로 끌어온다.",
+        "response": "지금 잡은 밧줄을 풀어 빈 뱃머리를 돌린다",
+        "counter": "빈 배가 선회를 마쳤다. 첫 고리가 다리 모서리를 비켜 간다.",
+        "hit": "뒤집힌 빈 배가 난간으로 밀려온다.",
+        "power": 31,
+        "support": "marketTeam"
+      },
+      "nextForecast": {
+        "tell": "빈 배가 돌아간 뒤에도 젖은 줄이 다리 밑을 한 번 더 긁는다. 두 번째 고리는 발목 높이다.",
+        "response": "동료에게 느슨한 줄 끝을 넘기고 발판을 비운다",
+        "counter": "넘겨받은 줄이 난간 위에서 팽팽해졌다. 두 번째 고리가 발밑을 지나간다.",
+        "hit": "두 번째 고리가 젖은 바닥에서 되돌아왔다.",
+        "power": 29,
+        "support": "floodRope"
+      }
+    }
+  ],
+  "support": {
+    "marketTeam": [
+      {
+        "when": {
+          "c6.specialty": "scout"
+        },
+        "effect": "preview",
+        "text": "먼저 살피기 · 물 가장자리의 흔들림에서 첫 공격 방향과 위력을 먼저 읽었다."
+      },
+      {
+        "when": {
+          "c6.role": "observe"
+        },
+        "effect": "preview",
+        "text": "관측 · 난간의 손수건이 먼저 오른다. 상대를 고르기 전에 반격을 읽을 수 있다."
+      },
+      {
+        "when": {
+          "c6.specialty": "guard"
+        },
+        "effect": "shield",
+        "text": "짐 지키기 · 방수천을 둘러친 통이 첫 물살 한 번을 받아냈다."
+      },
+      {
+        "when": {
+          "c6.companion": "quarry",
+          "c6.role": "cover"
+        },
+        "effect": "shield",
+        "text": "엄호 · 벼리가 어깨로 궤를 받쳐 첫 물살이 옆 홈으로 흐른다."
+      },
+      {
+        "when": {
+          "c6.companion": "porter",
+          "c6.role": "lure"
+        },
+        "effect": "reduce",
+        "reduction": 11,
+        "text": "유인 · 해란이 반대편의 빈 수레를 구른다. 물살이 갈라져 반격 위력이 11 줄었다."
+      },
+      {
+        "when": {
+          "c6.companion": "quarry"
+        },
+        "effect": "reduce",
+        "reduction": 5,
+        "text": "벼리가 먼저 떠내려오는 널빤지를 밀었다. 반격 위력이 5 줄었다."
+      },
+      {
+        "when": {
+          "c6.companion": "porter"
+        },
+        "effect": "reduce",
+        "reduction": 3,
+        "text": "해란이 손수레로 돌아설 자리를 냈다. 반격 위력이 3 줄었다."
+      }
+    ],
+    "floodRope": [
+      {
+        "when": {
+          "c6.role": "observe",
+          "c8.trial": "yes"
+        },
+        "effect": "preview",
+        "text": "모의 운항에서 선이 두 번 흔들렸다. 관측 동료가 두 번째 줄을 먼저 짚는다."
+      },
+      {
+        "when": {
+          "c6.companion": "porter",
+          "c7.facility": "cart",
+          "c8.wheel": "yes"
+        },
+        "effect": "shield",
+        "text": "해란이 고정해 둔 우편차 손잡이에 둘째 고리를 걸었다. 젖은 줄이 발밑에서 멈춘다."
+      },
+      {
+        "when": {
+          "c6.companion": "quarry",
+          "c7.facility": "buoy",
+          "c8.float": "yes"
+        },
+        "effect": "shield",
+        "text": "벼리가 부표등 아래의 얕은 돌벽에 밧줄을 감았다. 둘째 고리가 닿기 전에 빠져나왔다."
+      },
+      {
+        "when": {
+          "c6.role": "cover",
+          "c8.blanket": "yes"
+        },
+        "effect": "reduce",
+        "reduction": 10,
+        "text": "엄호 · 마른 수건으로 밧줄을 감아 쥔다. 되돌아온 줄의 위력이 10 줄었다."
+      },
+      {
+        "when": {
+          "c8.blanket": "yes"
+        },
+        "effect": "reduce",
+        "reduction": 5,
+        "text": "대피소에서 챙긴 마른 수건으로 젖은 손잡이를 감싼다. 마찰이 생겨 밀려오는 힘이 5 줄었다."
+      }
+    ]
+  }
+}
