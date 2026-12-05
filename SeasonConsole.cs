@@ -111,7 +111,7 @@ internal static class SeasonConsole
             if (selected > choices.Length)
             {
                 if (!journey.StartNext(nextBook!, checkpoint))
-                { Console.WriteLine("저장하지 못해 현재 현장에 머뭅니다."); return; }
+                    Console.WriteLine("다음 장을 저장하지 못했습니다. 현재 현장에서 다시 선택하세요.");
                 continue;
             }
             var choice = choices[selected - 1];
@@ -122,7 +122,11 @@ internal static class SeasonConsole
             }
             var updated = SeasonJourney.Follow(state, choice, consent);
             if ((choice.Battle != null || choice.Set.Count != 0 || choice.To != state.Node) && !journey.Checkpoint(updated, checkpoint))
-            { Console.WriteLine("저장하지 못해 직전 현장으로 돌아갑니다."); return; }
+            {
+                if (choice.Battle != null) return;
+                Console.WriteLine("선택을 저장하지 못했습니다. 현재 현장에서 다시 선택하세요.");
+                continue;
+            }
             Speak(choice.Result, $"{key}.{choice.Id}", SeasonJourney.Context(updated, consent, recipient.Value, verdict), speak);
         }
     }
