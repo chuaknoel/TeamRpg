@@ -64,7 +64,7 @@ internal static class ChapterThreeConsole
         _ => throw new InvalidDataException("길잡이의 응답을 확인할 수 없습니다.")
     };
 
-    public static void Open(ChapterThreeProgress progress, ChapterTwoProgress previous,
+    public static bool Open(ChapterThreeProgress progress, ChapterTwoProgress previous,
         ReportTarget? firstReport, Action checkpoint)
     {
         string? route = ChapterThreeProgress.RouteFor(previous.Step, previous.Verdict);
@@ -72,7 +72,7 @@ internal static class ChapterThreeConsole
         if (route == null || firstReport == null)
         {
             Choose();
-            return;
+            return false;
         }
 
         var story = ChapterThreeText.Load();
@@ -91,7 +91,7 @@ internal static class ChapterThreeConsole
             var puzzle = story.Puzzles[puzzleKey];
             Dialogue.Show($"chapter3.{puzzleKey}.clue", $"\n{puzzle.Clue}");
             int choice = Choose(puzzle.Options);
-            if (choice == 0) return;
+            if (choice == 0) return false;
             if (choice != puzzle.Correct)
             {
                 Dialogue.Show($"chapter3.{puzzleKey}.retry", puzzle.Retry);
@@ -112,7 +112,7 @@ internal static class ChapterThreeConsole
         if (progress.Step == 3)
         {
             if (!AskAndReadBack(progress, story, firstReport.Value, previous.Verdict!))
-                return;
+                return false;
             Dialogue.Show("chapter3.completion", $"[제3장 완료] {story.Scenes["completion"]}");
             checkpoint();
         }
@@ -120,8 +120,10 @@ internal static class ChapterThreeConsole
         {
             Dialogue.Show($"chapter3.consent.{progress.GuideConsent}.confirmed", story.Consent[progress.GuideConsent!].Confirmed);
             Dialogue.Show("chapter3.completion", $"[제3장 완료] {story.Scenes["completion"]}");
+            Choose();
+            return false;
         }
-        Choose();
+        return Screen.ContinueToChapter("제4장 · " + SeasonCatalog.Load()[4].Title);
     }
 
     private static bool AskAndReadBack(ChapterThreeProgress progress, ChapterThreeText story,

@@ -34,13 +34,13 @@ internal static class ChapterTwoConsole
         }
     }
 
-    public static void Open(ChapterTwoProgress progress, CampaignProgress campaign, Action checkpoint)
+    public static bool Open(ChapterTwoProgress progress, CampaignProgress campaign, Action checkpoint)
     {
         if (campaign.Stage != CampaignStage.Completed || campaign.Recipient is not ReportTarget firstReport)
         {
             Console.WriteLine(Dialogue.Text("chapter2.01"));
             Choose(Dialogue.Text("chapter2.02"));
-            return;
+            return false;
         }
 
         var story = ChapterTwoText.Load();
@@ -62,7 +62,7 @@ internal static class ChapterTwoConsole
                 Console.WriteLine(station == "archive" ? Dialogue.Text("chapter2.03") : Dialogue.Text("chapter2.04"));
                 Dialogue.Show($"chapter2.{station}.clue", puzzle.Clue);
                 int answer = Choose(Dialogue.Text("chapter2.05"), puzzle.Options);
-                if (answer == 0) return;
+                if (answer == 0) return false;
                 if (answer != puzzle.Correct)
                 {
                     Dialogue.Show($"chapter2.{station}.retry", puzzle.Retry);
@@ -78,7 +78,7 @@ internal static class ChapterTwoConsole
             {
                 Dialogue.Show("chapter2.testimony", $"\n[수로 관리인의 증언]\n{story.Scenes["testimony"]}");
                 int choice = Choose(Dialogue.Text("chapter2.06"), Dialogue.Text("chapter2.07"), Dialogue.Text("chapter2.08"));
-                if (choice == 0) return;
+                if (choice == 0) return false;
                 string verdict = choice == 1 ? "public" : "sealed";
                 Console.WriteLine(choice == 1 ? Dialogue.Text("chapter2.09") :
                     Dialogue.Text("chapter2.10"));
@@ -92,7 +92,7 @@ internal static class ChapterTwoConsole
                 int choice = Choose(Dialogue.Text("chapter2.13"), Dialogue.Text("chapter2.14"),
                     Dialogue.Text("chapter2.15"),
                     Dialogue.Text("chapter2.16"));
-                if (choice == 0) return;
+                if (choice == 0) return false;
                 if (choice != 2)
                 {
                     Console.WriteLine(Dialogue.Text("chapter2.17"));
@@ -102,15 +102,14 @@ internal static class ChapterTwoConsole
                 {
                     ShowEpilogue(story, progress.Verdict);
                     checkpoint();
-                    Choose(Dialogue.Text("chapter2.18"));
-                    return;
+                    return Screen.ContinueToChapter("제3장 · 이름 없는 길잡이");
                 }
             }
             else
             {
                 ShowEpilogue(story, progress.Verdict);
                 Choose(Dialogue.Text("chapter2.19"));
-                return;
+                return false;
             }
         }
     }

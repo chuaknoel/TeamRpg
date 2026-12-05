@@ -196,7 +196,7 @@ namespace TeamRpg
             Console.WriteLine("\n'G'키를 누르면 일반 직업의 과거 이야기를 건너뜁니다. 칙서는 이어서 진행됩니다.");
             Console.WriteLine("Q. 칙서 요약을 들고 정착지로 바로 가기");
             Screen.ResetColor();
-            Console.WriteLine("아무 키나 누르세요...");
+            Console.WriteLine("Enter. 직업 이야기부터 읽기   Space. 읽는 중인 단락 바로 펼치기");
 
             // 키 입력 확인
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
@@ -468,7 +468,7 @@ namespace TeamRpg
 
         private string CurrentGoal() => Chapter.Progress.Stage switch
         {
-            CampaignStage.Available => "상점 연락 창구 · 마지막 점호 의뢰 받기",
+            CampaignStage.Available => "상점 연락 창구에서 ‘마지막 점호’ 의뢰 받기",
             CampaignStage.Accepted => "여관 · 귀환 장부 확인",
             CampaignStage.LedgerRead => "쉬운 던전 · 갈고리 표식 조사",
             CampaignStage.TagFound => "상점 연락 창구 · 관측패를 누구에게 맡길지 정하기",
@@ -480,14 +480,21 @@ namespace TeamRpg
                 2 => "수로 · 안쪽 사람들과 빗장 열기",
                 _ => "귀환길 · 길잡이에게 공개할 범위 묻기"
             },
+            _ when season.NextBook is {} next => $"제{next.Number}장 · {next.Title}의 첫 현장으로",
             _ => SeasonConsole.Goal(season, chapterThree.Step)
         };
 
         private void OpenCurrentField()
         {
             string last = season.State != null ? SeasonConsole.CheckpointSummary(season)
-                : chapterThree.Step >= 3 ? "수문에서 길잡이와 일행 일곱을 데리고 나왔다."
+                : chapterThree.Step == 4 ? "길잡이에게 물어 전달할 범위를 확인했다."
+                : chapterThree.Step == 3 ? "수문에서 길잡이와 일행 일곱을 데리고 나왔다."
+                : chapterThree.Step == 2 ? "수로 반대편에서 길잡이가 보낸 응답을 확인했다."
+                : chapterThree.Step == 1 ? "닫힌 수로의 첫 통로를 건넜다."
                 : chapterTwo.Step == 4 ? "정착지 공고가 정정되어 수색이 다시 열렸다."
+                : chapterTwo.Step == 3 ? "관리인의 증언을 어떻게 남길지 결정했다."
+                : chapterTwo.Step == 2 ? "서고와 수로에서 두 증거를 확보했다."
+                : chapterTwo.Step == 1 ? (Chapter.Progress.Recipient == ReportTarget.Crown ? "서고에서 첫 증거를 확보했다." : "수로에서 첫 증거를 확보했다.")
                 : Chapter.Progress.Stage == CampaignStage.Completed ? "첫 보고를 마치고 열람증을 받았다."
                 : Chapter.Progress.Stage switch
                 {
@@ -502,7 +509,7 @@ namespace TeamRpg
             {
                 case CampaignStage.Available:
                 case CampaignStage.TagFound:
-                    Chapter.VisitContact();
+                    Chapter.VisitContact(clear: false);
                     return;
                 case CampaignStage.Accepted:
                 case CampaignStage.LedgerRead:
@@ -527,7 +534,7 @@ namespace TeamRpg
             }
             if (chapterTwo.Step < 4) VisitSecondChapter();
             else if (chapterThree.Step < 4)
-                ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint);
+                VisitThirdChapter();
             else OpenExpedition();
         }
 
@@ -555,13 +562,28 @@ namespace TeamRpg
         private void VisitSecondChapter()
         {
             int lastStep = chapterTwo.Step;
-            ChapterTwoConsole.Open(chapterTwo, Chapter.Progress, () =>
+            bool continueSearch = ChapterTwoConsole.Open(chapterTwo, Chapter.Progress, () =>
             {
                 if (lastStep == 3 && chapterTwo.Step == 4 && player.Job != "육군 이등별")
                     player.EarnExperience(20);
                 lastStep = chapterTwo.Step;
                 Checkpoint();
             });
+            if (continueSearch && CanContinueFromCheckpoint()) VisitThirdChapter();
+        }
+
+        private void VisitThirdChapter()
+        {
+            if (ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint) &&
+                CanContinueFromCheckpoint())
+                OpenExpedition();
+        }
+
+        private bool CanContinueFromCheckpoint()
+        {
+            if (saveWarning == null || SaveSession(out _)) return true;
+            Console.WriteLine($"[저장 실패] {saveWarning}");
+            return false;
         }
 
         private string NextChapterGoal()
@@ -695,6 +717,8 @@ namespace TeamRpg
                 Console.WriteLine($"본편 완료 · 〈{ending.Title}〉");
                 Console.WriteLine("E. 결말과 크레디트 다시 보기   12. 주민 부탁 보기");
             }
+            else if (Chapter.Progress.Stage == CampaignStage.Available)
+                Console.WriteLine("12. 첫 의뢰 받으러 가기 · 상점 연락 창구에서 ‘마지막 점호’ 수락");
             else
                 Console.WriteLine(season.NextBook is {} nextBook ? $"12. 다음 장으로 · 제{nextBook.Number}장 {nextBook.Title}"
                     : $"12. 지금 할 일로 · {CurrentGoal()}");
@@ -708,7 +732,8 @@ namespace TeamRpg
                 Console.WriteLine("1. 상태 보기   2. 인벤토리   3. 상점");
                 Console.WriteLine("4. 던전 입장   5. 여관 가기   6. 야전수첩");
             }
-            Console.WriteLine("7. 제2장 · 두 가지 필체   9. 제3장 · 이름 없는 길잡이");
+            if (Chapter.Progress.Stage == CampaignStage.Completed) Console.WriteLine("7. 제2장 · 두 가지 필체");
+            if (chapterTwo.Step == 4) Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
             if (chapterThree.Step == 4) Console.WriteLine(ending == null ? "10. 원정 계속" : "10. 마지막 현장 돌아보기");
             Console.WriteLine("11. 등록소 분실물함 살피기   15. 주민과 대화   R. 주민 부탁");
             Console.WriteLine("13. 표시 설정   14. 지나온 장 회고");
@@ -784,7 +809,7 @@ namespace TeamRpg
                     WaitForKeyPress();
                     break;
                 case 9:
-                    ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint);
+                    VisitThirdChapter();
                     break;
                 case 10:
                     if (chapterThree.Step == 4) OpenExpedition();
@@ -1344,8 +1369,6 @@ namespace TeamRpg
             // 키 입력 후 버퍼를 비웁니다
             if (!Program.FastText) ClearKeyboardBuffer();
 
-            // 약간의 지연 시간을 줍니다 (너무 빠른 연속 입력 방지)
-            if (!Program.FastText) System.Threading.Thread.Sleep(150);
         }
     }
 }

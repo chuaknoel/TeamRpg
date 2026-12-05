@@ -73,9 +73,9 @@ internal sealed class CampaignConsole
             throw new EndOfStreamException();
     }
 
-    public void VisitContact()
+    public void VisitContact(bool clear = true)
     {
-        Screen.Clear();
+        if (clear) Screen.Clear();
         Console.WriteLine(text.Title);
         switch (Progress.Stage)
         {
@@ -98,6 +98,7 @@ internal sealed class CampaignConsole
                     {
                         checkpoint();
                         ShowScene(target == ReportTarget.Crown ? "epilogueCrown" : "epilogueFamily");
+                        Console.WriteLine("제2장 · 두 가지 필체가 열렸습니다. 정착지 12번에서 첫 증거를 확인하세요.");
                     }
                 }
                 break;
