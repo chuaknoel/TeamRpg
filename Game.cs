@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,7 +36,9 @@ namespace TeamRpg
         public List<Item> items;     // 게임 내 존재하는 모든 아이템 목록
 
         internal CampaignConsole Chapter { get; private set; } = null!;
-        private readonly SaveStore saveStore = new();
+        private SaveStore saveStore = new();
+        private DispatchRegistry registry = null!;
+        private EncounterCatalog encounters = null!;
         private readonly ChapterTwoProgress chapterTwo = new();
         private readonly ChapterThreeProgress chapterThree = new();
         private SeasonJourney season = new();
@@ -83,6 +85,8 @@ namespace TeamRpg
             isRunning = true;
 
             // 게임 시작 화면 표시
+            encounters = EncounterCatalog.Load(GameContentPath.For("monsters.json"));
+            registry = new DispatchRegistry(saveStore);
             DisplayStartScreen();
 
             if (!StartSession())
@@ -133,7 +137,7 @@ namespace TeamRpg
         // 플레이어 생성 메서드
         // 플레이어 생성 메서드
         // CreatePlayer 메서드의 관련 부분을 수정합니다 - Game.cs 파일 내부
-        private void CreatePlayer()
+        private void CreatePlayer(bool signedDispatch = false)
         {
             Console.Clear();
             Console.WriteLine("캐릭터 생성을 시작합니다.");
@@ -149,78 +153,33 @@ namespace TeamRpg
                 Console.WriteLine("이름이 입력되지 않아 '용사'로 설정되었습니다.");
             }
 
-            // 직업 선택
-            string job = "";
-            bool validJob = false;
-
-            while (!validJob)
+            string? job = signedDispatch ? "육군 이등별" : null;
+            while (job == null)
             {
-                Console.WriteLine("\n직업을 선택하세요:");
-                Console.WriteLine("1. 검투사 - 체력과 방어력이 높은 전사입니다.");
-                Console.WriteLine("콜로세움에서 전투를 즐기던 전사. 적들과의 전투에서 물러서지 않는 투지를 발휘합니다.");
-                Console.WriteLine();
-                Console.WriteLine("2. 수렵꾼 - 균형 잡힌 능력치를 가진 궁수입니다.");
-                Console.WriteLine("숲을 누비던 청부사냥꾼. 사냥꾼으로서의 직감과 경험을 바탕으로 적들을 물리치는 데 능숙합니다.");
-                Console.WriteLine();
-                Console.WriteLine("3. 암살자 - 공격력이 높은 도적입니다.");
-                Console.WriteLine("돈만 주면 누구든 암살하는 암부의 에이스 암살자. 어둠 속에서 타겟을 조용히 처리하는 능력을 가지고 있습니다.");
-                Console.WriteLine();
-
-                // 숨겨진 힌트로 육군 이등별 존재 암시 (매우 옅은 색상으로)
-                Console.ForegroundColor = ConsoleColor.DarkGray;
-                Console.WriteLine("? .... .... ... - .... ... .....");
-                Console.ResetColor();
-
-                Console.Write("\n선택 (1-3): ");
-                string jobChoice = Console.ReadLine();
-
-                switch (jobChoice)
+                Console.WriteLine("직업을 선택하세요.");
+                Console.WriteLine("1. 검투사 · 체력과 방어   2. 수렵꾼 · 균형과 추적   3. 암살자 · 강한 일격");
+                Console.WriteLine("4. 등록소 주변 살피기");
+                Console.Write("선택: ");
+                switch (Console.ReadLine())
                 {
-                    case "1":
-                        job = "검투사";
-                        validJob = true;
+                    case "1": job = "검투사"; break;
+                    case "2": job = "수렵꾼"; break;
+                    case "3": job = "암살자"; break;
+                    case "4":
+                        if (!registry.Inspect()) break;
+                        if (registry.DispatchSlot.HasSave)
+                        {
+                            Console.WriteLine("이미 파견 기록이 있습니다. 타이틀에서 파견 기록을 이어갈 수 있습니다.");
+                            break;
+                        }
+                        if (registry.Sign())
+                        {
+                            job = "육군 이등별";
+                            saveStore = registry.DispatchSlot;
+                        }
                         break;
-
-                    case "2":
-                        job = "수렵꾼";
-                        validJob = true;
-                        break;
-
-                    case "3":
-                        job = "암살자";
-                        validJob = true;
-                        break;
-
-                    case "육군 이등별": // 직접 "육군 이등별"을 입력해도 됨
-                    case "4": // 4를 숨겨진 옵션으로 추가
-                    case "이등별":
-                    case "군인":
-                        job = "육군 이등별";
-                        validJob = true;
-                        Console.Clear();
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("축하합니다! 당신은 육군 이등별로 특별 징집되었습니다!");
-                        Console.WriteLine("역시 대한의 건아! 자랑스럽습니다!");
-                        Console.WriteLine("이제 신체포기각서에 지장만 찍으면 전직 완료!");
-                        Console.ResetColor();
-                        Console.WriteLine("\n계속하려면 아무 키나 누르세요...");
-                        Console.ReadKey(true);
-                        break;
-
-                    default:
-                        // 잘못된 선택 시 자동으로 육군 이등별이 되도록 변경
-                        job = "육군 이등별";
-                        validJob = true;
-                        Console.Clear();
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("잘못된 선택입니다. 하지만...");
-                        Console.WriteLine("축하합니다! 당신은 육군 이등별로 특별 징집되었습니다!");
-                        Console.WriteLine("역시 대한의 건아! 자랑스럽습니다!");
-                        Console.WriteLine("이제 신체포기각서에 지장만 찍으면 전직 완료!");
-                        Console.ResetColor();
-                        Console.WriteLine("\n계속하려면 아무 키나 누르세요...");
-                        Console.ReadKey(true);
-                        break;
+                    case null: throw new EndOfStreamException();
+                    default: Console.WriteLine("표시된 번호를 입력하세요."); break;
                 }
             }
 
@@ -954,40 +913,66 @@ namespace TeamRpg
             Console.WriteLine("게임 객체 초기화가 완료되었습니다.");
         }
 
+        internal void OpenDispatchRegistry()
+        {
+            if (registry.HasPass) registry.ShowPass();
+            else registry.Inspect();
+            Console.WriteLine("등록소를 나와 정착지로 돌아갑니다.");
+            WaitForKeyPress();
+        }
+
         private bool StartSession()
         {
-            while (saveStore.HasSave)
+            SaveStore primary = saveStore;
+            SaveStore dispatch = registry.DispatchSlot;
+            bool signedDispatch = false;
+            while (primary.HasSave || dispatch.HasSave || registry.HasPass)
             {
-                Console.WriteLine("원정대 기록 · 1. 이어하기   2. 새 게임   0. 종료");
+                if (primary.HasSave || dispatch.HasSave)
+                    Console.WriteLine(primary.HasSave ? "원정대 기록 · 1. 이어하기   2. 새 게임   0. 종료" :
+                        "파견대 기록 · 1. 이어하기   2. 새 게임   0. 종료");
+                else Console.WriteLine("원정대 기록 · 2. 새 게임   0. 종료");
+                if (dispatch.HasSave && primary.HasSave) Console.WriteLine("3. 별도 파견 기록 이어하기");
+                if (!dispatch.HasSave && registry.HasPass) Console.WriteLine("3. 야간 파견장으로 별도 기록 시작");
                 Console.Write("선택: ");
-                switch (Console.ReadLine())
+                string? choice = Console.ReadLine();
+                if (choice == null || choice == "0") { isRunning = false; return false; }
+                if (choice == "2")
                 {
-                    case "1":
-                        if (saveStore.TryLoad(out var restored, out string message) && restored != null)
-                        {
-                            InitializeGameObjects(restored);
-                            Console.WriteLine(message);
-                            Console.WriteLine($"{player.Name} · {player.Job} Lv.{player.Level}의 기록에서 이어갑니다.");
-                            WaitForKeyPress();
-                            return true;
-                        }
-                        Console.WriteLine(message);
-                        continue;
-                    case "2":
-                        Console.WriteLine("새 원정이 정착지에 도착하면 현재 저장 슬롯을 교체합니다. 1. 새로 시작   0. 돌아가기");
-                        if (Console.ReadLine() == "1") break;
-                        continue;
-                    case null:
-                    case "0":
-                        isRunning = false;
-                        return false;
-                    default:
-                        Console.WriteLine("표시된 번호를 입력하세요.");
-                        continue;
+                    if (primary.HasSave)
+                    {
+                        Console.WriteLine("새 일반 원정이 정착지에 도착하면 기본 슬롯을 교체합니다. 1. 새로 시작   0. 돌아가기");
+                        if (Console.ReadLine() != "1") continue;
+                    }
+                    break;
                 }
-                break;
+                if (choice == "3" && registry.HasPass && !dispatch.HasSave)
+                {
+                    if (!registry.Sign()) continue;
+                    signedDispatch = true;
+                    saveStore = dispatch;
+                    break;
+                }
+                SaveStore? selected = choice switch
+                {
+                    "1" when primary.HasSave => primary,
+                    "1" when dispatch.HasSave => dispatch,
+                    "3" when primary.HasSave && dispatch.HasSave => dispatch,
+                    _ => null
+                };
+                if (selected == null) { Console.WriteLine("표시된 번호를 입력하세요."); continue; }
+                if (selected.TryLoad(out var restored, out string message) && restored != null)
+                {
+                    saveStore = selected;
+                    InitializeGameObjects(restored);
+                    Console.WriteLine(message);
+                    Console.WriteLine($"{player.Name} · {player.Job} Lv.{player.Level}의 기록에서 이어갑니다.");
+                    WaitForKeyPress();
+                    return true;
+                }
+                Console.WriteLine(message);
             }
-            CreatePlayer();
+            CreatePlayer(signedDispatch);
             InitializeGameObjects();
             Checkpoint();
             return true;
@@ -1381,67 +1366,22 @@ namespace TeamRpg
             Hard
         }
 
-        // 던전 난이도에 따른 몬스터 생성
-        public string monsterName;
-        public int monsterHealth;
-        public int monsterMana;
-        public int monsterAttack;
-        public int monsterDefense;
         public int rewardGold;
+        public List<Monster> monstersInBattle = new();
 
-        public List<Monster> monstersInBattle = new List<Monster>();
-        // 전투 시작 메서드
         private void StartBattle(DungeonDifficulty difficulty)
         {
-            string test = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Audio/battlemain.wav");
-            Music.PlayMusic(test);
-            int monsterCount = random.Next(1, 5);
+            string encounter = difficulty.ToString().ToLowerInvariant();
+            if (FightEncounter(encounter) && difficulty == DungeonDifficulty.Easy)
+                Chapter.OnEasyVictory();
+        }
 
-            for (int i = 0; i < monsterCount; i++)
-            {
-                switch (difficulty)
-                {
-                    case DungeonDifficulty.Easy:
-                        monsterName = GetRandomMonsterName(difficulty);
-                        monsterHealth = random.Next(15, 30);
-                        monsterMana = random.Next(5, 15);
-                        monsterAttack = random.Next(3, 8);
-                        monsterDefense = random.Next(1, 4);
-                        rewardGold = random.Next(5000, 7000);
-                        break;
-
-                    case DungeonDifficulty.Normal:
-                        monsterName = GetRandomMonsterName(difficulty);
-                        monsterHealth = random.Next(30, 50);
-                        monsterMana = random.Next(15, 30);
-                        monsterAttack = random.Next(8, 15);
-                        monsterDefense = random.Next(4, 8);
-                        rewardGold = random.Next(10000, 20000);
-                        break;
-
-                    case DungeonDifficulty.Hard:
-                        monsterName = GetRandomMonsterName(difficulty);
-                        monsterHealth = random.Next(50, 80);
-                        monsterMana = random.Next(30, 50);
-                        monsterAttack = random.Next(15, 25);
-                        monsterDefense = random.Next(8, 12);
-                        rewardGold = random.Next(60000, 100000);
-                        break;
-
-                    default:
-                        monsterName = "알 수 없는 몬스터";
-                        monsterHealth = 20;
-                        monsterMana = 10;
-                        monsterAttack = 5;
-                        monsterDefense = 2;
-                        rewardGold = 100;
-                        break;
-                }
-                monstersInBattle.Add(new Monster(monsterName, monsterHealth, monsterMana, monsterAttack, monsterDefense, rewardGold));
-            }
-
-            // 몬스터 객체 생성
-            //monster = new Monster(monsterName, monsterHealth, monsterMana, monsterAttack, monsterDefense);
+        internal bool FightEncounter(string encounterId)
+        {
+            Music.PlayMusic(Path.Combine(AppContext.BaseDirectory, "Audio/battlemain.wav"));
+            monstersInBattle = encounters.Roll(encounterId, random);
+            // 기존 던전은 마지막 개체에서 추첨한 골드를 전투 한 번에 지급한다.
+            rewardGold = monstersInBattle[^1].RewardGold;
 
             // 전투 시작 메시지
             Console.Clear();
@@ -1457,42 +1397,7 @@ namespace TeamRpg
             }
 
             // 전투 실행
-            bool victory = battle.Start();
-            if (victory && difficulty == DungeonDifficulty.Easy)
-                Chapter.OnEasyVictory();
-        }
-
-        // 랜덤 몬스터 이름 생성 메서드
-        private string GetRandomMonsterName(DungeonDifficulty difficulty)
-        {
-            string[] easyMonsters = {"심연의 웅덩이", "그림자 손길", "메아리치는 공포", "부유하는 안광", "저주받은 잔해" };
-            string[] normalMonsters = {"길 잃은 선발대원", "공허의 추적자", "악몽의 형체", "비명 지르는 벽", "부서진 파수꾼" };
-            string[] hardMonsters = {"나락의 거수", "만져선 안될 것", "울부짖는 심연", "첫 번째 악몽", "무형의 공포 군주" };
-
-            string[] monsters;
-
-            // 난이도에 따라 몬스터 목록 선택
-            switch (difficulty)
-            {
-                case DungeonDifficulty.Easy:
-                    monsters = easyMonsters;
-                    break;
-
-                case DungeonDifficulty.Normal:
-                    monsters = normalMonsters;
-                    break;
-
-                case DungeonDifficulty.Hard:
-                    monsters = hardMonsters;
-                    break;
-
-                default:
-                    monsters = easyMonsters;
-                    break;
-            }
-
-            // 랜덤한 몬스터 이름 선택
-            return monsters[random.Next(monsters.Length)];
+            return battle.Start();
         }
 
         // 휴식 메서드

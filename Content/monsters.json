@@ -1,0 +1,276 @@
+{
+  "species": [
+    {
+      "id": "abyss-pool",
+      "name": "심연의 웅덩이"
+    },
+    {
+      "id": "shade-hand",
+      "name": "그림자 손길"
+    },
+    {
+      "id": "echo-terror",
+      "name": "메아리치는 공포"
+    },
+    {
+      "id": "drifting-eye",
+      "name": "부유하는 안광"
+    },
+    {
+      "id": "cursed-debris",
+      "name": "저주받은 잔해"
+    },
+    {
+      "id": "lost-scout",
+      "name": "길 잃은 선발대원"
+    },
+    {
+      "id": "void-stalker",
+      "name": "공허의 추적자"
+    },
+    {
+      "id": "nightmare-form",
+      "name": "악몽의 형체"
+    },
+    {
+      "id": "screaming-wall",
+      "name": "비명 지르는 벽"
+    },
+    {
+      "id": "broken-ward",
+      "name": "부서진 파수꾼"
+    },
+    {
+      "id": "abyss-colossus",
+      "name": "나락의 거수"
+    },
+    {
+      "id": "untouchable",
+      "name": "만져선 안될 것"
+    },
+    {
+      "id": "wailing-abyss",
+      "name": "울부짖는 심연"
+    },
+    {
+      "id": "first-nightmare",
+      "name": "첫 번째 악몽"
+    },
+    {
+      "id": "formless-lord",
+      "name": "무형의 공포 군주"
+    },
+    {
+      "id": "ink-moth",
+      "name": "잉크 먹는 좀"
+    },
+    {
+      "id": "paper-ward",
+      "name": "종이껍질 파수꾼"
+    }
+  ],
+  "stats": [
+    {
+      "id": "easy",
+      "hp": {
+        "min": 15,
+        "max": 29
+      },
+      "mp": {
+        "min": 5,
+        "max": 14
+      },
+      "attack": {
+        "min": 3,
+        "max": 7
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 5000,
+        "max": 6999
+      }
+    },
+    {
+      "id": "normal",
+      "hp": {
+        "min": 30,
+        "max": 49
+      },
+      "mp": {
+        "min": 15,
+        "max": 29
+      },
+      "attack": {
+        "min": 8,
+        "max": 14
+      },
+      "defense": {
+        "min": 4,
+        "max": 7
+      },
+      "gold": {
+        "min": 10000,
+        "max": 19999
+      }
+    },
+    {
+      "id": "hard",
+      "hp": {
+        "min": 50,
+        "max": 79
+      },
+      "mp": {
+        "min": 30,
+        "max": 49
+      },
+      "attack": {
+        "min": 15,
+        "max": 24
+      },
+      "defense": {
+        "min": 8,
+        "max": 11
+      },
+      "gold": {
+        "min": 60000,
+        "max": 99999
+      }
+    },
+    {
+      "id": "archive",
+      "hp": {
+        "min": 16,
+        "max": 25
+      },
+      "mp": {
+        "min": 1,
+        "max": 5
+      },
+      "attack": {
+        "min": 3,
+        "max": 7
+      },
+      "defense": {
+        "min": 1,
+        "max": 2
+      },
+      "gold": {
+        "min": 30,
+        "max": 54
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "id": "easy",
+      "stats": "easy",
+      "count": {
+        "min": 1,
+        "max": 4
+      },
+      "pool": [
+        {
+          "species": "abyss-pool",
+          "weight": 1
+        },
+        {
+          "species": "shade-hand",
+          "weight": 1
+        },
+        {
+          "species": "echo-terror",
+          "weight": 1
+        },
+        {
+          "species": "drifting-eye",
+          "weight": 1
+        },
+        {
+          "species": "cursed-debris",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "normal",
+      "stats": "normal",
+      "count": {
+        "min": 1,
+        "max": 4
+      },
+      "pool": [
+        {
+          "species": "lost-scout",
+          "weight": 1
+        },
+        {
+          "species": "void-stalker",
+          "weight": 1
+        },
+        {
+          "species": "nightmare-form",
+          "weight": 1
+        },
+        {
+          "species": "screaming-wall",
+          "weight": 1
+        },
+        {
+          "species": "broken-ward",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "hard",
+      "stats": "hard",
+      "count": {
+        "min": 1,
+        "max": 4
+      },
+      "pool": [
+        {
+          "species": "abyss-colossus",
+          "weight": 1
+        },
+        {
+          "species": "untouchable",
+          "weight": 1
+        },
+        {
+          "species": "wailing-abyss",
+          "weight": 1
+        },
+        {
+          "species": "first-nightmare",
+          "weight": 1
+        },
+        {
+          "species": "formless-lord",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "recordEcho",
+      "stats": "archive",
+      "count": {
+        "min": 1,
+        "max": 2
+      },
+      "pool": [
+        {
+          "species": "ink-moth",
+          "weight": 1
+        },
+        {
+          "species": "paper-ward",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
