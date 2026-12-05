@@ -5,6 +5,7 @@ internal static class SeasonConsole
     public static string CheckpointSummary(SeasonJourney journey) 
     {
         var (state, book) = Current(journey);
+        if (MainEnding.For(state) is {} ending) return $"본편 결말 〈{ending.Title}〉을 기록했다.";
         if (state.Node == book.End) return $"제{book.Number}장 〈{book.Title}〉을 마쳤다.";
         return $"제{book.Number}장 〈{book.Title}〉 · {book.Nodes[state.Node].Title}에서 기록을 남겼다.";
     }
@@ -13,6 +14,7 @@ internal static class SeasonConsole
     {
         if (previousStep != 4) return "길잡이에게 전달 범위를 확인하면 후방 진료소로 간다.";
         var (state, book) = Current(journey);
+        if (MainEnding.For(state) is {} ending) return $"본편 완료 · 〈{ending.Title}〉. 주민 부탁과 지난 기록을 돌아볼 수 있다.";
         return $"[제{book.Number}장 · {book.Title}] {book.Nodes[state.Node].Goal}";
     }
 
@@ -23,7 +25,7 @@ internal static class SeasonConsole
         return (state, books[state.Chapter]);
     }
 
-    private static void Speak(SeasonLine[] lines, string prefix, Dictionary<string,string> context, Action<string,string> speak)
+    internal static void Speak(SeasonLine[] lines, string prefix, Dictionary<string,string> context, Action<string,string> speak)
     {
         using var passage = Dialogue.BeginPassage();
         for (int i = 0; i < lines.Length; i++)
@@ -50,12 +52,14 @@ internal static class SeasonConsole
             return;
         }
         string consent = previous.GuideConsent;
+        bool showNewEnding = false;
         while (true)
         {
             var (state, book) = Current(journey);
             var node = book.Nodes[state.Node];
             var context = SeasonJourney.Context(state, consent, recipient.Value, verdict);
             string key = $"season.{book.Number}.{state.Node}";
+            var ending = MainEnding.For(state);
             var view = FieldPresentation.Resolve(book.Number, state.Node, context);
             Console.WriteLine($"\n[제{book.Number}장 · {book.Title}] {node.Title}");
             if (view != null)
@@ -65,7 +69,13 @@ internal static class SeasonConsole
                     Console.WriteLine("함께 있는 주민 · " + string.Join(" / ", view.Portraits.Select(a => a.Label)));
                 Console.WriteLine($"지금 할 일 · {node.Goal}");
             }
-            Speak(node.Lines, key, context, speak);
+            if (ending == null)
+                Speak(node.Lines, key, context, speak);
+            else if (showNewEnding)
+            {
+                MainEnding.Show(state, context, speak);
+                showNewEnding = false;
+            }
             var choices = node.Choices.Where(c => c.Matches(context)).ToArray();
             var nextBook = journey.NextBook;
             void ShowChoices(bool showGoal = true)
@@ -78,6 +88,7 @@ internal static class SeasonConsole
                     Console.WriteLine($"{i + 1}. {choice.Label}{ending}");
                 }
                 if (nextBook != null) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}");
+                if (ending != null) Console.WriteLine($"E. 결말과 크레디트 다시 보기 · {ending.Title}");
                 Console.WriteLine(book.Notes.Length > 0
                     ? "J. 행선지표와 도구 주머니 펼치기   V 번호. 선택 미리보기"
                     : "V 번호. 선택 미리보기");
@@ -93,6 +104,12 @@ internal static class SeasonConsole
                 string? input = Screen.ReadChoice();
                 if (input == null || input.Trim() == "0") return;
                 input = input.Trim();
+                if (ending != null && input.Equals("e", StringComparison.OrdinalIgnoreCase))
+                {
+                    MainEnding.Show(state, context, speak);
+                    ShowChoices();
+                    continue;
+                }
                 if (input.StartsWith("v", StringComparison.OrdinalIgnoreCase))
                 {
                     if (!int.TryParse(input.AsSpan(1).Trim(), out int index) || index < 1 ||
@@ -156,6 +173,7 @@ internal static class SeasonConsole
                 Console.WriteLine("선택을 저장하지 못했습니다. 현재 현장에서 다시 선택하세요.");
                 continue;
             }
+            showNewEnding = ending == null && MainEnding.For(updated) != null;
             Speak(choice.Result, $"{key}.{choice.Id}", SeasonJourney.Context(updated, consent, recipient.Value, verdict), speak);
         }
     }

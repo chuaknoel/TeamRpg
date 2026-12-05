@@ -56,3 +56,18 @@ jobs:
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           python tests/lantern/field_card.py $publish "$env:RUNNER_TEMP/lantern-token/chapter17.json"
+      - name: 20장 등 인계 세 갈래에서 26장 결말 및 재접속 검사
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          python tests/finale/continuity.py "$publish/Content"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/finale/field_card.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($policy in 'pier','raft','pass') {
+            $proof = Join-Path $env:RUNNER_TEMP "finale-$policy"
+            python tests/finale/campaign.py "$publish/TeamRpg.exe" $proof $policy
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }

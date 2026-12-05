@@ -1,0 +1,33 @@
+{
+  "chapter": 22,
+  "default": {
+    "background": "kitchen",
+    "portraits": [],
+    "ambience": "ladle"
+  },
+  "nodes": {
+    "pot": {
+      "background": "kitchen",
+      "portraits": [
+        "dano"
+      ],
+      "ambience": "ladle"
+    },
+    "step": {
+      "background": "rounds",
+      "portraits": [
+        "seorim"
+      ],
+      "ambience": "bowl-clink"
+    },
+    "basket": {
+      "background": "basket",
+      "portraits": [
+        "dano",
+        "seorim"
+      ],
+      "ambience": "ladle"
+    }
+  },
+  "signals": []
+}

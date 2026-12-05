@@ -78,11 +78,15 @@
   },
   "neuti": {
     "kind": "portrait",
-    "label": "느티 · 물안개 관측원"
+    "label": "느티 · 물안개 관측원",
+    "file": "portraits/neuti.webp",
+    "description": "잿빛 옷에 밧줄을 어깨에 걸친 느티가 안개 낀 나루 너머를 바라본다."
   },
   "chaerok": {
     "kind": "portrait",
-    "label": "채록 · 뗏목 조립공"
+    "label": "채록 · 뗏목 조립공",
+    "file": "portraits/chaerok.webp",
+    "description": "갈색 작업 조끼를 입은 채록이 뗏목의 나무 기둥 곁에서 웃는다."
   },
   "iseul": {
     "kind": "portrait",
@@ -103,5 +107,163 @@
   "oars": {
     "kind": "ambience",
     "label": "안개 속 노 젓는 소리"
+  },
+  "gyeori": {
+    "kind": "portrait",
+    "label": "겨리 · 도기 수리공",
+    "file": "portraits/gyeori.webp",
+    "description": "안경을 쓴 겨리가 황토빛 소매를 걷고 작은 사발을 두 손으로 받치고 있다."
+  },
+  "mujin": {
+    "kind": "portrait",
+    "label": "무진 · 진료소 그릇 회수인"
+  },
+  "dano": {
+    "kind": "portrait",
+    "label": "단오 · 죽 끓이는 돌봄꾼"
+  },
+  "seorim": {
+    "kind": "portrait",
+    "label": "서림 · 도보 배달꾼"
+  },
+  "idam": {
+    "kind": "portrait",
+    "label": "이담 · 봉투 가게 주인"
+  },
+  "boeuni": {
+    "kind": "portrait",
+    "label": "보늬 · 회수함 목수"
+  },
+  "solmi": {
+    "kind": "portrait",
+    "label": "솔미 · 유품 보자기 수선공"
+  },
+  "gyuseon": {
+    "kind": "portrait",
+    "label": "규선 · 인수대 일꾼"
+  },
+  "nurim": {
+    "kind": "portrait",
+    "label": "누림 · 장부 제본공"
+  },
+  "eungyeol": {
+    "kind": "portrait",
+    "label": "은결 · 야간 배달 서기"
+  },
+  "maru": {
+    "kind": "portrait",
+    "label": "마루 · 여관 문고리 수리공"
+  },
+  "choa": {
+    "kind": "portrait",
+    "label": "초아 · 나루 읽기방지기"
+  },
+  "landing-water": {
+    "kind": "ambience",
+    "label": "나루의 잔물",
+    "description": "나루 밑에서 잔물이 찰랑이고, 작은 물방울 소리가 사이사이 떨어진다.",
+    "file": "ambience/landing-water.wav"
+  },
+  "raft-timber": {
+    "kind": "ambience",
+    "label": "뗏목 이음매",
+    "description": "낮은 물소리 위로 널과 이음매가 번갈아 둔하게 울린다.",
+    "file": "ambience/raft-timber.wav"
+  },
+  "relay-bell": {
+    "kind": "ambience",
+    "label": "교대 인계종",
+    "description": "물결 위로 높이가 다른 작은 종이 차례로 울려, 불을 건네는 두 자리를 잇는다.",
+    "file": "ambience/relay-bell.wav"
+  },
+  "bowl": {
+    "kind": "background",
+    "label": "돌봄 사발을 건네는 자리"
+  },
+  "sling": {
+    "kind": "background",
+    "label": "사발 멜빵 시험대"
+  },
+  "inn-table": {
+    "kind": "background",
+    "label": "여관의 낮은 식탁"
+  },
+  "clinic": {
+    "kind": "background",
+    "label": "진료소의 낮은 상"
+  },
+  "rounds": {
+    "kind": "background",
+    "label": "사발 배달길"
+  },
+  "kitchen": {
+    "kind": "background",
+    "label": "여관 주방의 솥 곁"
+  },
+  "basket": {
+    "kind": "background",
+    "label": "반 몫을 담는 찬합"
+  },
+  "envelopes": {
+    "kind": "background",
+    "label": "봉투 가게"
+  },
+  "return-box": {
+    "kind": "background",
+    "label": "회수함 앞"
+  },
+  "counter": {
+    "kind": "background",
+    "label": "보따리 인수대"
+  },
+  "wrap": {
+    "kind": "background",
+    "label": "보자기 바느질 자리"
+  },
+  "copies": {
+    "kind": "background",
+    "label": "정정 사본을 접는 자리"
+  },
+  "board": {
+    "kind": "background",
+    "label": "정착지 게시판"
+  },
+  "archive": {
+    "kind": "background",
+    "label": "정정 기록을 읽는 서고"
+  },
+  "ferry-room": {
+    "kind": "background",
+    "label": "읽기방으로 향하는 첫 배"
+  },
+  "bowl-clink": {
+    "kind": "ambience",
+    "label": "사발 받침",
+    "description": "사발의 세 발이 상에 닿으며 짧게 달각거린다."
+  },
+  "ladle": {
+    "kind": "ambience",
+    "label": "반 국자",
+    "description": "국자가 솥 가장자리에 닿고 그릇 뚜껑이 덮인다."
+  },
+  "envelope-fold": {
+    "kind": "ambience",
+    "label": "접는 종이",
+    "description": "봉투의 점선을 따라 종이가 작게 바스락거린다."
+  },
+  "binding": {
+    "kind": "ambience",
+    "label": "천 손잡이",
+    "description": "보자기 천이 손바닥을 스치고 짝패의 톱니가 맞물린다."
+  },
+  "copy-fold": {
+    "kind": "ambience",
+    "label": "사본의 접힌 면",
+    "description": "사본이 접혔다가 천 조각이 펴지며 두 면이 함께 열린다."
+  },
+  "tableware": {
+    "kind": "ambience",
+    "label": "여관 식탁",
+    "description": "식탁 위에 그릇을 내려놓고 물잔을 조심스레 민다."
   }
 }

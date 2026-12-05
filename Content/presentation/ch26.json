@@ -1,0 +1,55 @@
+{
+  "chapter": 26,
+  "default": {
+    "background": "inn-table",
+    "portraits": [],
+    "ambience": "tableware"
+  },
+  "nodes": {
+    "sheet": {
+      "background": "board",
+      "portraits": [
+        "choa"
+      ],
+      "ambience": "copy-fold"
+    }
+  },
+  "signals": [],
+  "variants": [
+    {
+      "node": "done",
+      "when": {
+        "c26.legacy": "table"
+      },
+      "set": {
+        "background": "inn-table",
+        "portraits": [],
+        "ambience": "tableware"
+      }
+    },
+    {
+      "node": "done",
+      "when": {
+        "c26.legacy": "archive"
+      },
+      "set": {
+        "background": "archive",
+        "portraits": [],
+        "ambience": "copy-fold"
+      }
+    },
+    {
+      "node": "done",
+      "when": {
+        "c26.legacy": "ferry"
+      },
+      "set": {
+        "background": "ferry-room",
+        "portraits": [
+          "choa"
+        ],
+        "ambience": "landing-water"
+      }
+    }
+  ]
+}

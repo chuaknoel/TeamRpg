@@ -150,6 +150,7 @@ internal static class ResidentRequests
 
     internal static void OpenBoard(int completed, IReadOnlyDictionary<string,string> facts, RequestJournal journal, Func<bool> save)
     {
+        string filter = "";
         while (true)
         {
             Console.WriteLine("\n[현장 주민 부탁]");
@@ -161,9 +162,21 @@ internal static class ResidentRequests
             {
                 null => "[새 부탁] ", "accepted" => "[도움 구하기] ", _ => "[전달할 일] "
             }) + e.Quest.Title + " · " + TownVoices.NameOf(e.Quest.Issuer)).ToArray();
+            var visible = Enumerable.Range(0, entries.Length).Where(i => labels[i].Contains(filter, StringComparison.OrdinalIgnoreCase)
+                || entries[i].Quest.Routes.Any(r => TownVoices.NameOf(r.Helper).Contains(filter, StringComparison.OrdinalIgnoreCase))).ToArray();
             if (entries.Length == 0) Console.WriteLine("지금 맡거나 이어 갈 부탁이 없다.");
-            int selected = Choose(labels, "원래 현장으로");
-            if (selected < 0) return;
+            else if (visible.Length == 0) Console.WriteLine("일치하는 부탁이 없습니다.");
+            foreach (int i in visible) Console.WriteLine($"{i + 1}. {labels[i]}");
+            Console.WriteLine("F 검색어. 제목·주민으로 찾기   L. 전체 목록");
+            Console.WriteLine("0. 원래 현장으로");
+            Console.Write("선택: ");
+            string? input = Screen.ReadChoice()?.Trim();
+            if (input == null || input == "0") return;
+            if (string.Equals(input, "L", StringComparison.OrdinalIgnoreCase)) { filter = ""; continue; }
+            if (input.StartsWith("F ", StringComparison.OrdinalIgnoreCase)) { filter = input[2..].Trim(); continue; }
+            if (!int.TryParse(input, out int number) || !visible.Contains(number - 1))
+            { Console.WriteLine("화면에 표시된 번호를 입력하세요."); continue; }
+            int selected = number - 1;
             var q = entries[selected].Quest;
             while (journal.Stage(q.Id)?.StartsWith("done:", StringComparison.Ordinal) != true)
                 if (!Act(q, null, journal, save)) return;

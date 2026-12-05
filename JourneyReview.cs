@@ -72,6 +72,8 @@ internal static class JourneyReview
             for (int i = 0; i < entry.Details.Length; i++)
                 if (entry.Details[i].Matches(facts))
                     Dialogue.Show($"recap.{number}.{i}", entry.Details[i].Text);
+            if (season.State?.Chapter == number && MainEnding.For(season.State) is {} ending)
+                Console.WriteLine($"기록한 결말 · 〈{ending.Title}〉\n{ending.Recap}");
         }
     }
 }
