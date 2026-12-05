@@ -10,6 +10,7 @@ namespace TeamRpg
 
     public class Battle
     {
+        private enum TurnResult { Acted, Responded, Reselect }
         private readonly Player player = Game.Instance.player;
         internal string? LastSummary { get; private set; }
 
@@ -31,7 +32,7 @@ namespace TeamRpg
             if (PlaySettings.Current.CompactBattles && !compact)
                 Console.WriteLine("처음 보는 적 또는 예고 · 상세 전투로 진행합니다.");
 
-            //플레이어 혹은 몬스터의 체력이 없어질 때 까지 진행됨
+            int selectedIndex = 0;
             while (player.Health > 0 && !monsters.All(monster => monster.Health <= 0))
             {
                 if (forecast != null)
@@ -40,19 +41,10 @@ namespace TeamRpg
                     compact &= Dialogue.HasEncounter(phaseKey);
                     knownKeys.Add(phaseKey);
                 }
-                //선택된 몬스터 인덱스
-                int selectedIndex = 0;
                 ConsoleKey key;
-
-                // 첫 번째 살아있는 몬스터 인덱스 설정
-                for (int i = 0; i < monsters.Count; i++)
-                {
-                    if (monsters[i].Health > 0)
-                    {
-                        selectedIndex = i;
-                        break;
-                    }
-                }
+                if (monsters[selectedIndex].Health <= 0)
+                    selectedIndex = monsters.FindIndex(m => m.Health > 0);
+                bool singleTarget = monsters.Count(m => m.Health > 0) == 1;
                 do
                 {
                     if (!compact) Screen.Clear();
@@ -61,8 +53,8 @@ namespace TeamRpg
                         Console.WriteLine(preview.Text);
                         Console.WriteLine($"미리 본 반격 · {forecast.Tell} (위력 {forecast.Power})");
                     }
-                    bool singleTarget = compact && monsters.Count(m => m.Health > 0) == 1;
-                    Console.WriteLine(singleTarget ? "[간결 전투] 남은 대상 한 마리" : "공격할 몬스터를 선택하세요 (↑ ↓, 엔터):\n");
+                    if (compact && singleTarget) Console.Write("[간결 전투] ");
+                    Console.WriteLine(singleTarget ? "남은 대상 한 마리 · 행동을 고르세요." : "공격할 몬스터를 선택하세요 (↑ ↓, 엔터):\n");
                     
                     for (int i = 0; i < monsters.Count; i++)
                     {
@@ -127,7 +119,7 @@ namespace TeamRpg
 
                 // 선택된 몬스터
                 Monster target = monsters[selectedIndex];
-                Console.WriteLine($"\n{target.Name}을(를) 공격합니다!\n");
+                Console.WriteLine($"\n선택한 대상 · {target.Name}\n");
 
                 Console.WriteLine($"{player.Name}의 체력: {player.Health}, {target.Name}의 체력: {target.Health}\n");
 
@@ -136,7 +128,9 @@ namespace TeamRpg
                     Console.WriteLine("동료·특기 효과 · 이번 반격 피해 0");
                 else if (forecast?.FirstSupport("reduce", facts) is { } aid)
                     Console.WriteLine($"동료 효과 · 이번 반격 위력 -{aid.Reduction}");
-                bool responded = PlayerTurn(target, forecast, sheltered);
+                TurnResult result = PlayerTurn(target, forecast, sheltered, !singleTarget);
+                if (result == TurnResult.Reselect) continue;
+                selectedIndex = 0;
                 if (target.Health <= 0)
                 {
                     Screen.ForegroundColor = ConsoleColor.Red;
@@ -149,7 +143,7 @@ namespace TeamRpg
                     if (forecast == null) EnemyTurn(monsters, compact);
                     else
                     {
-                        forecast.Resolve(player, responded, facts);
+                        forecast.Resolve(player, result == TurnResult.Responded, facts);
                         if (!compact && player.IsAlive()) Game.Instance.WaitForKeyPress();
                     }
                 }
@@ -215,7 +209,7 @@ namespace TeamRpg
             };
         }
 
-        private bool PlayerTurn(Monster target, EncounterCatalog.Forecast? forecast, bool sheltered)
+        private TurnResult PlayerTurn(Monster target, EncounterCatalog.Forecast? forecast, bool sheltered, bool canReselect)
         {
             if (forecast != null)
             {
@@ -225,25 +219,29 @@ namespace TeamRpg
             while (true)
             {
                 Console.WriteLine("1. 공격");
-                Console.WriteLine("2. 스킬");
+                var skill = player.SpecialSkill;
+                Console.WriteLine($"2. 스킬 · {skill.Name} (필요 MP {skill.ManaCost} / 보유 {player.Mana})");
                 Console.WriteLine("3. 특수행동");
                 if (forecast != null) Console.WriteLine($"4. 현장 대응 · {forecast.Response}");
-                switch (Screen.ReadChoice() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
+                if (canReselect) Console.WriteLine("0 / Esc. 대상 다시 선택");
+                switch (Screen.ReadChoice(escapeAsBack: canReselect) ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
                 {
                     case "1":
                         if (TryPlayerAction(target, BattleAction.Attack))
-                            return false;
+                            return TurnResult.Acted;
                         break;
                     case "2":
                         if (TryPlayerAction(target, BattleAction.Skill))
-                            return false;
+                            return TurnResult.Acted;
                         break;
                     case "3":
                         if (UseSpecialAction(target))
-                            return false;
+                            return TurnResult.Acted;
                         break;
                     case "4" when forecast != null:
-                        return true;
+                        return TurnResult.Responded;
+                    case "0" when canReselect:
+                        return TurnResult.Reselect;
                     default:
                         Console.WriteLine("잘못된 선택입니다.");
                         break;
@@ -256,8 +254,8 @@ namespace TeamRpg
             Console.WriteLine("===== 특수행동 =====");
             Console.WriteLine($"1. 엘릭서 사용 [HP 회복] - 남은 개수: {player.GetPotionCount("HP")}");
             Console.WriteLine($"2. 무미야 사용 [MP 회복] - 남은 개수: {player.GetPotionCount("MP")}");
-            Console.WriteLine("0. 돌아가기");
-            switch (Screen.ReadChoice() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
+            Console.WriteLine("0. 돌아가기 (Esc)");
+            switch (Screen.ReadChoice(escapeAsBack: true) ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
             {
                 case "1": return TryPlayerAction(target, BattleAction.HealthPotion);
                 case "2": return TryPlayerAction(target, BattleAction.ManaPotion);
