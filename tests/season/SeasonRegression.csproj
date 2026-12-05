@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="paths/*.json" CopyToOutputDirectory="Always" />
     <Reference Include="TeamRpg"><HintPath>$(GamePublishDir)/TeamRpg.dll</HintPath></Reference>
     <None Include="$(GamePublishDir)/Content/**/*.json" Link="Content/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
   </ItemGroup>
