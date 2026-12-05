@@ -1,7 +1,8 @@
 {
   "workshop": {
     "kind": "background",
-    "label": "강 건너 물레방"
+    "label": "강 건너 물레방",
+    "file": "spinning-workshop.png"
   },
   "west": {
     "kind": "background",
