@@ -36,13 +36,25 @@ internal sealed record SeasonBook(int Number, string Title, string Start, string
 
 internal static class SeasonCatalog
 {
-    private static readonly Lazy<IReadOnlyDictionary<int,SeasonBook>> Books = new(Read);
-    public static IReadOnlyDictionary<int,SeasonBook> Load() => Books.Value;
+    private sealed record Fact(int Chapter, HashSet<string> Values);
+    private sealed record Definitions(IReadOnlyDictionary<int,SeasonBook> Books, Dictionary<string,Fact> Facts);
+    private static readonly Lazy<Definitions> definitions = new(Read);
+    public static IReadOnlyDictionary<int,SeasonBook> Load() => definitions.Value.Books;
 
-    private static IReadOnlyDictionary<int,SeasonBook> Read()
+    internal static bool AcceptsFacts(SeasonState state)
+    {
+        var index = definitions.Value.Facts;
+        foreach (var (key, value) in state.Facts)
+            if (!index.TryGetValue(key, out var fact) || fact.Chapter > state.Chapter || !fact.Values.Contains(value))
+                return false;
+        return true;
+    }
+
+    private static Definitions Read()
     {
         var books = new SortedDictionary<int,SeasonBook>();
-        string directory = Path.Combine(AppContext.BaseDirectory, "Content", "season");
+        var facts = new Dictionary<string,Fact>(StringComparer.Ordinal);
+        string directory = GameContentPath.For("season");
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         foreach (var file in Directory.GetFiles(directory, "ch*.ko.json").Order())
         {
@@ -59,11 +71,13 @@ internal static class SeasonCatalog
                         p.Value == null || p.Value.Length == 0 || p.Value.Any(string.IsNullOrWhiteSpace) ||
                         p.Value.Distinct().Count() != p.Value.Length))
                     throw new InvalidDataException("장 번호·시작·종결 현장·기록 정의를 확인하세요.");
+                foreach (var (key, values) in book.Facts)
+                    facts.Add(key, new Fact(book.Number, values.ToHashSet(StringComparer.Ordinal)));
                 if (book.CompletionFacts == null || book.CompletionFacts.Any(key => !book.Facts.ContainsKey(key)))
                     throw new InvalidDataException("종결에 필요한 기록 키를 확인하세요.");
                 if (book.Notes == null || book.Notes.Any(l => string.IsNullOrWhiteSpace(l?.Text) ||
-                    l.When == null || l.Unless == null || l.When.Any(p => !Known(books,p.Key,p.Value,false)) ||
-                    l.Unless.Any(p => !Known(books,p.Key,p.Value,true))))
+                    l.When == null || l.Unless == null || l.When.Any(p => !Known(facts,p.Key,p.Value,false)) ||
+                    l.Unless.Any(p => !Known(facts,p.Key,p.Value,true))))
                     throw new InvalidDataException("현장 수첩의 본문 또는 표시 조건을 확인하세요.");
                 foreach (var (id, node) in book.Nodes)
                 {
@@ -82,8 +96,8 @@ internal static class SeasonCatalog
                         .Concat(node.Choices.SelectMany(c => c.Result)))
                     {
                         if (rule.When == null || rule.Unless == null ||
-                            rule.When.Any(p => !Known(books, p.Key, p.Value, false)) ||
-                            rule.Unless.Any(p => !Known(books, p.Key, p.Value, true)))
+                            rule.When.Any(p => !Known(facts, p.Key, p.Value, false)) ||
+                            rule.Unless.Any(p => !Known(facts, p.Key, p.Value, true)))
                             throw new InvalidDataException($"{id} · 조건의 기록 키나 값이 정의되지 않았습니다.");
                     }
                 }
@@ -95,19 +109,19 @@ internal static class SeasonCatalog
         }
         if (books.Count == 0 || !books.Keys.SequenceEqual(Enumerable.Range(4, books.Count)))
             throw new InvalidDataException("4장부터 이어지는 콘텐츠 파일을 확인하세요.");
-        return books;
+        return new Definitions(books, facts);
     }
 
-    private static bool Known(SortedDictionary<int,SeasonBook> books, string key, string value, bool allowAny)
+    private static bool Known(Dictionary<string,Fact> facts, string key, string value, bool allowAny)
     {
-        string[]? values = key switch
+        bool wildcard = allowAny && value == "*";
+        return key switch
         {
-            "guide" => ["public", "private", "family"],
-            "first" => ["crown", "family"],
-            "verdict" => ["public", "sealed"],
-            _ => books.Values.Select(b => b.Facts.GetValueOrDefault(key)).FirstOrDefault(v => v != null)
+            "guide" => wildcard || value is "public" or "private" or "family",
+            "first" => wildcard || value is "crown" or "family",
+            "verdict" => wildcard || value is "public" or "sealed",
+            _ => facts.TryGetValue(key, out var definition) && (wildcard || definition.Values.Contains(value))
         };
-        return values != null && (values.Contains(value) || allowAny && value == "*");
     }
 
     private static void RejectDuplicateKeys(JsonElement element)

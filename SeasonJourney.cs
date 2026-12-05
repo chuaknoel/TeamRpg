@@ -58,9 +58,7 @@ public sealed class SeasonJourney
         var chapters = SeasonCatalog.Load();
         if (previousChapterStep != 4 || string.IsNullOrEmpty(consent) || state.Facts == null ||
             string.IsNullOrEmpty(state.Node) || !chapters.TryGetValue(state.Chapter, out var chapter) ||
-            !chapter.Nodes.ContainsKey(state.Node) || state.Facts.Any(pair =>
-                !chapters.Values.Where(c => c.Number <= state.Chapter).Any(c =>
-                    c.Facts.TryGetValue(pair.Key, out var values) && values.Contains(pair.Value))))
+            !chapter.Nodes.ContainsKey(state.Node) || !SeasonCatalog.AcceptsFacts(state))
             throw new InvalidDataException("후속 장의 현장 또는 조사 기록이 올바르지 않습니다.");
         for (int i = 4; i <= state.Chapter; i++)
         {
