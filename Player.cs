@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -46,10 +46,8 @@ namespace TeamRpg
             this.name = name;
 
             // 직업을 설정하고 유효한지 확인합니다.
-            if (announce)
-                SetJob(job);
-            else
-                this.job = job;
+            if (!SetJob(job))
+                throw new ArgumentException("지원하지 않는 직업입니다.", nameof(job));
 
             // 직업에 맞는 초기 능력치를 설정합니다.
             InitializeStats();
@@ -80,20 +78,9 @@ namespace TeamRpg
         // 유효하지 않으면 다시 입력받도록 false를 반환합니다.
         public bool SetJob(string job)
         {
-            // 입력된 직업이 유효한지 확인 (전사, 궁수, 도적만 가능)
-            if (job == "검투사" || job == "수렵꾼" || job == "암살자")
-            {
-                this.job = job;
-                return true; // 유효한 직업
-            }
-            else
-            {
-                // 잘못된 직업 입력 시 "육군 이등별" 직업으로 설정
-                Console.WriteLine("잘못된 직업입니다. 하지만...");
-                Console.WriteLine("축하합니다! 당신은 '육군 이등별'로 특별 징집되었습니다!");
-                this.job = "육군 이등별";
-                return true; // 육군 이등별로 설정되었으므로 true 반환
-            }
+            if (job is not ("검투사" or "수렵꾼" or "암살자" or "육군 이등별")) return false;
+            this.job = job;
+            return true;
         }
 
         // ============== 직업별 초기 능력치 설정 메서드 ==============

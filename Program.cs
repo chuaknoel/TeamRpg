@@ -19,6 +19,8 @@ internal static class Program
             Console.Title = "Into the Abyss";
             FastText = args.Contains("--fast", StringComparer.OrdinalIgnoreCase);
             Music.Muted = args.Contains("--mute", StringComparer.OrdinalIgnoreCase);
+            Dialogue.Validate();
+            SeasonCatalog.Load();
             Game.Instance.Start();
             return 0;
         }

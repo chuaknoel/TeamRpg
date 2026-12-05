@@ -1,0 +1,117 @@
+using System.Text.Json;
+
+namespace TeamRpg;
+
+internal abstract class SeasonCondition
+{
+    public Dictionary<string,string> When { get; init; } = new();
+    public Dictionary<string,string> Unless { get; init; } = new();
+    internal bool Matches(IReadOnlyDictionary<string,string> facts) =>
+        When.All(p => facts.TryGetValue(p.Key, out var v) && v == p.Value) &&
+        !Unless.Any(p => facts.TryGetValue(p.Key, out var v) && (v == p.Value || p.Value == "*"));
+}
+
+internal sealed class SeasonLine : SeasonCondition
+{
+    public required string Text { get; init; }
+}
+
+internal sealed class SeasonChoice : SeasonCondition
+{
+    public required string Id { get; init; }
+    public required string Label { get; init; }
+    public required string To { get; init; }
+    public Dictionary<string,string> Set { get; init; } = new();
+    public string? Battle { get; init; }
+    public SeasonLine[] Result { get; init; } = [];
+}
+
+internal sealed record SeasonNode(string Title, string Goal, SeasonLine[] Lines, SeasonChoice[] Choices);
+internal sealed record SeasonBook(int Number, string Title, string Start, string End,
+    Dictionary<string,string[]> Facts, Dictionary<string,SeasonNode> Nodes);
+
+internal static class SeasonCatalog
+{
+    private static readonly Lazy<IReadOnlyDictionary<int,SeasonBook>> Books = new(Read);
+    public static IReadOnlyDictionary<int,SeasonBook> Load() => Books.Value;
+
+    private static IReadOnlyDictionary<int,SeasonBook> Read()
+    {
+        var books = new SortedDictionary<int,SeasonBook>();
+        string directory = Path.Combine(AppContext.BaseDirectory, "Content", "season");
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        foreach (var file in Directory.GetFiles(directory, "ch*.ko.json").Order())
+        {
+            try
+            {
+                using var stream = File.OpenRead(file);
+                using var document = JsonDocument.Parse(stream);
+                RejectDuplicateKeys(document.RootElement);
+                var book = document.RootElement.Deserialize<SeasonBook>(options);
+                if (book == null || string.IsNullOrWhiteSpace(book.Title) || book.Facts == null ||
+                    book.Nodes == null || !book.Nodes.ContainsKey(book.Start) || !book.Nodes.ContainsKey(book.End) ||
+                    !book.Facts.ContainsKey($"c{book.Number}.done") || !books.TryAdd(book.Number, book) ||
+                    book.Facts.Any(p => !p.Key.StartsWith($"c{book.Number}.", StringComparison.Ordinal) ||
+                        p.Value == null || p.Value.Length == 0 || p.Value.Any(string.IsNullOrWhiteSpace) ||
+                        p.Value.Distinct().Count() != p.Value.Length))
+                    throw new InvalidDataException("장 번호·시작·종결 현장·기록 정의를 확인하세요.");
+                foreach (var (id, node) in book.Nodes)
+                {
+                    if (string.IsNullOrWhiteSpace(node?.Title) || string.IsNullOrWhiteSpace(node.Goal) ||
+                        node.Lines == null || node.Choices == null || node.Choices.Any(c => c == null) ||
+                        node.Choices.Select(c => c.Id).Distinct().Count() != node.Choices.Length)
+                        throw new InvalidDataException($"{id} · 장면 또는 선택지 정의가 잘못되었습니다.");
+                    foreach (var choice in node.Choices)
+                        if (string.IsNullOrWhiteSpace(choice.Id) || string.IsNullOrWhiteSpace(choice.Label) ||
+                            !book.Nodes.ContainsKey(choice.To) || choice.Result == null || choice.Set == null ||
+                            choice.Set.Any(p => !book.Facts.TryGetValue(p.Key, out var values) || !values.Contains(p.Value)))
+                            throw new InvalidDataException($"{id}/{choice.Id} · 선택 목적지 또는 결과 값이 잘못되었습니다.");
+                    if (node.Lines.Concat(node.Choices.SelectMany(c => c.Result)).Any(l => string.IsNullOrWhiteSpace(l?.Text)))
+                        throw new InvalidDataException($"{id} · 본문이 비어 있습니다.");
+                    foreach (var rule in node.Choices.Cast<SeasonCondition>().Concat(node.Lines)
+                        .Concat(node.Choices.SelectMany(c => c.Result)))
+                    {
+                        if (rule.When == null || rule.Unless == null ||
+                            rule.When.Any(p => !Known(books, p.Key, p.Value, false)) ||
+                            rule.Unless.Any(p => !Known(books, p.Key, p.Value, true)))
+                            throw new InvalidDataException($"{id} · 조건의 기록 키나 값이 정의되지 않았습니다.");
+                    }
+                }
+            }
+            catch (Exception e) when (e is JsonException or InvalidDataException or ArgumentException)
+            {
+                throw new InvalidDataException($"{Path.GetFileName(file)} · {e.Message}", e);
+            }
+        }
+        if (books.Count == 0 || !books.Keys.SequenceEqual(Enumerable.Range(4, books.Count)))
+            throw new InvalidDataException("4장부터 이어지는 콘텐츠 파일을 확인하세요.");
+        return books;
+    }
+
+    private static bool Known(SortedDictionary<int,SeasonBook> books, string key, string value, bool allowAny)
+    {
+        string[]? values = key switch
+        {
+            "guide" => ["public", "private", "family"],
+            "first" => ["crown", "family"],
+            "verdict" => ["public", "sealed"],
+            _ => books.Values.Select(b => b.Facts.GetValueOrDefault(key)).FirstOrDefault(v => v != null)
+        };
+        return values != null && (values.Contains(value) || allowAny && value == "*");
+    }
+
+    private static void RejectDuplicateKeys(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var field in element.EnumerateObject())
+            {
+                if (!keys.Add(field.Name)) throw new InvalidDataException($"중복 ID · {field.Name}");
+                RejectDuplicateKeys(field.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var child in element.EnumerateArray()) RejectDuplicateKeys(child);
+    }
+}
