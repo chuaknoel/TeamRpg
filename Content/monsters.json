@@ -83,6 +83,24 @@
     {
       "id": "ferry-eel",
       "name": "갈대장어"
+    },
+    {
+      "id": "rake-foot",
+      "name": "갈퀴발"
+    },
+    {
+      "id": "ripple-newt",
+      "name": "잔물결 도마뱀",
+      "stats": "mill-stream"
+    },
+    {
+      "id": "reed-weevil",
+      "name": "갈대바구미",
+      "stats": "mill-shell"
+    },
+    {
+      "id": "bell-back",
+      "name": "벼락등"
     }
   ],
   "stats": [
@@ -268,6 +286,98 @@
       "gold": {
         "min": 41,
         "max": 69
+      }
+    },
+    {
+      "id": "mill-shelf",
+      "hp": {
+        "min": 29,
+        "max": 37
+      },
+      "mp": {
+        "min": 5,
+        "max": 9
+      },
+      "attack": {
+        "min": 8,
+        "max": 12
+      },
+      "defense": {
+        "min": 2,
+        "max": 5
+      },
+      "gold": {
+        "min": 55,
+        "max": 79
+      }
+    },
+    {
+      "id": "market-boss",
+      "hp": {
+        "min": 56,
+        "max": 61
+      },
+      "mp": {
+        "min": 12,
+        "max": 16
+      },
+      "attack": {
+        "min": 12,
+        "max": 15
+      },
+      "defense": {
+        "min": 4,
+        "max": 6
+      },
+      "gold": {
+        "min": 96,
+        "max": 113
+      }
+    },
+    {
+      "id": "mill-stream",
+      "hp": {
+        "min": 24,
+        "max": 27
+      },
+      "mp": {
+        "min": 15,
+        "max": 20
+      },
+      "attack": {
+        "min": 13,
+        "max": 15
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 50,
+        "max": 76
+      }
+    },
+    {
+      "id": "mill-shell",
+      "hp": {
+        "min": 37,
+        "max": 42
+      },
+      "mp": {
+        "min": 0,
+        "max": 3
+      },
+      "attack": {
+        "min": 6,
+        "max": 10
+      },
+      "defense": {
+        "min": 5,
+        "max": 7
+      },
+      "gold": {
+        "min": 53,
+        "max": 80
       }
     }
   ],
@@ -476,6 +586,116 @@
         },
         "sheltered": "왁스 천 아래 가린 실패에는 빛이 비치지 않는다. 장어가 돌아선다."
       }
+    },
+    {
+      "id": "mill-guard",
+      "stats": "mill-shelf",
+      "count": {
+        "min": 1,
+        "max": 2
+      },
+      "pool": [
+        {
+          "species": "rake-foot",
+          "weight": 1
+        },
+        {
+          "species": "ripple-newt",
+          "weight": 1
+        },
+        {
+          "species": "reed-weevil",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "창고 보가 젖었다. 짐승들이 가장 낮은 선반으로 몰리며 다음 반격을 준비한다.",
+        "response": "빈 선반을 낮추어 짐승을 발판 밖으로 돌린다",
+        "counter": "빈 선반이 기운다. 짐승들은 그 아래로 몰려가 사람을 놓쳤다.",
+        "hit": "낮은 선반과 함께 널빤지가 무너져 정강이를 스쳤다.",
+        "power": 23,
+        "support": "marketTeam"
+      }
+    },
+    {
+      "id": "bell-boss",
+      "stats": "market-boss",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "bell-back",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "새끼 소리에 벼락등의 지느러미가 오른쪽으로 휘었다. 첫 물살이 곧 좌판에 부딪힌다.",
+        "response": "보급통을 낮추고 비어 있는 왼쪽 길로 비킨다",
+        "counter": "보급통이 바닥에 닿자 벼락등은 물살을 거둬들였다. 잠깐 길이 열렸다.",
+        "hit": "좌판 아래로 몰려든 물이 다리를 쳤다.",
+        "power": 30,
+        "support": "marketTeam"
+      }
     }
-  ]
+  ],
+  "support": {
+    "marketTeam": [
+      {
+        "when": {
+          "c6.specialty": "scout"
+        },
+        "effect": "preview",
+        "text": "먼저 살피기 · 물 가장자리의 흔들림에서 첫 공격 방향과 위력을 먼저 읽었다."
+      },
+      {
+        "when": {
+          "c6.role": "observe"
+        },
+        "effect": "preview",
+        "text": "관측 · 난간의 손수건이 먼저 오른다. 상대를 고르기 전에 반격을 읽을 수 있다."
+      },
+      {
+        "when": {
+          "c6.specialty": "guard"
+        },
+        "effect": "shield",
+        "text": "짐 지키기 · 방수천을 둘러친 통이 첫 물살 한 번을 받아냈다."
+      },
+      {
+        "when": {
+          "c6.companion": "quarry",
+          "c6.role": "cover"
+        },
+        "effect": "shield",
+        "text": "엄호 · 벼리가 어깨로 궤를 받쳐 첫 물살이 옆 홈으로 흐른다."
+      },
+      {
+        "when": {
+          "c6.companion": "porter",
+          "c6.role": "lure"
+        },
+        "effect": "reduce",
+        "reduction": 11,
+        "text": "유인 · 해란이 반대편의 빈 수레를 구른다. 물살이 갈라져 반격 위력이 11 줄었다."
+      },
+      {
+        "when": {
+          "c6.companion": "quarry"
+        },
+        "effect": "reduce",
+        "reduction": 5,
+        "text": "벼리가 먼저 떠내려오는 널빤지를 밀었다. 반격 위력이 5 줄었다."
+      },
+      {
+        "when": {
+          "c6.companion": "porter"
+        },
+        "effect": "reduce",
+        "reduction": 3,
+        "text": "해란이 손수레로 돌아설 자리를 냈다. 반격 위력이 3 줄었다."
+      }
+    ]
+  }
 }
