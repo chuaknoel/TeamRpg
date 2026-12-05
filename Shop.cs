@@ -155,7 +155,6 @@ namespace TeamRpg
                     }
 
                     Music.StopMusic();
-                    Console.ReadKey(); // 임시로 ReadKey 사용
                     break;
                 }
                 else

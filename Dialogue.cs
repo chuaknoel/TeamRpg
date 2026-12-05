@@ -60,6 +60,9 @@ internal static class Dialogue
     internal static string ReadKey(string id, string template, int revision) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{id}\0{revision}\0{template}")));
 
+    internal static bool HasEncounter(string key) => history.Value.Contains(ReadKey("battle", key, 1));
+    internal static void RememberEncounter(string key) => history.Value.Remember(ReadKey("battle", key, 1));
+
     public static void Say(string id, int delay = 30, params object[] args)
     {
         var template = Text(id);

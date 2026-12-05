@@ -43,6 +43,8 @@ namespace TeamRpg
         private readonly ChapterThreeProgress chapterThree = new();
         private SeasonJourney season = new();
         private string? saveWarning;
+        private Action? nextField;
+        private Action? retryField;
 
         private Random random;       // 랜덤 요소를 위한 난수 생성기
 
@@ -120,18 +122,6 @@ namespace TeamRpg
             Console.WriteLine("\n정체를 알 수 없는 심연의 던전에 오신 것을 환영합니다!");
             Console.WriteLine("던전을 탐험하고, 미스테리한 사건에 직면하며 엔딩에 도달해보세요.");
 
-            // 전체화면 권장 메시지 (경고 형태로 강조)
-            Console.ForegroundColor = ConsoleColor.Red;  // 빨간색으로 설정 (경고색)
-            Console.WriteLine("======================================================");
-            Console.WriteLine("=    !!! 이 게임은 전체화면 플레이를 권장합니다!!!   =");
-            Console.WriteLine("=    전체화면 미 활용시, 스크립트 반복 출력 오류가   =");
-            Console.WriteLine("=       발생하여 게임의 몰입감을 해칠수있습니다.     =");
-            Console.WriteLine("======================================================");
-            Console.ResetColor();  // 색상 초기화
-
-            Console.WriteLine("\n게임을 시작하려면 아무 키나 누르세요...");
-            Console.ReadKey(true);
-            Console.Clear();
         }
 
         // 플레이어 생성 메서드
@@ -348,7 +338,7 @@ namespace TeamRpg
             SaveStore primary = saveStore;
             SaveStore dispatch = registry.DispatchSlot;
             bool signedDispatch = false;
-            while (primary.HasSave || dispatch.HasSave || registry.HasPass)
+            while (true)
             {
                 if (primary.HasSave || dispatch.HasSave)
                     Console.WriteLine(primary.HasSave ? "원정대 기록 · 1. 이어하기   2. 새 게임   0. 종료" :
@@ -389,7 +379,7 @@ namespace TeamRpg
                     InitializeGameObjects(restored);
                     Console.WriteLine(message);
                     Console.WriteLine($"{player.Name} · {player.Job} Lv.{player.Level}의 기록에서 이어갑니다.");
-                    WaitForKeyPress();
+                    nextField = OpenCurrentField;
                     return true;
                 }
                 Console.WriteLine(message);
@@ -414,8 +404,83 @@ namespace TeamRpg
 
         private void OpenExpedition()
         {
+            retryField = OpenExpedition;
             SeasonConsole.Open(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
                 () => SaveSession(out _), FightEncounter, (id, line) => Dialogue.Show(id, line));
+        }
+
+        private string CurrentGoal() => Chapter.Progress.Stage switch
+        {
+            CampaignStage.Available => "상점 연락 창구 · 마지막 점호 의뢰 받기",
+            CampaignStage.Accepted => "여관 · 귀환 장부 확인",
+            CampaignStage.LedgerRead => "쉬운 던전 · 갈고리 표식 조사",
+            CampaignStage.TagFound => "상점 연락 창구 · 관측패를 누구에게 맡길지 정하기",
+            _ when chapterTwo.Step < 4 => NextChapterGoal(),
+            _ when chapterThree.Step < 4 => chapterThree.Step switch
+            {
+                0 => chapterTwo.Verdict == "public" ? "옆길 · 나루의 매듭 찾기" : "수문 · 관리인의 신호 확인",
+                1 => "수로 · 반대편의 새 응답 확인",
+                2 => "수로 · 안쪽 사람들과 빗장 열기",
+                _ => "귀환길 · 길잡이에게 공개할 범위 묻기"
+            },
+            _ => SeasonConsole.Goal(season, chapterThree.Step)
+        };
+
+        private void OpenCurrentField()
+        {
+            Console.WriteLine($"지금 할 일 · {CurrentGoal()}");
+            switch (Chapter.Progress.Stage)
+            {
+                case CampaignStage.Available:
+                case CampaignStage.TagFound:
+                    Chapter.VisitContact();
+                    return;
+                case CampaignStage.Accepted:
+                case CampaignStage.LedgerRead:
+                    bool ledger = Chapter.Progress.Stage == CampaignStage.Accepted;
+                    Console.WriteLine(ledger ? "1. 귀환 장부를 펼친다" : "1. 쉬운 던전 조사를 시작한다");
+                    Console.WriteLine("0. 정착지로 돌아가기");
+                    while (true)
+                    {
+                        Console.Write("선택: ");
+                        string? input = Console.ReadLine();
+                        if (input == null || input == "0") return;
+                        if (input == "1") break;
+                        Console.WriteLine("표시된 번호를 입력하세요.");
+                    }
+                    if (ledger) Chapter.VisitLedger();
+                    else
+                    {
+                        StartBattle(DungeonDifficulty.Easy);
+                        if (player.IsAlive()) Checkpoint();
+                    }
+                    return;
+            }
+            if (chapterTwo.Step < 4) VisitSecondChapter();
+            else if (chapterThree.Step < 4)
+                ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint);
+            else OpenExpedition();
+        }
+
+        private void RecoverAfterDefeat()
+        {
+            Console.WriteLine("전투에서 쓰거나 얻은 물품과 경험치는 마지막 저장 시점으로 돌아갑니다.");
+            while (true)
+            {
+                Console.WriteLine("1. 마지막 안전 기록에서 재도전    2. 같은 기록의 정착지로    0. 종료");
+                string? choice = Console.ReadLine();
+                if (choice == null || choice == "0") { isRunning = false; return; }
+                if (choice is not ("1" or "2")) continue;
+                if (!saveStore.TryLoad(out var restored, out var message) || restored == null)
+                {
+                    Console.WriteLine(message);
+                    continue;
+                }
+                InitializeGameObjects(restored);
+                Console.WriteLine($"마지막으로 확인한 목표 · {CurrentGoal()}");
+                nextField = choice == "1" ? retryField ?? OpenCurrentField : null;
+                return;
+            }
         }
 
         private void VisitSecondChapter()
@@ -454,11 +519,18 @@ namespace TeamRpg
             // 게임 종료 전까지 계속 반복
             while (isRunning)
             {
-                // 메인 메뉴 표시
+                if (nextField is Action field)
+                {
+                    nextField = null;
+                    field();
+                    if (!player.IsAlive()) RecoverAfterDefeat();
+                    continue;
+                }
                 DisplayMainMenu();
 
                 // 사용자 선택에 따라 처리
-                string choice = Console.ReadLine();
+                string? choice = Console.ReadLine();
+                if (choice == null) return;
                 ProcessMainMenuChoice(choice);
                 if (isRunning && player.Health > 0)
                     Checkpoint();
@@ -466,13 +538,7 @@ namespace TeamRpg
                 // 플레이어 사망 시 게임 종료
                 if (player.Health <= 0)
                 {
-                    Console.Clear();
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("게임 오버! 당신은 사망했습니다.");
-                    Console.ResetColor();
-                    Console.WriteLine("\n아무 키나 누르면 게임이 종료됩니다...");
-                    Console.ReadKey(true);
-                    isRunning = false;
+                    RecoverAfterDefeat();
                 }
             }
         }
@@ -582,9 +648,13 @@ namespace TeamRpg
 
             if (saveWarning != null)
                 Console.WriteLine($"[저장 실패] {saveWarning}");
+            if (battle.LastSummary != null)
+                Console.WriteLine($"최근 전투 · {battle.LastSummary}");
             if (chapterThree.Step == 4)
                 Console.WriteLine($"10. 원정 계속 · {SeasonConsole.Goal(season, chapterThree.Step)}");
             Console.WriteLine("11. 등록소 분실물함 살피기");
+            Console.WriteLine($"12. 지금 할 일로 · {CurrentGoal()}");
+            Console.WriteLine("13. 표시 설정");
             Console.Write("\n선택: ");
         }
         private int secretCodeCount = 0;
@@ -623,7 +693,7 @@ namespace TeamRpg
                 return;
             }
 
-            if (choiceNum < 0 || choiceNum > 11)
+            if (choiceNum < 0 || choiceNum > 13)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("잘못된 선택입니다.");
@@ -678,6 +748,8 @@ namespace TeamRpg
                 case 11:
                     OpenDispatchRegistry();
                     break;
+                case 12: OpenCurrentField(); break;
+                case 13: PlaySettings.Open(); break;
                 case 0: // 게임 종료
                     ConfirmExit();
                     break;
@@ -771,6 +843,11 @@ namespace TeamRpg
 
         private void StartBattle(DungeonDifficulty difficulty)
         {
+            retryField = () =>
+            {
+                StartBattle(difficulty);
+                if (player.IsAlive()) Checkpoint();
+            };
             string encounter = difficulty.ToString().ToLowerInvariant();
             if (FightEncounter(encounter) && difficulty == DungeonDifficulty.Easy)
                 Chapter.OnEasyVictory();
