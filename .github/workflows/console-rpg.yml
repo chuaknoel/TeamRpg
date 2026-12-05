@@ -26,6 +26,7 @@ jobs:
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'TeamRpg-Windows.zip'
           ./tools/Publish-Windows.ps1 -Dotnet (Get-Command dotnet).Source -OutputDirectory "$env:RUNNER_TEMP/player" -ZipPath $zip
+          ./tests/launcher-profile.ps1 -Launcher "$env:RUNNER_TEMP/player/Play.bat"
           python tests/player_package.py $zip "$env:RUNNER_TEMP/package-play"
   release:
     runs-on: windows-latest
