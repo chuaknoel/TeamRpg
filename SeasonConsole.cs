@@ -2,6 +2,11 @@ namespace TeamRpg;
 
 internal static class SeasonConsole
 {
+    internal static string RetryLocation(SeasonJourney journey)
+    {
+        var (state, book) = Current(journey);
+        return $"제{book.Number}장 · {book.Nodes[state.Node].Title}";
+    }
     public static string CheckpointSummary(SeasonJourney journey) 
     {
         var (state, book) = Current(journey);
@@ -170,7 +175,7 @@ internal static class SeasonConsole
             var choice = choices[selected - 1];
             if (choice.Battle != null && !battle(choice.Battle))
             {
-                Console.WriteLine("현장을 확보하지 못했다. 다음 원정에서 다시 시도할 수 있다.");
+                Console.WriteLine("현장을 확보하지 못했다.");
                 return;
             }
             var updated = SeasonJourney.Follow(state, choice, consent);
