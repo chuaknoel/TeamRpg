@@ -81,6 +81,10 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tests/firstplay/next_chapter.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/first-next"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/cards.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/card_input.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($policy in 'pier','raft','pass') {
             python tests/firstplay/returning.py "$publish/TeamRpg.exe" "tests/firstplay/fixtures/$policy.json" "$env:RUNNER_TEMP/first-return-$policy"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
