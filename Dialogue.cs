@@ -56,7 +56,7 @@ internal static class Dialogue
 
     private static Script Load()
     {
-        using var file = File.OpenRead(Asset("dialogue.ko.json"));
+        using var file = GameContentPath.Open(Asset("dialogue.ko.json"));
         using var document = JsonDocument.Parse(file);
         foreach (string table in new[] { "lines", "pages" })
         {

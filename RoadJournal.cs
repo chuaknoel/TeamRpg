@@ -19,7 +19,7 @@ internal static class RoadCatalog
 
     private static Dictionary<string,RoadScene> Load()
     {
-        using var stream = File.OpenRead(Dialogue.Asset("road-meetings.ko.json"));
+        using var stream = GameContentPath.Open(Dialogue.Asset("road-meetings.ko.json"));
         var rows = JsonSerializer.Deserialize<RoadScene[]>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         var result = new Dictionary<string,RoadScene>(StringComparer.Ordinal);
         if (rows is not { Length: > 0 }) throw new InvalidDataException("길에서 만날 일이 없습니다.");

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Obfuscator>
+  <Var name="InPath" value="input" />
+  <Var name="OutPath" value="protected" />
+  <Var name="KeepPublicApi" value="true" />
+  <Var name="HidePrivateApi" value="true" />
+  <Var name="HideStrings" value="true" />
+  <Var name="RenameProperties" value="false" />
+  <Var name="RenameFields" value="false" />
+  <Var name="RenameEvents" value="false" />
+  <Var name="RegenerateDebugInfo" value="false" />
+  <AssemblySearchPath path="runtime" />
+  <Module file="$(InPath)/TeamRpg.dll">
+    <!-- JSON 레코드는 생성자의 매개변수 이름을 속성과 대응한다. -->
+    <SkipMethod type="*" name=".ctor" />
+  </Module>
+</Obfuscator>

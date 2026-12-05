@@ -100,7 +100,9 @@ internal static class FieldCard
                 (enter == null ? "" : $"<li class=\"key\">Enter · {E(enter)}</li>") +
                 (back == null ? "" : $"<li value=\"0\">{E(back)}</li>")
         };
-        string template = File.ReadAllText(GameContentPath.For("presentation/field-card.html"));
+        using var source = GameContentPath.Open(GameContentPath.For("presentation/field-card.html"));
+        using var reader = new StreamReader(source);
+        string template = reader.ReadToEnd();
         return Regex.Replace(template, @"\{\{(\w+)\}\}", match => fields[match.Groups[1].Value]);
     }
 }

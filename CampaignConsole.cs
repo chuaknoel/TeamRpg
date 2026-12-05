@@ -10,7 +10,7 @@ internal sealed record CampaignText(string Title, Dictionary<string, CampaignSce
     public static CampaignText Load()
     {
         string path = Dialogue.Asset("campaign.ko.json");
-        using var stream = File.OpenRead(path);
+        using var stream = GameContentPath.Open(path);
         return JsonSerializer.Deserialize<CampaignText>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web))
             ?? throw new InvalidDataException("첫 장 콘텐츠를 읽을 수 없습니다.");
     }

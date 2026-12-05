@@ -13,7 +13,7 @@ internal static class RoadRequests
 
     internal static VillageRequest[] Load(JsonSerializerOptions options)
     {
-        using var stream = File.OpenRead(Dialogue.Asset("road-requests.ko.json"));
+        using var stream = GameContentPath.Open(Dialogue.Asset("road-requests.ko.json"));
         var sheets = JsonSerializer.Deserialize<Sheet[]>(stream, options);
         if (sheets is not { Length: > 0 }) throw new InvalidDataException("길에서 이어지는 주민 부탁이 없습니다.");
         var result = new List<VillageRequest>();

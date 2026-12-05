@@ -16,7 +16,7 @@ internal sealed class FieldCasebook
 
     private static FieldCase[] Load()
     {
-        using var file = File.OpenRead(Dialogue.Asset("fieldCases.ko.json"));
+        using var file = GameContentPath.Open(Dialogue.Asset("fieldCases.ko.json"));
         var data = JsonSerializer.Deserialize<FieldCase[]>(file, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         if (data == null || data.Length == 0 || data.Any(c => string.IsNullOrWhiteSpace(c.Id) ||
             c.Witnesses?.Length != 2 || c.Verdicts?.Length != 2) || data.Select(c => c.Id).Distinct().Count() != data.Length)

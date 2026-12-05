@@ -8,7 +8,7 @@ internal static class JourneyReview
     private sealed record Entry(string Title, string Body, SeasonLine[] Details);
     private static readonly Lazy<Entry[]> entries = new(() =>
     {
-        using var data = File.OpenRead(Dialogue.Asset("recap.ko.json"));
+        using var data = GameContentPath.Open(Dialogue.Asset("recap.ko.json"));
         var list = JsonSerializer.Deserialize<List<Entry>>(data, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         if (list == null || list.Count < 3) throw new InvalidDataException("recap.ko.json · 초기 장 회고가 없습니다.");
         var books = SeasonCatalog.Load();

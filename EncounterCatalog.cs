@@ -134,9 +134,20 @@ public sealed class EncounterCatalog
 
     public static EncounterCatalog Load(string path)
     {
+        using var file = File.OpenRead(path);
+        return Read(file);
+    }
+
+    internal static EncounterCatalog LoadShipped()
+    {
+        using var file = GameContentPath.Open(GameContentPath.For("monsters.json"));
+        return Read(file);
+    }
+
+    private static EncounterCatalog Read(Stream file)
+    {
         try
         {
-            using var file = File.OpenRead(path);
             var data = JsonSerializer.Deserialize<CatalogFile>(file, new JsonSerializerOptions(JsonSerializerDefaults.Web));
             return new EncounterCatalog(data ?? throw Invalid("root"));
         }
