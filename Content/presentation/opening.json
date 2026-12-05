@@ -64,7 +64,7 @@
   "report": {
     "chapter": "제1장 · 마지막 점호",
     "title": "관측패를 건넬 자리",
-    "goal": "관측패를 먼저 보여 줄 사람을 선택하자.",
+    "goal": "관측패를 먼저 보여 줄 곳을 고르자.",
     "set": {
       "background": "recipient-table",
       "portraits": [],
@@ -74,7 +74,7 @@
   "crown": {
     "chapter": "제1장 · 마지막 점호",
     "title": "왕실에 건네는 관측패",
-    "goal": "세른과 왕실 접수 기록을 확인하자.",
+    "goal": "세른과 함께 왕실 접수 기록을 확인하자.",
     "set": {
       "background": "recipient-table",
       "portraits": [
@@ -86,7 +86,7 @@
   "family": {
     "chapter": "제1장 · 마지막 점호",
     "title": "가족에게 건네는 관측패",
-    "goal": "나루와 관측패에 남은 매듭을 확인하자.",
+    "goal": "나루와 함께 관측패에 남은 매듭을 확인하자.",
     "set": {
       "background": "recipient-table",
       "portraits": [
@@ -144,7 +144,7 @@
   "correction": {
     "chapter": "제2장 · 두 가지 필체",
     "title": "정착지 공고판",
-    "goal": "수색 자료를 근거로 공고를 정정하자.",
+    "goal": "수색 자료를 근거로 공고를 바로잡자.",
     "set": {
       "background": "board",
       "portraits": [],
@@ -186,7 +186,7 @@
   "signal": {
     "chapter": "제3장 · 이름 없는 길잡이",
     "title": "벽 너머의 신호",
-    "goal": "박자를 바꿔 소리를 돌려주는 상대를 확인하자.",
+    "goal": "박자를 바꿔 쳤을 때 소리를 돌려주는 상대가 누구인지 확인하자.",
     "set": {
       "background": "canal",
       "portraits": [],
@@ -215,7 +215,7 @@
   "readback": {
     "chapter": "제3장 · 이름 없는 길잡이",
     "title": "길잡이의 응답",
-    "goal": "방금 들은 말을 되읽고 길잡이의 확인을 받자.",
+    "goal": "방금 들은 말을 되짚어 읽고 길잡이에게 확인받자.",
     "set": {
       "background": "checkpoint",
       "portraits": []

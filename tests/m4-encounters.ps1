@@ -11,11 +11,11 @@ function Expect([bool]$result, [string]$label) {
     if (!$result) { throw $label }
 }
 
-# Published M3 inclusive bounds and names. Changing the new data cannot silently change these expectations.
+# Keep M3 roll order and bounds while checking the current Korean display names.
 $baselines = @(
     @{ Id='easy'; Names=@('심연의 웅덩이','그림자 손길','메아리치는 공포','부유하는 안광','저주받은 잔해'); Stats=@(15,30,5,15,3,8,1,4,5000,7000) },
     @{ Id='normal'; Names=@('길 잃은 선발대원','공허의 추적자','악몽의 형체','비명 지르는 벽','부서진 파수꾼'); Stats=@(30,50,15,30,8,15,4,8,10000,20000) },
-    @{ Id='hard'; Names=@('나락의 거수','만져선 안될 것','울부짖는 심연','첫 번째 악몽','무형의 공포 군주'); Stats=@(50,80,30,50,15,25,8,12,60000,100000) }
+    @{ Id='hard'; Names=@('나락의 거수','만져선 안 될 것','울부짖는 심연','첫 번째 악몽','무형의 공포 군주'); Stats=@(50,80,30,50,15,25,8,12,60000,100000) }
 )
 foreach ($baseline in $baselines) {
     $seen = [Collections.Generic.HashSet[string]]::new()

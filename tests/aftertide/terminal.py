@@ -107,10 +107,13 @@ class Terminal:
     def expect(self, pattern, timeout=12):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
+            exited = wait(self.proc.process, 0) == 0
+            if exited:
+                self._drain_output()
             current = escapes.sub("", self.raw[self.cursor:])
             if re.search(pattern, current, re.S):
                 return current
-            if wait(self.proc.process, 0) == 0: break
+            if exited: break
             time.sleep(.025)
         raise AssertionError(f"터미널 대기 실패 {pattern!r}\n" + escapes.sub("",self.raw)[-750:])
 
@@ -120,12 +123,18 @@ class Terminal:
         data, n = keys.encode(), W.DWORD()
         check(write(self.input, data, len(data), C.byref(n), None))
 
+    def _drain_output(self):
+        # The console can still have a final frame queued after its child exits.
+        if self.pty:
+            close_pty(self.pty)
+            self.pty = None
+        self.thread.join(2)
+
     def finish(self, force=False):
         if wait(self.proc.process, 0 if force else 3000) != 0:
             terminate(self.proc.process, 1)
         close(self.input)
-        close_pty(self.pty)
-        self.thread.join(2)
+        self._drain_output()
         close(self.output); close(self.proc.process)
         self.logfile.parent.mkdir(parents=True,exist_ok=True)
         self.logfile.write_text(json.dumps(dict(start=self.start,end=stamp(),events=self.events,

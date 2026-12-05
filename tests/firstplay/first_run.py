@@ -172,11 +172,17 @@ def transition(w, chapter):
 def early_story(w):
     w.chapter = 2
     menu_objective(w)
-    for i,label in enumerate(('13일 날짜가 마른', '8일 수위가 내려간', '가족들 앞에서', '이 방식으로', '8일과 13일')):
-        w.see(label)
+    content = w.exe.parent / 'Content'
+    testimony = read(content / 'chapter2.ko.json')
+    lines = read(content / 'dialogue.ko.json')['lines']
+    labels = (testimony['archive']['options'][1], testimony['canal']['options'][2],
+              lines['chapter2.07'], lines['chapter2.12'], lines['chapter2.15'])
+    for i, label in enumerate(labels):
+        cue = re.escape(label[:12])
+        w.see(cue)
         if i<2:
             w.archive(('C02-archive', 'C02-canal')[i])
-        w.choose(label)
+        w.choose(cue, label)
     transition(w, 2)
     w.chapter = 3
     story = read(w.exe.parent / 'Content/chapter3.ko.json')

@@ -45,7 +45,7 @@ def exercise(executable, evidence, defaults=False):
                     game.send("x")
             game.expect(re.escape("[Y/N]"))
             game.send("y")
-            game.expect(re.escape("석양이 진다..."), timeout=30)
+            game.expect(re.escape("석양이 진다……."), timeout=30)
             game.send("x")
             game.expect("게임이 종료되었습니다")
         finally:
