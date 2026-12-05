@@ -53,7 +53,7 @@ internal static class FieldCard
             string uri = E(new Uri(source).AbsoluteUri);
             return asset.Kind == "ambience"
                 ? $"<audio controls preload=\"none\" aria-label=\"{E(asset.Label)}\" src=\"{uri}\"></audio>"
-                : $"<img alt=\"{E(asset.Label)}\" src=\"{uri}\">";
+                : $"<img alt=\"{E(asset.Description ?? asset.Label)}\" src=\"{uri}\">";
         }
         var choices = node.Choices.Where(c => c.Matches(facts)).Select(c => $"<li>{E(c.Label)}</li>").ToList();
         if (new SeasonJourney(state).NextBook is {} next)
@@ -65,7 +65,8 @@ internal static class FieldCard
             ["backdrop"] = view == null ? "" : Media(view.Background),
             ["people"] = view == null ? "" : string.Concat(view.Portraits.Select(p =>
                 $"<figure>{Media(p)}<figcaption>{E(p.Label)}</figcaption></figure>")),
-            ["ambience"] = view?.Ambience is {} sound ? Media(sound) : "",
+            ["ambience"] = view?.Ambience is {} sound
+                ? $"<figure class=\"ambience\"><figcaption>{E(sound.Description ?? sound.Label)}</figcaption>{Media(sound)}</figure>" : "",
             ["signal"] = view?.Signal is {} signal ? E(signal) : "", ["goal"] = E(node.Goal),
             ["lines"] = string.Concat(node.Lines.Where(l => l.Matches(facts)).Select(l => $"<p>{E(l.Text)}</p>")),
             ["choices"] = string.Concat(choices)

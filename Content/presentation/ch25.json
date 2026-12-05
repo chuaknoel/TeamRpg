@@ -1,0 +1,34 @@
+{
+  "chapter": 25,
+  "default": {
+    "background": "copies",
+    "portraits": [],
+    "ambience": "copy-fold"
+  },
+  "nodes": {
+    "fold": {
+      "background": "copies",
+      "portraits": [
+        "eungyeol",
+        "nurim"
+      ],
+      "ambience": "copy-fold"
+    },
+    "board": {
+      "background": "board",
+      "portraits": [
+        "nurim"
+      ],
+      "ambience": "copy-fold"
+    },
+    "proof": {
+      "background": "copies",
+      "portraits": [
+        "nurim",
+        "eungyeol"
+      ],
+      "ambience": "copy-fold"
+    }
+  },
+  "signals": []
+}

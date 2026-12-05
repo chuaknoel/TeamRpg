@@ -1,0 +1,33 @@
+{
+  "chapter": 24,
+  "default": {
+    "background": "counter",
+    "portraits": [],
+    "ambience": "binding"
+  },
+  "nodes": {
+    "wrap": {
+      "background": "wrap",
+      "portraits": [
+        "solmi"
+      ],
+      "ambience": "binding"
+    },
+    "handle": {
+      "background": "counter",
+      "portraits": [
+        "gyuseon"
+      ],
+      "ambience": "binding"
+    },
+    "trial": {
+      "background": "counter",
+      "portraits": [
+        "solmi",
+        "gyuseon"
+      ],
+      "ambience": "binding"
+    }
+  },
+  "signals": []
+}
