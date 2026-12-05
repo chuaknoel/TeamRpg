@@ -67,6 +67,22 @@
     {
       "id": "paper-ward",
       "name": "종이껍질 파수꾼"
+    },
+    {
+      "id": "ferry-puffer",
+      "name": "둥개복"
+    },
+    {
+      "id": "ferry-otter",
+      "name": "둑수달"
+    },
+    {
+      "id": "ferry-skater",
+      "name": "그림자 물장군"
+    },
+    {
+      "id": "ferry-eel",
+      "name": "갈대장어"
     }
   ],
   "stats": [
@@ -160,6 +176,98 @@
       "gold": {
         "min": 30,
         "max": 54
+      }
+    },
+    {
+      "id": "ferry-puffer",
+      "hp": {
+        "min": 32,
+        "max": 41
+      },
+      "mp": {
+        "min": 5,
+        "max": 9
+      },
+      "attack": {
+        "min": 9,
+        "max": 13
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 45,
+        "max": 68
+      }
+    },
+    {
+      "id": "ferry-otter",
+      "hp": {
+        "min": 32,
+        "max": 38
+      },
+      "mp": {
+        "min": 4,
+        "max": 9
+      },
+      "attack": {
+        "min": 10,
+        "max": 13
+      },
+      "defense": {
+        "min": 2,
+        "max": 5
+      },
+      "gold": {
+        "min": 52,
+        "max": 79
+      }
+    },
+    {
+      "id": "ferry-skater",
+      "hp": {
+        "min": 28,
+        "max": 36
+      },
+      "mp": {
+        "min": 8,
+        "max": 12
+      },
+      "attack": {
+        "min": 10,
+        "max": 14
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 38,
+        "max": 64
+      }
+    },
+    {
+      "id": "ferry-eel",
+      "hp": {
+        "min": 30,
+        "max": 39
+      },
+      "mp": {
+        "min": 8,
+        "max": 14
+      },
+      "attack": {
+        "min": 12,
+        "max": 14
+      },
+      "defense": {
+        "min": 1,
+        "max": 3
+      },
+      "gold": {
+        "min": 41,
+        "max": 69
       }
     }
   ],
@@ -271,6 +379,103 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "id": "ferry-puffer",
+      "stats": "ferry-puffer",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-puffer",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "둥개복이 뺨을 부풀린다. 살아 있으면 첫 반격으로 물살을 터뜨린다.",
+        "response": "궤를 발판 위로 들어 물살을 보낸다",
+        "counter": "물살은 궤 아래를 지난다. 당신과 짐 모두 젖지 않았다.",
+        "hit": "둥개복의 물살이 무릎을 친다. 짐을 놓치지 않으려 한 발을 버텼다.",
+        "power": 24,
+        "shelter": {
+          "c5.gear": "cloth",
+          "c5.tide": "high"
+        },
+        "sheltered": "밀물에 펼친 왁스 천이 물줄기를 옆으로 흘려 보낸다."
+      }
+    },
+    {
+      "id": "ferry-otter",
+      "stats": "ferry-otter",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-otter",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "둑수달이 빈 궤 소리를 향해 웅크린다. 첫 반격에 수레턱을 밀어붙인다.",
+        "response": "조개껍질을 울려 빈 발판으로 유인한다",
+        "counter": "수달이 물가로 굴러간 껍질을 따라간다. 짐을 고쳐 잡을 틈이 생겼다.",
+        "hit": "수달이 궤를 밀어낸다. 돌아가는 궤를 붙잡다 어깨를 부딪쳤다.",
+        "power": 22,
+        "shelter": {
+          "c5.gear": "cart"
+        },
+        "sheltered": "손수레의 종이 한쪽으로 울린다. 수달이 빈 바퀴 쪽으로 몸을 돌린다."
+      }
+    },
+    {
+      "id": "ferry-skater",
+      "stats": "ferry-skater",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-skater",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "긴 다리를 움츠린 물장군은 다음에 짐꾼의 그림자에 뛰어오른다.",
+        "response": "주전자 뚜껑의 그림자를 옆 발판에 보낸다",
+        "counter": "뚜껑의 그림자에 물장군이 떨어진다. 찻물이 잔잔해졌다.",
+        "hit": "등 뒤 그림자로 뛰어든 물장군이 발판을 쳤다. 찻주전자를 안고 중심을 잡았다.",
+        "power": 19
+      }
+    },
+    {
+      "id": "ferry-eel",
+      "stats": "ferry-eel",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "ferry-eel",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "갈대장어의 꼬리가 곧게 펴졌다. 다음에는 물에 비친 하얀 실패를 친다.",
+        "response": "갈대 다발로 반짝임을 가린다",
+        "counter": "장어는 갈대 그림자 아래를 지난다. 마른 실패를 가슴에서 떼도 좋겠다.",
+        "hit": "갈대장어가 물가를 후려친다. 하얀 실패를 움켜쥔 손이 배 옆판에 긁혔다.",
+        "power": 21,
+        "shelter": {
+          "c5.gear": "cloth"
+        },
+        "sheltered": "왁스 천 아래 가린 실패에는 빛이 비치지 않는다. 장어가 돌아선다."
+      }
     }
   ]
 }

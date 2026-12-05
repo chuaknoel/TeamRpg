@@ -16,7 +16,33 @@ public sealed class EncounterCatalog
         internal int Roll(Random random) => random.Next(Min, Max + 1);
     }
     public sealed record StatTable(string Id, RollRange Hp, RollRange Mp, RollRange Attack, RollRange Defense, RollRange Gold);
-    public sealed record Encounter(string Id, string Stats, RollRange Count, Entry[] Pool);
+    public sealed record Forecast(string Tell, string Response, string Counter, string Hit, int Power,
+        Dictionary<string,string>? Shelter, string? Sheltered)
+    {
+        public bool IsSheltered(IReadOnlyDictionary<string,string>? facts) =>
+            Shelter is { Count: > 0 } && facts != null &&
+            Shelter.All(pair => facts.TryGetValue(pair.Key, out var value) && value == pair.Value);
+
+        public void Resolve(Player player, bool responded, IReadOnlyDictionary<string,string>? facts)
+        {
+            if (responded) Console.WriteLine(Counter);
+            else if (IsSheltered(facts)) Console.WriteLine(Sheltered);
+            else
+            {
+                Console.WriteLine(Hit);
+                player.TakeDamage(Power);
+            }
+        }
+
+        internal void Validate(string id)
+        {
+            if (new[] { Tell, Response, Counter, Hit }.Any(string.IsNullOrWhiteSpace) || Power < 1 || Power > 10000 ||
+                Shelter != null && (Shelter.Count == 0 || string.IsNullOrWhiteSpace(Sheltered) ||
+                    Shelter.Any(p => string.IsNullOrWhiteSpace(p.Key) || string.IsNullOrWhiteSpace(p.Value))))
+                throw Invalid(id + ".forecast");
+        }
+    }
+    public sealed record Encounter(string Id, string Stats, RollRange Count, Entry[] Pool, Forecast? Forecast = null);
     private sealed record CatalogFile(Species[] Species, StatTable[] Stats, Encounter[] Encounters);
     private readonly Dictionary<string, Species> species;
     private readonly Dictionary<string, StatTable> tables;
@@ -41,6 +67,7 @@ public sealed class EncounterCatalog
         foreach (var e in encounters.Values)
         {
             CheckRange(e.Count, e.Id + ".count", 1, 12);
+            e.Forecast?.Validate(e.Id);
             if (e.Stats == null || !tables.ContainsKey(e.Stats) || e.Pool == null || e.Pool.Length == 0)
                 throw Invalid(e.Id);
             var members = new HashSet<string>(StringComparer.Ordinal);
@@ -91,6 +118,8 @@ public sealed class EncounterCatalog
             throw new InvalidDataException($"monsters.json · {e.Path} · {e.Message}", e);
         }
     }
+
+    public Forecast? ForecastFor(string id) => encounters.TryGetValue(id, out var encounter) ? encounter.Forecast : null;
 
     public List<Monster> Roll(string id, Random random)
     {
