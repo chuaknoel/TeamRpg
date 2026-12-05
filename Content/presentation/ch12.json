@@ -1,0 +1,28 @@
+{
+  "chapter": 12,
+  "default": {
+    "background": "soup-kitchen",
+    "ambience": "ladle",
+    "portraits": []
+  },
+  "nodes": {
+    "packing": {
+      "background": "soup-kitchen",
+      "ambience": "tableware"
+    }
+  },
+  "signals": [],
+  "variants": [
+    {
+      "node": "start",
+      "when": {
+        "c11.lane": "hinge"
+      },
+      "set": {
+        "portraits": [
+          "moran"
+        ]
+      }
+    }
+  ]
+}

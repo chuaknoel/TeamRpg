@@ -61,7 +61,7 @@ internal static class ChapterTwoConsole
                 var puzzle = story.GetPuzzle(station);
                 Console.WriteLine(station == "archive" ? Dialogue.Text("chapter2.03") : Dialogue.Text("chapter2.04"));
                 Dialogue.Show($"chapter2.{station}.clue", puzzle.Clue);
-                int answer = Choose(Dialogue.Text("chapter2.05"), puzzle.Options);
+                int answer = OpeningCards.Choose(OpeningCards.Second(story, firstReport, progress.Step, progress.Verdict));
                 if (answer == 0) return false;
                 if (answer != puzzle.Correct)
                 {
@@ -77,21 +77,21 @@ internal static class ChapterTwoConsole
             else if (progress.Step == 2)
             {
                 Dialogue.Show("chapter2.testimony", $"\n[수로 관리인의 증언]\n{story.Scenes["testimony"]}");
-                int choice = Choose(Dialogue.Text("chapter2.06"), Dialogue.Text("chapter2.07"), Dialogue.Text("chapter2.08"));
+                int choice = OpeningCards.Choose(OpeningCards.Second(story, firstReport, 2, null));
                 if (choice == 0) return false;
                 string verdict = choice == 1 ? "public" : "sealed";
                 Console.WriteLine(choice == 1 ? Dialogue.Text("chapter2.09") :
                     Dialogue.Text("chapter2.10"));
-                if (Choose(Dialogue.Text("chapter2.11"), Dialogue.Text("chapter2.12")) == 1 && progress.Decide(verdict))
+                var confirm = new OpeningCard("testimony", [Dialogue.Text(choice == 1 ? "chapter2.09" : "chapter2.10")],
+                    [Dialogue.Text("chapter2.12")], Dialogue.Text("chapter2.11"));
+                if (OpeningCards.Choose(confirm) == 1 && progress.Decide(verdict))
                     checkpoint();
             }
             else if (progress.Step == 3)
             {
                 Dialogue.Show($"chapter2.outcome.{progress.Verdict}", story.Scenes[progress.Verdict == "public" ? "publicOutcome" : "sealedOutcome"]);
                 Dialogue.Show("chapter2.correction", $"\n[정착지 공고판] {story.Scenes["correction"]}");
-                int choice = Choose(Dialogue.Text("chapter2.13"), Dialogue.Text("chapter2.14"),
-                    Dialogue.Text("chapter2.15"),
-                    Dialogue.Text("chapter2.16"));
+                int choice = OpeningCards.Choose(OpeningCards.Second(story, firstReport, 3, progress.Verdict));
                 if (choice == 0) return false;
                 if (choice != 2)
                 {
@@ -102,13 +102,15 @@ internal static class ChapterTwoConsole
                 {
                     ShowEpilogue(story, progress.Verdict);
                     checkpoint();
-                    return Screen.ContinueToChapter("제3장 · 이름 없는 길잡이");
+                    const string next = "제3장 · 이름 없는 길잡이";
+                    return Screen.ContinueToChapter(next, () => FieldCard.OpenOpening(
+                        OpeningCards.Second(story, firstReport, 4, progress.Verdict) with { Enter = next }));
                 }
             }
             else
             {
                 ShowEpilogue(story, progress.Verdict);
-                Choose(Dialogue.Text("chapter2.19"));
+                OpeningCards.Choose(OpeningCards.Second(story, firstReport, 4, progress.Verdict));
                 return false;
             }
         }

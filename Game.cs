@@ -516,10 +516,12 @@ namespace TeamRpg
                     bool ledger = Chapter.Progress.Stage == CampaignStage.Accepted;
                     Console.WriteLine(ledger ? "1. 귀환 장부를 펼친다" : "1. 쉬운 던전 조사를 시작한다");
                     Console.WriteLine("0. 정착지로 돌아가기");
+                    Console.WriteLine(OpeningCards.Hint);
+                    var field = OpeningCards.FromSave(CurrentWorld(), player.Job);
                     while (true)
                     {
                         Console.Write("선택: ");
-                        string? input = Screen.ReadChoice();
+                        string? input = OpeningCards.Read(field);
                         if (input == null || input == "0") return;
                         if (input == "1") break;
                         Console.WriteLine("표시된 번호를 입력하세요.");
@@ -737,6 +739,7 @@ namespace TeamRpg
             if (chapterThree.Step == 4) Console.WriteLine(ending == null ? "10. 원정 계속" : "10. 마지막 현장 돌아보기");
             Console.WriteLine("11. 등록소 분실물함 살피기   15. 주민과 대화   R. 주민 부탁");
             Console.WriteLine("13. 표시 설정   14. 지나온 장 회고");
+            Console.WriteLine("P. 현재 원정의 장면 카드 열기");
             Console.WriteLine(army ? "8. 현재 기록 저장   0. 임무 종료" : "8. 현재 기록 저장   0. 게임 종료");
             Console.Write("선택: ");
         }
@@ -744,6 +747,11 @@ namespace TeamRpg
         // 메인 메뉴 선택 처리 메서드 수정
         private bool ProcessMainMenuChoice(string choice)
         {
+            if (choice.Trim().Equals("p", StringComparison.OrdinalIgnoreCase))
+            {
+                FieldCard.OpenSave(CurrentWorld(), player.Job);
+                return false;
+            }
             if (choice == "666")
             {
                 secretCodeCount++;

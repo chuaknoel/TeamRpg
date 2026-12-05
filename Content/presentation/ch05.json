@@ -1,0 +1,52 @@
+{
+  "chapter": 5,
+  "default": {
+    "background": "ship-dock",
+    "ambience": "landing-water",
+    "portraits": []
+  },
+  "nodes": {
+    "start": {
+      "background": "board",
+      "ambience": "archive-pages",
+      "portraits": [
+        "baker"
+      ]
+    },
+    "survey": {
+      "background": "waterside",
+      "ambience": "landing-water"
+    },
+    "gear": {
+      "background": "storeroom",
+      "ambience": "binding"
+    },
+    "outFloat": {
+      "background": "float",
+      "ambience": "raft-timber"
+    },
+    "outDike": {
+      "background": "dike",
+      "ambience": "cart-wheel"
+    },
+    "receipt": {
+      "background": "bakery",
+      "ambience": "bakery-oven",
+      "portraits": [
+        "baker"
+      ]
+    },
+    "repair": {
+      "background": "waterside",
+      "ambience": "raft-timber"
+    },
+    "done": {
+      "background": "ship-dock",
+      "ambience": "ferry-oars"
+    }
+  },
+  "signals": [],
+  "variants": [
+    {"node":"start","when":{"c4.report":"sealed"},"set":{"background":"royal-files"}}
+  ]
+}

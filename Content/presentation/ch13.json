@@ -1,0 +1,19 @@
+{
+  "chapter": 13,
+  "default": {
+    "background": "quiet-room",
+    "ambience": "tableware",
+    "portraits": []
+  },
+  "nodes": {
+    "stall": {
+      "background": "alley",
+      "ambience": "landing-water"
+    },
+    "visitor": {
+      "background": "alley",
+      "ambience": "cloth"
+    }
+  },
+  "signals": []
+}

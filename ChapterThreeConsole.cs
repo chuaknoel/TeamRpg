@@ -90,7 +90,7 @@ internal static class ChapterThreeConsole
             };
             var puzzle = story.Puzzles[puzzleKey];
             Dialogue.Show($"chapter3.{puzzleKey}.clue", $"\n{puzzle.Clue}");
-            int choice = Choose(puzzle.Options);
+            int choice = OpeningCards.Choose(OpeningCards.Third(story, firstReport.Value, previous.Verdict!, progress.Step));
             if (choice == 0) return false;
             if (choice != puzzle.Correct)
             {
@@ -120,10 +120,12 @@ internal static class ChapterThreeConsole
         {
             Dialogue.Show($"chapter3.consent.{progress.GuideConsent}.confirmed", story.Consent[progress.GuideConsent!].Confirmed);
             Dialogue.Show("chapter3.completion", $"[제3장 완료] {story.Scenes["completion"]}");
-            Choose();
+            OpeningCards.Choose(OpeningCards.Third(story, firstReport.Value, previous.Verdict!, 4));
             return false;
         }
-        return Screen.ContinueToChapter("제4장 · " + SeasonCatalog.Load()[4].Title);
+        string next = "제4장 · " + SeasonCatalog.Load()[4].Title;
+        return Screen.ContinueToChapter(next, () => FieldCard.OpenOpening(
+            OpeningCards.Third(story, firstReport.Value, previous.Verdict!, 4) with { Enter = next }));
     }
 
     private static bool AskAndReadBack(ChapterThreeProgress progress, ChapterThreeText story,
@@ -133,15 +135,16 @@ internal static class ChapterThreeConsole
             ?? throw new InvalidDataException("길잡이에게 전달할 원정 기록을 확인할 수 없습니다.");
         var dialogue = story.Consent[scope];
         Dialogue.Show("chapter3.consentIntro", story.Scenes["consentIntro"]);
-        if (Choose(dialogue.Question) == 0) return false;
+        if (OpeningCards.Choose(OpeningCards.Third(story, firstReport, verdict, 3)) == 0) return false;
         if (progress.AskGuide(firstReport, verdict) != scope)
             throw new InvalidOperationException("길잡이의 응답을 확인할 수 없습니다.");
         Dialogue.Show($"chapter3.consent.{scope}.answer", dialogue.Answer);
         while (true)
         {
             Console.WriteLine(Dialogue.Text("chapter3.11"));
-            int answer = Choose(Dialogue.Text("chapter3.12"),
-                Dialogue.Text("chapter3.13"), Dialogue.Text("chapter3.14"));
+            var readback = new OpeningCard("readback", [dialogue.Answer],
+                [Dialogue.Text("chapter3.12"), Dialogue.Text("chapter3.13"), Dialogue.Text("chapter3.14")], OpeningCards.Return);
+            int answer = OpeningCards.Choose(readback);
             if (answer == 0)
             {
                 progress.CancelQuestion();

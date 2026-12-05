@@ -1,0 +1,39 @@
+{
+  "chapter": 8,
+  "default": {
+    "background": "water-map",
+    "ambience": "landing-water",
+    "portraits": []
+  },
+  "nodes": {
+    "tower": {
+      "background": "bell-tower",
+      "ambience": "market-bell"
+    },
+    "sand": {
+      "background": "waterside",
+      "ambience": "landing-water"
+    },
+    "model": {
+      "background": "water-test",
+      "ambience": "canal-drip"
+    },
+    "first": {
+      "background": "crossing",
+      "ambience": "raft-timber"
+    },
+    "second": {
+      "background": "crossing",
+      "ambience": "raft-timber"
+    },
+    "boss": {
+      "background": "crossing",
+      "ambience": "raft-timber"
+    },
+    "shelter": {
+      "background": "market-table",
+      "ambience": "tableware"
+    }
+  },
+  "signals": []
+}
