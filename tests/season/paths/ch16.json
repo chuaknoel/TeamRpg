@@ -1,0 +1,72 @@
+[
+  {
+    "role": "crown",
+    "recipient": "crown",
+    "verdict": "public",
+    "guide": "public",
+    "commands": [
+      1,
+      1
+    ],
+    "battles": [],
+    "expected": {
+      "c16.done": "yes",
+      "c16.loan": "token",
+      "c16.peg": "yes",
+      "c16.trial": "peg"
+    }
+  },
+  {
+    "role": "family",
+    "recipient": "family",
+    "verdict": "sealed",
+    "guide": "family",
+    "commands": [
+      1,
+      2,
+      3,
+      2,
+      1
+    ],
+    "battles": [
+      "pier-ripple"
+    ],
+    "expected": {
+      "c16.done": "yes",
+      "c16.loan": "witness",
+      "c16.peg": "yes",
+      "c16.pier": "disperse",
+      "c16.trial": "peg"
+    }
+  },
+  {
+    "role": "private",
+    "recipient": "crown",
+    "verdict": "sealed",
+    "guide": "private",
+    "commands": [
+      1,
+      3,
+      1,
+      1,
+      4,
+      1,
+      2,
+      2,
+      1,
+      1,
+      1
+    ],
+    "battles": [],
+    "expected": {
+      "c16.done": "yes",
+      "c16.ink": "yes",
+      "c16.lesson": "time",
+      "c16.loan": "turn",
+      "c16.peg": "yes",
+      "c16.pier": "watch",
+      "c16.return": "yes",
+      "c16.trial": "peg"
+    }
+  }
+]
