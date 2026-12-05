@@ -43,6 +43,7 @@ namespace TeamRpg
         private readonly ChapterThreeProgress chapterThree = new();
         private SeasonJourney season = new();
         private RequestJournal requests = new();
+        private RoadJournal road = new();
         private string? saveWarning;
         private string? returnNotice;
         private Action? nextField;
@@ -315,6 +316,7 @@ namespace TeamRpg
         {
             season = new SeasonJourney(restored?.World.Season);
             requests = new RequestJournal(restored?.World.Requests);
+            road = new RoadJournal(restored?.World.RoadMeetings);
             var progress = restored?.Campaign ?? new CampaignProgress();
             var book = new FieldCasebook();
             if (restored != null)
@@ -409,7 +411,7 @@ namespace TeamRpg
         private WorldCheckpoint CurrentWorld() =>
             new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
                 Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
-                chapterThree.Step, chapterThree.GuideConsent, season.State, requests.Snapshot);
+                chapterThree.Step, chapterThree.GuideConsent, season.State, requests.Snapshot) { RoadMeetings = road.Snapshot };
 
         private bool SaveSession(out string message)
         {
@@ -445,7 +447,8 @@ namespace TeamRpg
             try
             {
                 SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
-                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents, VisitRequestBoard);
+                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents, VisitRequestBoard,
+                    road.Hint, chapter => road.Open(chapter, player, SaveResult));
             }
             finally
             {
@@ -459,8 +462,7 @@ namespace TeamRpg
 
         private void VisitResidents(int completed, IReadOnlyDictionary<string,string> facts, string? name = null)
         {
-            if (name == null) TownVoices.Browse(completed, facts, requests, () => SaveSession(out _));
-            else TownVoices.BrowseFrom(completed, facts, requests, () => SaveSession(out _), name);
+            TownVoices.Conversations(completed, facts, requests, () => SaveSession(out _), name?.Trim(), road);
         }
 
         private void VisitRequestBoard(int completed, IReadOnlyDictionary<string,string> facts) =>

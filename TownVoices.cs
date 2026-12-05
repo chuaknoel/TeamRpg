@@ -60,8 +60,8 @@ internal static class TownVoices
         Func<bool>? save, string firstResident)
         => Conversations(completed, facts, requests, save, firstResident.Trim());
 
-    private static void Conversations(int completed, IReadOnlyDictionary<string,string> facts, RequestJournal? requests,
-        Func<bool>? save, string? direct)
+    internal static void Conversations(int completed, IReadOnlyDictionary<string,string> facts, RequestJournal? requests,
+        Func<bool>? save, string? direct, RoadJournal? road = null)
     {
         var people = residents.Value.Where(p => p.AfterChapter <= completed)
             .Select((person, index) => (Person: person, Number: index + 1)).ToArray();
@@ -101,6 +101,7 @@ internal static class TownVoices
 
             Console.WriteLine($"\n[{person.Name} · {person.Trade}]");
             Dialogue.Show($"resident.{person.Id}.hello", person.Greeting);
+            road?.Recall(person.Id);
             if (requests != null) ResidentRequests.Echoes(person.Id, requests);
             while (true)
             {

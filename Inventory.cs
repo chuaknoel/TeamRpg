@@ -32,8 +32,8 @@ namespace TeamRpg
                 if (nonPotionItems.Count == 0)
                 {
                     Console.WriteLine("아무것도없음");
-                    Console.WriteLine("엔터누르면계속");
-                    Console.ReadLine();
+                    Console.WriteLine("Enter 또는 Esc. 메인메뉴로");
+                    Screen.ReadChoice(escapeAsBack: true);
                     return;
                 }
 
@@ -69,11 +69,11 @@ namespace TeamRpg
 
                     Console.WriteLine($"{item.Name,-10}|{stat,-10}|{item.Description,-30}");
                 }
-                Console.WriteLine("0.메인메뉴");
+                Console.WriteLine("0.메인메뉴 (Esc)");
                 foreach (string message in messages) Console.WriteLine(message);
                 messages.Clear();
                 Console.Write("장착·해제할 아이템 번호: ");
-                string? input = Screen.ReadChoice()?.Trim();
+                string? input = Screen.ReadChoice(escapeAsBack: true)?.Trim();
 
                 if (input == null || input == "0") return;
 

@@ -15,7 +15,10 @@ public sealed record WorldCheckpoint(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SeasonState? Season = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string,string>? Requests = null)
 {
-    internal int SchemaVersion => Requests != null ? 4 : Season != null ? 3 : 2;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<int,RoadVisit>? RoadMeetings { get; init; }
+
+    internal int SchemaVersion => RoadMeetings != null ? 5 : Requests != null ? 4 : Season != null ? 3 : 2;
 }
 
 public sealed record RestoredGame(Player Player, List<Item> Items, CampaignProgress Campaign, WorldCheckpoint World);
@@ -33,7 +36,7 @@ internal sealed record SaveSnapshot(
     [property: JsonRequired] string? Armor, [property: JsonRequired] string[] Purchased,
     [property: JsonRequired] WorldCheckpoint World)
 {
-    internal const int CurrentVersion = 4;
+    internal const int CurrentVersion = 5;
 
     internal static SaveSnapshot Capture(Player player, IReadOnlyList<Item> catalog, WorldCheckpoint world)
     {
@@ -68,6 +71,7 @@ internal sealed record SaveSnapshot(
         new ChapterThreeProgress().Restore(World.ChapterThreeStep, World.GuideConsent,
             World.ChapterTwoStep, World.ChapterTwoVerdict, World.Recipient);
         SeasonJourney.Validate(World.Season, World.ChapterThreeStep, World.GuideConsent);
+        RoadJournal.Validate(World.RoadMeetings, World.ChapterThreeStep, World.Season?.Chapter ?? 4);
         if (World.Requests != null)
             RequestJournal.Validate(World.Requests, JourneyReview.CompletedAt(World.Stage, World.ChapterTwoStep,
                 World.ChapterThreeStep, World.Season), World.Season?.Facts);

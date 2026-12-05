@@ -9,6 +9,7 @@
     <Reference Include="TeamRpg"><HintPath>$(GamePublishDir)/TeamRpg.dll</HintPath></Reference>
     <None Include="$(GamePublishDir)/Content/**/*.json" Link="Content/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
     <None Include="../m3/fixtures/crown-v1.json" Link="old-slot.json" CopyToOutputDirectory="Always" />
+    <None Include="../lantern/fixtures/turn.json" Link="road-v3.json" CopyToOutputDirectory="Always" />
     <None Include="../season/paths/ch*.json" Link="paths/%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
   </ItemGroup>
 </Project>

@@ -45,9 +45,10 @@ def inventory(exe, out):
         restored = game.see(ITEM_PROMPT + '|엔터 누르면 계속', 12)
         assert has_text(restored, ARM+' 해제 (공격력 18, 방어력 6)'), restored
         assert ARM in restored and '[E]' not in restored and ITEM_PROMPT in restored
-        game.press('0\r', '인벤토리에서 정착지로')
+        assert 'Esc' in restored
+        game.press('\x1b', '인벤토리에서 Esc 한 번으로 정착지로')
         keys = [e['key'].strip() for e in game.inputs[start:]]
-        assert keys == ['9', '1', '1', '0']
+        assert keys == ['9', '1', '1', '\x1b']
         leave_town(game)
         assert read(disk) == original, '장착과 해제를 취소한 최종 저장의 상태가 달라짐'
         return dict(start=game.t.start, end=stamp(), inputs=keys, equipped_attack=21,
@@ -91,6 +92,10 @@ def board(exe, out, source):
         returned = game.see(r'\[현장 주민 부탁\].*'+BOARD_END+'|표시된 번호를 입력하세요', 12)
         assert 'L. 검색 결과로' in offer and '[현장 주민 부탁]' in returned, (offer, returned)
         assert listed(returned)==filtered and len(game.inputs)-before==1
+        game.press(first+'\r', '같은 부탁을 다시 열기')
+        assert '검색 결과로 (Esc)' in game.see(BOARD_END, 12)
+        game.press('\x1b', 'Enter 없이 검색 결과로')
+        assert listed(game.see(BOARD_END, 12)) == filtered
         game.press(second+'\r', '보존된 번호로 두 번째 부탁 자세히')
         other = game.see(BOARD_END, 12)
         assert '부탁을 맡는다' in other and 'L. 검색 결과로' in other
