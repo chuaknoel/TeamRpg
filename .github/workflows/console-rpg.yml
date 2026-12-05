@@ -4,13 +4,29 @@ on:
   pull_request:
     branches: [test, develop, main]
   push:
-    branches: [test, develop]
+    branches: [test, develop, main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  player-package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: Windows 플레이어 ZIP 제작과 인수 테스트
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'TeamRpg-Windows.zip'
+          ./tools/Publish-Windows.ps1 -Dotnet (Get-Command dotnet).Source -OutputDirectory "$env:RUNNER_TEMP/player" -ZipPath $zip
+          python tests/player_package.py $zip "$env:RUNNER_TEMP/package-play"
   release:
     runs-on: windows-latest
     timeout-minutes: 15
