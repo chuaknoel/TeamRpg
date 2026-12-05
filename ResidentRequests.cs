@@ -23,12 +23,12 @@ internal static class RequestCatalog
         var result = new Dictionary<string,VillageRequest>(StringComparer.Ordinal);
         string directory = Dialogue.Asset("requests");
         var files = new List<string> { Dialogue.Asset("requests.ko.json") };
-        if (Directory.Exists(directory)) files.AddRange(Directory.EnumerateFiles(directory, "*.ko.json").Order(StringComparer.Ordinal));
+        files.AddRange(GameContentPath.Files(directory, "*.ko.json").Order(StringComparer.Ordinal));
         var books = SeasonCatalog.Load();
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         foreach (string path in files)
         {
-            using var file = File.OpenRead(path);
+            using var file = GameContentPath.Open(path);
             Add(Path.GetFileName(path), JsonSerializer.Deserialize<VillageRequest[]>(file, options));
         }
         Add("road-requests.ko.json", RoadRequests.Load(options));

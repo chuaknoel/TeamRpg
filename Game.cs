@@ -90,7 +90,7 @@ namespace TeamRpg
             isRunning = true;
 
             // 게임 시작 화면 표시
-            encounters = EncounterCatalog.Load(GameContentPath.For("monsters.json"));
+            encounters = EncounterCatalog.LoadShipped();
             foreach (var book in SeasonCatalog.Load().Values)
             foreach (var node in book.Nodes.Values)
             foreach (var choice in node.Choices)

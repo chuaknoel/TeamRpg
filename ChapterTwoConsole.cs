@@ -9,7 +9,7 @@ internal sealed record ChapterTwoText(string Title, Dictionary<string, string> S
     public static ChapterTwoText Load()
     {
         string path = Dialogue.Asset("chapter2.ko.json");
-        using var file = File.OpenRead(path);
+        using var file = GameContentPath.Open(path);
         return JsonSerializer.Deserialize<ChapterTwoText>(file, new JsonSerializerOptions(JsonSerializerDefaults.Web))
             ?? throw new InvalidDataException("두 번째 장 콘텐츠를 읽을 수 없습니다.");
     }

@@ -1003,10 +1003,9 @@ namespace TeamRpg
 
         private void haberdasheryBuy()
         {
+            Screen.Clear();
             while (true) // 아이템 구매 전용 루프
             {
-                Screen.Clear();
-
                 // 직업에 따라 다른 화면 표시
                 if (player.Job == "육군 이등별")
                 {
@@ -1048,22 +1047,24 @@ namespace TeamRpg
                 }
                 else
                 {
-                    Console.Write(Dialogue.Text("shop.counter.07"));
+                    Console.WriteLine(Dialogue.Text("shop.counter.07"));
+                    Console.Write("구매할 물약 번호: ");
                 }
 
                 // 상점 주인 혼잣말 시작
                 idleTalkTokenSource = new CancellationTokenSource();
                 var idleTask = IdleTalkAsync(idleTalkTokenSource.Token);
 
-                string input = Screen.ReadChoice(escapeAsBack: true);
+                string? input = Screen.ReadChoice(escapeAsBack: true);
 
                 // 혼잣말 중지
                 idleTalkTokenSource.Cancel();
                 idleTask.Wait();
 
-                if (input == "0")
+                if (input == null || input == "0")
                     break;
 
+                Screen.Clear();
                 if (int.TryParse(input, out int choice) && choice >= 1 && choice <= potionItems.Count)
                 {
                     Item item = potionItems[choice - 1];
@@ -1071,9 +1072,6 @@ namespace TeamRpg
                     // 육군 이등별은 무료, 일반 직업은 골드 소비
                     if (TryBuyPotion(item))
                     {
-                        Screen.Clear();
-
-
                         if (player.Job == "육군 이등별")
                         {
                             Screen.ForegroundColor = ConsoleColor.Green;
@@ -1087,22 +1085,18 @@ namespace TeamRpg
                             Console.WriteLine($"{item.Name}를 구매했습니다!");
                             Dialogue.Say("shop.counter.08", 0);
                         }
-                        Console.ReadKey();
                     }
                     else
                     {
-                        Screen.Clear();
                         Dialogue.Say("shop.counter.09", 0);
                         Dialogue.Say("shop.counter.10", 0);
-                        Console.ReadKey();
-                        continue;
+                        Console.WriteLine($"{item.Name} 구매에 {item.Gold - player.Gold} G가 부족합니다.");
                     }
                 }
                 else
                 {
                     if (player.Job == "육군 이등별")
                     {
-                        Screen.Clear();
                         Screen.ForegroundColor = ConsoleColor.Green;
                         Dialogue.Say("shop.haberdasheryBuy.03");
                         Screen.ResetColor();
@@ -1112,9 +1106,8 @@ namespace TeamRpg
                         Dialogue.Say("shop.counter.11", 0);
                         Dialogue.Say("shop.counter.12", 0);
                     }
-                    Console.ReadKey();
-                    continue;
                 }
+                Console.WriteLine();
             }
         }
 

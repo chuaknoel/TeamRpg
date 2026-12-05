@@ -55,7 +55,7 @@ internal static class FieldPresentation
 
     private static T Read<T>(string path) where T : class
     {
-        using var file = File.OpenRead(path);
+        using var file = GameContentPath.Open(path);
         return JsonSerializer.Deserialize<T>(file, json) ?? throw new InvalidDataException(path);
     }
 
@@ -77,7 +77,7 @@ internal static class FieldPresentation
                 throw new InvalidDataException($"media 안의 상대 경로와 파일 형식을 확인하세요 · {id}");
         }
         var books = SeasonCatalog.Load();
-        foreach (var path in Directory.GetFiles(root, "ch*.json").Order())
+        foreach (var path in GameContentPath.Files(root, "ch*.json").Order())
         {
             var layout = Read<FieldLayout>(path);
             if (!books.TryGetValue(layout.Chapter, out var book) || !layouts.TryAdd(layout.Chapter, layout) ||
@@ -97,7 +97,7 @@ internal static class FieldPresentation
                 throw new InvalidDataException($"장면 표시 조건을 확인하세요 · {Path.GetFileName(path)}");
         }
         string openingFile = Path.Combine(root, "opening.json");
-        var openings = File.Exists(openingFile) ? Read<Dictionary<string,OpeningSite>>(openingFile) : [];
+        var openings = GameContentPath.Exists(openingFile) ? Read<Dictionary<string,OpeningSite>>(openingFile) : [];
         foreach (var (id, site) in openings)
         {
             if (site?.Set?.Background == null || string.IsNullOrWhiteSpace(site.Chapter) ||

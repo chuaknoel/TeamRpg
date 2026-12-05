@@ -18,10 +18,10 @@ NEW={17:{'token':'split-token','witness':'shift-witness','turn':'return-cradle'}
 def read(path):return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def act(t,exe,disk,number,policy,method=0,save_parts=None,quest_id=None):
+def act(t,content,disk,number,policy,method=0,save_parts=None,quest_id=None):
     before=read(disk);world=before['world'];s=world['season'];facts=s['facts']
     complete=s['chapter'] if facts.get(f"c{s['chapter']}.done")=='yes' else s['chapter']-1
-    books=exe.parent/'Content';region=read(books/f"season/ch{s['chapter']:02}.ko.json")['nodes'][s['node']]['title']
+    books=content;region=read(books/f"season/ch{s['chapter']:02}.ko.json")['nodes'][s['node']]['title']
     all_people={p['id']:p for f in sorted((books/'residents').glob('*.json')) for p in read(f)}
     quests=read(books/'requests.ko.json')+[q for f in sorted((books/'requests').glob('*.json')) for q in read(f)]
     wanted=quest_id or (NEW[number][policy] if number==17 else NEW[number])
@@ -86,7 +86,7 @@ def run(exe,source,out,number,method):
     s=read(disk)['world']['season'];t=Terminal([exe,'--mute','--fast'],slot,out/'terminal.json',120,40)
     try:
         t.expect('1. 이어하기');t.send('1\r','실제 저장 불러오기');t.expect('0. 정착지로 돌아가기.*선택:')
-        result=act(t,exe,disk,number,s['facts']['c16.loan'],method,save_parts=out)
+        result=act(t,exe.parent/'Content',disk,number,s['facts']['c16.loan'],method,save_parts=out)
         t.send('0\r','정착지');t.expect('원하시는 행동');t.send('0\r','종료');t.expect('정말로 게임을 종료');t.send('1\r','저장 종료');t.expect('게임을 종료합니다')
     finally:t.finish(True)
     assert sha(source)==checksum;result.update(source=str(source),source_sha256=checksum)

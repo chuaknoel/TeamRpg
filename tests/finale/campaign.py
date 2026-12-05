@@ -7,7 +7,8 @@ import re
 import shutil
 import subprocess
 import sys
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 HERE = Path(__file__).resolve().parent
 LANTERN = HERE.parent / 'lantern'
@@ -51,12 +52,12 @@ MEDIA = {
 }
 
 
-def media_check(exe, checkpoint, out, policy, scene):
+def media_check(exe, content, checkpoint, out, policy, scene):
     before = checkpoint.read_bytes()
     result = subprocess.run([exe, '--field-card', checkpoint, out], capture_output=True, timeout=20)
     assert result.returncode == 0, result.stderr.decode('utf-8', errors='replace')
     assert before == checkpoint.read_bytes()
-    assets = lantern.read(exe.parent / 'Content/presentation/assets.json')
+    assets = lantern.read(content / 'presentation/assets.json')
     background, people, sound = MEDIA[policy]
     card = Card(out)
     labels = ' '.join(card.text)
@@ -66,8 +67,14 @@ def media_check(exe, checkpoint, out, policy, scene):
         assert has_text(scene, assets[person]['label'])
         assert has_text(labels, assets[person]['label'])
     expected = [assets[k]['file'] for k in [background, *people, sound] if assets[k].get('file')]
-    actual = [unquote(urlparse(link).path).replace('\\', '/') for _, link in card.media]
-    assert len(expected) == len(actual) and all(path.endswith('/' + name) for path, name in zip(actual, expected)), (actual, expected)
+    actual = []
+    for _, link in card.media:
+        uri = urlsplit(link)
+        assert uri.scheme == 'file' and not uri.netloc, link
+        target = Path(url2pathname(uri.path)).resolve()
+        assert target.is_file(), target
+        actual.append(target)
+    assert actual == [(exe.parent / 'Content/media' / name).resolve() for name in expected], actual
     return dict(background=background, people=people, sound=sound, embedded=expected, unchanged=True)
 
 
@@ -82,7 +89,7 @@ def ending_check(view, ending, script):
             assert not has_text(view, other['recap'])
 
 
-def run(exe, out, policy, source):
+def run(exe, out, policy, source, reference_content=None):
     fixture = HERE / 'fixtures' / (policy + '.json')
     assert lantern.sha(fixture) == HASHES[policy]
     source = (source or fixture).resolve()
@@ -91,7 +98,7 @@ def run(exe, out, policy, source):
     baseline = original
     world = original['world']
     season = world['season']
-    content = exe.parent / 'Content'
+    content = reference_content or exe.parent / 'Content'
     assert season['chapter'] == 20 and season['node'] == lantern.read(content / 'season/ch20.ko.json')['end']
     assert season['facts']['c20.done'] == 'yes' and season['facts']['c20.light'] == policy
     guide = world['guideConsent']
@@ -157,7 +164,7 @@ def run(exe, out, policy, source):
             if chapter == 21:
                 archived = out / 'chapter21-start.json'
                 shutil.copy2(disk, archived)
-                media = media_check(exe, archived, out / 'chapter21-start.html', policy, t.expect('선택:'))
+                media = media_check(exe, content, archived, out / 'chapter21-start.html', policy, t.expect('선택:'))
 
             # 실행 간에 이미 진행 중이거나 끝난 부탁은 보존한다. 새 부탁 8종은 세 경로로 나뉜다.
             quests = lantern.read(content / f'requests/ch{chapter}.ko.json')
@@ -173,7 +180,7 @@ def run(exe, out, policy, source):
                 assert disk.read_bytes() == locked
                 quest = {'quest': quest_id, 'preserved': True}
             else:
-                quest = act(t, exe, disk, chapter, policy, column % 2, quest_id=quest_id)
+                quest = act(t, content, disk, chapter, policy, column % 2, quest_id=quest_id)
                 before = {**before, 'world': {**before['world'], 'requests': lantern.read(disk)['world']['requests']}}
             locked = disk.read_bytes()
             t.send('98765\r', '표시 범위 밖 번호')
@@ -216,7 +223,7 @@ def run(exe, out, policy, source):
                 t.send('e\r', '현장에서 본편 결말과 크레디트 재생')
                 ending_check(t.expect('선택:'), ending, scripts)
                 assert disk.read_bytes() == locked
-            voices, direct = lantern.residents(t, exe, book, previous, context, True)
+            voices, direct = lantern.residents(t, content, book, previous, context, True)
             assert voices and direct and disk.read_bytes() == locked
             t.send('0\r', '정착지')
             t.expect('원하시는 행동')
@@ -293,5 +300,6 @@ if __name__ == '__main__':
     cli.add_argument('output', type=Path)
     cli.add_argument('policy', choices=HASHES)
     cli.add_argument('--source', type=Path, help='같은 등 결말을 가진 실제 M20 완료 파일')
+    cli.add_argument('--reference-content', type=Path, help='보호된 배포본과 대조할 원본 Content 경로')
     args = cli.parse_args()
-    run(args.exe.resolve(), args.output.resolve(), args.policy, args.source)
+    run(args.exe.resolve(), args.output.resolve(), args.policy, args.source, args.reference_content)

@@ -20,9 +20,9 @@ internal static class TownVoices
         var names = new HashSet<string>(StringComparer.Ordinal);
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         var books = SeasonCatalog.Load();
-        foreach (var file in Directory.GetFiles(Dialogue.Asset("residents"), "*.ko.json").Order(StringComparer.Ordinal))
+        foreach (var file in GameContentPath.Files(Dialogue.Asset("residents"), "*.ko.json").Order(StringComparer.Ordinal))
         {
-            using var source = File.OpenRead(file);
+            using var source = GameContentPath.Open(file);
             var group = JsonSerializer.Deserialize<Resident[]>(source, options);
             if (group is not { Length: > 0 }) throw new InvalidDataException($"{Path.GetFileName(file)} · 주민이 없습니다.");
             foreach (var person in group)

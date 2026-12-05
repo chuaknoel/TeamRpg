@@ -59,11 +59,11 @@ internal static class SeasonCatalog
         var facts = new Dictionary<string,Fact>(StringComparer.Ordinal);
         string directory = GameContentPath.For("season");
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        foreach (var file in Directory.GetFiles(directory, "ch*.ko.json").Order())
+        foreach (var file in GameContentPath.Files(directory, "ch*.ko.json").Order())
         {
             try
             {
-                using var stream = File.OpenRead(file);
+                using var stream = GameContentPath.Open(file);
                 using var document = JsonDocument.Parse(stream);
                 RejectDuplicateKeys(document.RootElement);
                 var book = document.RootElement.Deserialize<SeasonBook>(options);
