@@ -22,7 +22,7 @@ def metrics(folder):
     opening=result['opening']
     return dict(start=result['start'],end=result['end'],total=result['inputs'],combat=battle,
                 outside_combat=result['inputs']-battle,runtime_ms=result['runtime_ms'],
-                launch_to_town_ms=opening['title_to_town_ms'],opening_inputs=opening['commands'],
+                opening=opening['start'],launch_to_town_ms=opening['title_to_town_ms'],opening_inputs=opening['commands'],
                 first_page_ms=opening['full_first_page_ms'],opening_page_turns=opening['page_turns'],
                 known_route=chapters,by_segment=groups,legacy=result['legacy'])
 
@@ -32,7 +32,8 @@ if __name__=='__main__':
     p.add_argument('before',type=Path); p.add_argument('after',type=Path); p.add_argument('report',type=Path)
     a=p.parse_args()
     before,after=metrics(a.before),metrics(a.after)
-    assert before['legacy']==after['legacy']
+    assert before['opening']==after['opening'], '같은 서막 선택으로 비교하세요.'
+    assert before['legacy']==after['legacy'], '같은 결말의 플레이를 비교하세요.'
     write(a.report, dict(before=before,after=after,notes=[
           '입력은 화면 프롬프트를 감지하면 즉시 보냈다. 전체 시간에는 사람의 읽기·숙고 시간이 포함되지 않는다.',
           '첫 전투의 대상·공격·전투경과 입력은 무작위 출현 구성에 따라 달라져 별도로 센다.',
