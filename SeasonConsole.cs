@@ -54,7 +54,9 @@ internal static class SeasonConsole
                 Console.WriteLine($"지금 할 일 · {node.Goal}");
                 for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
                 if (nextBook != null) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}");
-                if (book.Notes.Length > 0) Console.WriteLine("J. 행선지표와 도구 주머니 펼치기");
+                Console.WriteLine(book.Notes.Length > 0
+                    ? "J. 행선지표와 도구 주머니 펼치기   V 번호. 선택 미리보기"
+                    : "V 번호. 선택 미리보기");
                 Console.WriteLine("0. 정착지로 돌아가기   N. 주민과 대화   S. 표시·소리 설정");
             }
             ShowChoices();
@@ -64,6 +66,24 @@ internal static class SeasonConsole
                 Console.Write("선택: ");
                 string? input = Screen.ReadChoice();
                 if (input == null || input.Trim() == "0") return;
+                input = input.Trim();
+                if (input.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!int.TryParse(input.AsSpan(1).Trim(), out int index) || index < 1 ||
+                        index > choices.Length + (nextBook != null ? 1 : 0))
+                        Console.WriteLine("V 뒤에 화면의 번호를 쓰세요. 예: V 1");
+                    else if (index > choices.Length)
+                        Console.WriteLine($"[미리보기] 다음 장 · {nextBook!.Title}. 완료 기록을 가지고 첫 현장으로 갑니다.");
+                    else
+                    {
+                        var option = choices[index - 1];
+                        string effect = option.Preview ?? (option.Battle != null ? "현장 전투에 진입합니다."
+                            : option.Set.ContainsKey($"c{book.Number}.done") ? "이 결정으로 장을 마칩니다."
+                            : option.Set.Count > 0 ? "선택한 행동이 조사 기록에 남습니다." : "장면을 살펴봅니다.");
+                        Console.WriteLine($"[미리보기] {option.Label}\n{effect}");
+                    }
+                    continue;
+                }
                 if (string.Equals(input.Trim(), "n", StringComparison.OrdinalIgnoreCase))
                 {
                     int complete = state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes"

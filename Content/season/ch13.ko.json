@@ -45,12 +45,12 @@
         {"text":"단비 «아래에서 문을 지키면 연조가 좀 자겠지요. 수리 연장은 밤새 방 안팎으로 옮겨야 해요.»","when":{"c13.trial":"sound"}}
       ],
       "choices": [
-        {"id":"alcove","label":"아래 벽감에 침상을 둔다 · 문은 단비가 받는다","to":"done","set":{"c13.lodging":"alcove","c13.done":"yes"}},
-        {"id":"loft","label":"다락에 돛 가리개를 단다 · 아래층은 방문객에게","to":"done","set":{"c13.lodging":"loft","c13.done":"yes"}},
+        {"id":"alcove","label":"아래 벽감에 침상을 둔다 · 문은 단비가 받는다","preview":"낮잠 잘 자리를 아래층에 정합니다. 문을 여닫는 시간도 함께 정해집니다.","to":"done","set":{"c13.lodging":"alcove","c13.done":"yes"}},
+        {"id":"loft","label":"다락에 돛 가리개를 단다 · 아래층은 방문객에게","preview":"윗방에는 돛 가리개를 달고 손님은 아래층으로 맞습니다.","to":"done","set":{"c13.lodging":"loft","c13.done":"yes"}},
         {"id":"look","label":"해가 비치는 한 뼘을 베개 쪽에서 찾아본다","to":"room","set":{"c13.light":"yes"},"unless":{"c13.light":"*"},"result":[{"text":"천을 내리고 보니 처마 밑 쇠걸이에는 아직 빛이 든다. 거기에만 방문 표시를 달 수 있다."}]},
         {"id":"ear","label":"단비의 빈 통을 들고 안팎에서 문을 밀어 본다","to":"room","set":{"c13.sound":"yes"},"unless":{"c13.sound":"*"},"result":[{"text":"통을 바깥 창턱에 두면 밖에서도 제 자리를 찾는다. 굳이 큰 문을 밀 이유가 없다."}]},
         {"id":"talk","label":"밤마다 물을 파는 다솜에게 주문 받는 법을 듣는다","to":"stall","when":{"c13.light":"yes","c13.sound":"yes"},"unless":{"c13.signal":"*"}},
-        {"id":"split","label":"낮잠 방과 밤 작업대를 나눠 쓰고 밖에 방문 표시를 건다","to":"done","set":{"c13.lodging":"split","c13.done":"yes"},"when":{"c13.signal":"yes"}}
+        {"id":"split","label":"낮잠 방과 밤 작업대를 나눠 쓰고 밖에 방문 표시를 건다","preview":"낮잠 자리와 물건 받는 창턱을 나눕니다. 다음 방문자는 손잡이 표시를 보고 기다립니다.","to":"done","set":{"c13.lodging":"split","c13.done":"yes"},"when":{"c13.signal":"yes"}}
       ]
     },
     "stall": {

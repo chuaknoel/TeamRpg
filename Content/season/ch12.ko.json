@@ -42,12 +42,12 @@
         {"text":"율 «내 이름으로 자릴 맡아 주면 막 뜬 걸 먹겠지요. 그동안 마지막 통이랑 국자는 누가 씻어요?»","when":{"c12.sample":"bell"}}
       ],
       "choices": [
-        {"id":"jar","label":"뚜껑 단지에 야간 몫을 남긴다 · 아무 때나 수령","to":"done","set":{"c12.supper":"jar","c12.done":"yes"}},
-        {"id":"seat","label":"끝자리와 솥불을 남긴다 · 다 돌아오면 함께 정리","to":"done","set":{"c12.supper":"seat","c12.done":"yes"}},
+        {"id":"jar","label":"뚜껑 단지에 야간 몫을 남긴다 · 아무 때나 수령","preview":"국을 작은 단지에 덮어 둡니다. 늦은 사람이 스스로 열 수 있습니다.","to":"done","set":{"c12.supper":"jar","c12.done":"yes"}},
+        {"id":"seat","label":"끝자리와 솥불을 남긴다 · 다 돌아오면 함께 정리","preview":"율의 자리를 맡아 둡니다. 새벽 근무가 끝나도 따뜻한 상에 함께 앉습니다.","to":"done","set":{"c12.supper":"seat","c12.done":"yes"}},
         {"id":"touch","label":"같은 국을 사발과 단지에서 번갈아 떠 본다","to":"service","set":{"c12.spoon":"yes"},"unless":{"c12.spoon":"*"},"result":[{"text":"밥알은 사발에서 빨리 굳고 단지에서 조금 더 불었다. 율은 부드러운 쪽도 좋다고 한다."}]},
         {"id":"hear","label":"두 줄의 종을 붙잡고 율의 배식 순서를 세 본다","to":"service","set":{"c12.bell":"yes"},"unless":{"c12.bell":"*"},"result":[{"text":"첫째와 셋째 사이에는 배식대를 오갈 틈이 없다. 둘째 종 뒤쪽은 보리 쪽 국자가 비는 시간과 겹친다."}]},
         {"id":"exchange","label":"빈 솥뚜껑을 종 삼아 새 교대를 맞춰 본다","to":"practice","when":{"c12.spoon":"yes","c12.bell":"yes"},"unless":{"c12.pair":"*"}},
-        {"id":"swap","label":"둘째 종에 율과 국자 당번이 자리를 바꾼다","to":"done","set":{"c12.supper":"swap","c12.done":"yes"},"when":{"c12.pair":"yes"}}
+        {"id":"swap","label":"둘째 종에 율과 국자 당번이 자리를 바꾼다","preview":"종루와 부엌 당번이 자리를 잠시 바꿉니다. 두 사람이 앉을 시간이 생깁니다.","to":"done","set":{"c12.supper":"swap","c12.done":"yes"},"when":{"c12.pair":"yes"}}
       ]
     },
     "practice": {

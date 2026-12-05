@@ -21,6 +21,7 @@ internal sealed class SeasonChoice : SeasonCondition
     public required string Id { get; init; }
     public required string Label { get; init; }
     public required string To { get; init; }
+    public string? Preview { get; init; }
     public Dictionary<string,string> Set { get; init; } = new();
     public string? Battle { get; init; }
     public SeasonLine[] Result { get; init; } = [];
@@ -87,6 +88,7 @@ internal static class SeasonCatalog
                         throw new InvalidDataException($"{id} · 장면 또는 선택지 정의가 잘못되었습니다.");
                     foreach (var choice in node.Choices)
                         if (string.IsNullOrWhiteSpace(choice.Id) || string.IsNullOrWhiteSpace(choice.Label) ||
+                            choice.Preview != null && string.IsNullOrWhiteSpace(choice.Preview) ||
                             !book.Nodes.ContainsKey(choice.To) || choice.Result == null || choice.Set == null ||
                             choice.Set.Any(p => !book.Facts.TryGetValue(p.Key, out var values) || !values.Contains(p.Value)))
                             throw new InvalidDataException($"{id}/{choice.Id} · 선택 목적지 또는 결과 값이 잘못되었습니다.");
