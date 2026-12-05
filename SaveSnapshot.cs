@@ -73,8 +73,8 @@ internal sealed record SaveSnapshot(
         SeasonJourney.Validate(World.Season, World.ChapterThreeStep, World.GuideConsent);
         RoadJournal.Validate(World.RoadMeetings, World.ChapterThreeStep, World.Season?.Chapter ?? 4);
         if (World.Requests != null)
-            RequestJournal.Validate(World.Requests, JourneyReview.CompletedAt(World.Stage, World.ChapterTwoStep,
-                World.ChapterThreeStep, World.Season), World.Season?.Facts);
+            RequestJournal.ValidateWorld(World.Requests, JourneyReview.CompletedAt(World.Stage, World.ChapterTwoStep,
+                World.ChapterThreeStep, World.Season), World.Season?.Facts, World.RoadMeetings, World.Season?.Chapter ?? 4);
 
         // 복원에 실패해도 현재 세션 및 싱글턴 카탈로그의 구매 플래그를 건드리지 않는다.
         var items = ItemManager.CreateCatalog();

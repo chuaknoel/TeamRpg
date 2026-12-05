@@ -101,16 +101,23 @@ internal static class TownVoices
 
             Console.WriteLine($"\n[{person.Name} · {person.Trade}]");
             Dialogue.Show($"resident.{person.Id}.hello", person.Greeting);
-            road?.Recall(person.Id);
-            if (requests != null) ResidentRequests.Echoes(person.Id, requests);
+            bool hasMemories = road?.Memories(person.Id) == true;
+            if (requests != null) hasMemories |= ResidentRequests.Echoes(person.Id, requests);
             while (true)
             {
                 for (int i = 0; i < person.Questions.Length; i++) Console.WriteLine($"{i + 1}. {person.Questions[i].Label}");
                 if (requests != null) Console.WriteLine("R. 주민 부탁과 후일담");
-                Console.Write("L. 다른 사람 찾기   0. 원래 장소로: ");
-                input = Screen.ReadChoice()?.Trim();
+                if (hasMemories) Console.WriteLine("H. 길에서 들은 후일담 다시 읽기");
+                Console.Write("L. 다른 사람 찾기   0. 원래 장소로 (Esc): ");
+                input = Screen.ReadChoice(escapeAsBack: true)?.Trim();
                 if (input == null || input == "0") return;
                 if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; break; }
+                if (hasMemories && string.Equals(input, "h", StringComparison.OrdinalIgnoreCase))
+                {
+                    road?.Recall(person.Id);
+                    if (requests != null) ResidentRequests.Echoes(person.Id, requests, replayRoad: true);
+                    continue;
+                }
                 if (requests != null && save != null && string.Equals(input, "r", StringComparison.OrdinalIgnoreCase))
                 {
                     ResidentRequests.Open(person.Id, completed, facts, requests, save);

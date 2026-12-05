@@ -3,7 +3,11 @@ using System.Text.Json.Serialization;
 
 namespace TeamRpg;
 
-public sealed record RoadVisit([property: JsonRequired] string Event, [property: JsonRequired] string? Choice);
+public sealed record RoadVisit([property: JsonRequired] string Event, [property: JsonRequired] string? Choice)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? HelpedIn { get; init; }
+}
 internal sealed record RoadOption(string Id, string Label, string Result, string Echo, string? Gear);
 internal sealed record RoadScene(string Id, string Title, string Resident, int FromChapter, string Intro,
     RoadOption[] Options, RoadVisit? Requires);
@@ -50,6 +54,7 @@ internal sealed class RoadJournal
 
     internal RoadJournal(Dictionary<int,RoadVisit>? saved = null) =>
         visits = saved == null ? new() : new(saved);
+    internal IReadOnlyDictionary<int,RoadVisit> Entries => visits;
     internal Dictionary<int,RoadVisit>? Snapshot => visits.Count == 0 ? null : new(visits);
 
     internal static void Validate(Dictionary<int,RoadVisit>? saved, int chapterThreeStep, int current)
@@ -58,33 +63,38 @@ internal sealed class RoadJournal
         if (chapterThreeStep != 4 || saved.Count == 0) throw new InvalidDataException("길에서 만난 일의 진행 시점이 맞지 않습니다.");
         var prior = new Dictionary<string,RoadVisit>(StringComparer.Ordinal);
         bool pending = false;
+        int lastHelp = 0;
         foreach (var (chapter, visit) in saved.OrderBy(p => p.Key))
         {
-            if (pending || chapter > current || visit == null || string.IsNullOrWhiteSpace(visit.Event) ||
+            if (pending || chapter > current || chapter <= lastHelp || visit == null ||
+                visit.HelpedIn is int helped && (visit.Choice == null || helped < chapter || helped > current) || string.IsNullOrWhiteSpace(visit.Event) ||
                 !RoadCatalog.All.TryGetValue(visit.Event, out var scene) || chapter < scene.FromChapter ||
-                scene.Requires is {} condition && prior.GetValueOrDefault(condition.Event) != condition ||
+                scene.Requires is {} condition && (!prior.TryGetValue(condition.Event, out var earlier) ||
+                    earlier.Choice != condition.Choice || earlier.HelpedIn >= chapter) ||
                 !prior.TryAdd(visit.Event, visit) || visit.Choice != null && !scene.Options.Any(o => o.Id == visit.Choice))
                 throw new InvalidDataException($"길에서 만난 일의 장·선택·선행 기록을 확인하세요 · {chapter}");
             pending = visit.Choice == null;
+            lastHelp = visit.HelpedIn ?? chapter;
         }
     }
 
     private IEnumerable<RoadScene> Eligible(int chapter) => RoadCatalog.All.Values.Where(s =>
         s.FromChapter <= chapter && !visits.Values.Any(v => v.Event == s.Id) &&
-        (s.Requires == null || visits.Any(v => v.Key < chapter && v.Value == s.Requires)));
+        (s.Requires == null || visits.Any(v => (v.Value.HelpedIn ?? v.Key) < chapter && v.Value.Event == s.Requires.Event && v.Value.Choice == s.Requires.Choice)));
 
     // An unfinished visit stays at its original chapter even if the story advances.
     private int VisitChapter(int current)
     {
         var last = visits.LastOrDefault();
-        return last.Value is { Choice: null } ? last.Key : current;
+        return last.Value != null && (last.Value.Choice == null || last.Value.HelpedIn == current) ? last.Key : current;
     }
 
     internal string? Hint(int chapter)
     {
         if (visits.TryGetValue(VisitChapter(chapter), out var visit))
             return (visit.Choice == null ? "이어 보기 · " : "돌아보기 · ") + RoadCatalog.All[visit.Event].Title;
-        return Eligible(chapter).Any() ? "들러 보기" : null;
+        if (!Eligible(chapter).Any()) return null;
+        return visits.Count == 0 ? "주민을 돕는 선택 · 지금 들르거나 나중에" : "들러 보기";
     }
 
     private bool SaveVisit(int chapter, RoadVisit next, Func<bool> save)
@@ -106,7 +116,9 @@ internal sealed class RoadJournal
     internal void Open(int current, Player player, Func<bool> save)
     {
         int chapter = VisitChapter(current);
-        if (!visits.TryGetValue(chapter, out var visit))
+        bool firstOffer = !visits.TryGetValue(chapter, out var stored);
+        RoadVisit visit;
+        if (firstOffer)
         {
             var eligible = Eligible(chapter).ToArray();
             var followups = eligible.Where(s => s.Requires != null).ToArray();
@@ -115,14 +127,19 @@ internal sealed class RoadJournal
             visit = new RoadVisit(pool[Random.Shared.Next(pool.Length)].Id, null);
             if (!SaveVisit(chapter, visit, save)) return;
         }
+        else visit = stored!;
         var scene = RoadCatalog.All[visit.Event];
         Console.WriteLine($"[길에서 만난 일 · {scene.Title}] {TownVoices.NameOf(scene.Resident)}");
         if (visit.Choice != null)
         {
-            Console.WriteLine(scene.Options.First(o => o.Id == visit.Choice).Result);
+            var chosen = scene.Options.First(o => o.Id == visit.Choice);
+            Console.WriteLine($"내가 고른 행동 · {chosen.Label}");
+            Console.WriteLine(chosen.Result);
             return;
         }
-        Console.WriteLine(scene.Intro);
+        string introKey = $"road.{scene.Id}.intro";
+        if (firstOffer || !Dialogue.WasShown(introKey, scene.Intro)) Dialogue.Show(introKey, scene.Intro);
+        else Console.WriteLine("보던 상황 · V. 상황 설명 다시 보기");
         var options = scene.Options.Where(o => o.Gear == null ||
             (o.Gear == "armor" ? player.equippedArmor != null : player.equippedWeapon != null)).ToArray();
         for (int i = 0; i < options.Length; i++)
@@ -136,22 +153,40 @@ internal sealed class RoadJournal
             Console.Write("선택: ");
             string? input = Screen.ReadChoice(escapeAsBack: true)?.Trim();
             if (input == null || input == "0") return;
+            if (string.Equals(input, "v", StringComparison.OrdinalIgnoreCase))
+            { Console.WriteLine(scene.Intro); continue; }
             if (!int.TryParse(input, out int number) || number < 1 || number > options.Length)
             { Console.WriteLine("표시된 행동 번호를 입력하세요."); continue; }
             var option = options[number - 1];
-            if (SaveVisit(chapter, visit with { Choice = option.Id }, save))
+            var resolved = visit with { Choice = option.Id, HelpedIn = current > chapter ? current : null };
+            if (SaveVisit(chapter, resolved, save))
+            {
                 Console.WriteLine(option.Result);
+                if (RoadRequests.For(resolved) is {} q)
+                {
+                    string when = current == SeasonCatalog.Load().Keys.Max() ? "본편을 마치면" : "다음 장에서";
+                    Console.WriteLine($"{when} · {TownVoices.NameOf(q.Issuer)}의 부탁 〈{q.Title}〉 (R)");
+                }
+            }
             return;
         }
     }
 
-    internal void Recall(string resident)
+    internal void Recall(string resident) => Memories(resident, replay: true);
+
+    internal bool Memories(string resident, bool replay = false)
     {
+        bool available = false;
+        using var passage = Dialogue.BeginPassage();
         foreach (var visit in visits.Values)
         {
             var scene = RoadCatalog.All[visit.Event];
-            if (scene.Resident == resident && visit.Choice != null)
-                Console.WriteLine(scene.Options.First(o => o.Id == visit.Choice).Echo);
+            if (scene.Resident != resident || visit.Choice == null) continue;
+            available = true;
+            string line = scene.Options.First(o => o.Id == visit.Choice).Echo;
+            string key = $"road.{scene.Id}.{visit.Choice}.echo";
+            if (replay || !Dialogue.WasShown(key, line)) Dialogue.Show(key, line);
         }
+        return available;
     }
 }
