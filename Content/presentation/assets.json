@@ -139,7 +139,7 @@
     "kind": "portrait",
     "label": "기록관 세른",
     "file": "portraits/seren.webp",
-    "description": "기록관 세른이 접은 문서와 서고 열쇠를 들었다."
+    "description": "기록관 세른이 접은 문서와 서고 열쇠를 들고 있다."
   },
   "naru": {
     "kind": "portrait",
@@ -214,7 +214,7 @@
   "balance": {
     "kind": "ambience",
     "label": "저울추",
-    "description": "추가 장대 위에서 짧게 미끄러진다."
+    "description": "저울추가 장대 위에서 짧게 미끄러진다."
   },
   "loan-tools": {
     "kind": "ambience",
