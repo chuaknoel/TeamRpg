@@ -1,4 +1,226 @@
 {
+  "shop-counter": {
+    "kind": "background",
+    "label": "정착지의 연락 창구"
+  },
+  "field-ledger": {
+    "kind": "background",
+    "label": "귀환 장부가 놓인 여관 탁자"
+  },
+  "patrol": {
+    "kind": "background",
+    "label": "얕은 물가로 들어가는 길"
+  },
+  "wet-rock": {
+    "kind": "background",
+    "label": "갈고리 표식이 있는 물가"
+  },
+  "recipient-table": {
+    "kind": "background",
+    "label": "관측패를 건네는 자리"
+  },
+  "royal-files": {
+    "kind": "background",
+    "label": "왕실 서고"
+  },
+  "canal": {
+    "kind": "background",
+    "label": "메아리 수로"
+  },
+  "sluice-gate": {
+    "kind": "background",
+    "label": "제한 통행 수문"
+  },
+  "family-path": {
+    "kind": "background",
+    "label": "가족들의 빨랫줄 옆길"
+  },
+  "checkpoint": {
+    "kind": "background",
+    "label": "정착지 초소"
+  },
+  "pocketbook": {
+    "kind": "background",
+    "label": "펼친 야전수첩"
+  },
+  "bakery": {
+    "kind": "background",
+    "label": "물길 건너 빵집"
+  },
+  "waterside": {
+    "kind": "background",
+    "label": "강가의 둑길"
+  },
+  "market": {
+    "kind": "background",
+    "label": "정착지 장터"
+  },
+  "storeroom": {
+    "kind": "background",
+    "label": "물자 창고"
+  },
+  "bell-tower": {
+    "kind": "background",
+    "label": "종루 아래"
+  },
+  "post-office": {
+    "kind": "background",
+    "label": "썰물의 우편국"
+  },
+  "ship-dock": {
+    "kind": "background",
+    "label": "나루 선착장"
+  },
+  "water-map": {
+    "kind": "background",
+    "label": "큰물 예보판"
+  },
+  "alley": {
+    "kind": "background",
+    "label": "수레가 지나는 골목"
+  },
+  "soup-kitchen": {
+    "kind": "background",
+    "label": "모퉁이 솥집"
+  },
+  "quiet-room": {
+    "kind": "background",
+    "label": "골목의 여인숙"
+  },
+  "rain-road": {
+    "kind": "background",
+    "label": "처마 아래의 배달길"
+  },
+  "scales": {
+    "kind": "background",
+    "label": "강 건너에서 돌아온 저울"
+  },
+  "loan-window": {
+    "kind": "background",
+    "label": "공구 대여 창구"
+  },
+  "hearing": {
+    "kind": "background",
+    "label": "두 증인의 책상"
+  },
+  "lost-property": {
+    "kind": "background",
+    "label": "유품 보관소"
+  },
+  "water-test": {
+    "kind": "background",
+    "label": "물눈금을 맞추는 작업대"
+  },
+  "dike": {
+    "kind": "background",
+    "label": "옛 둑 위의 수레길"
+  },
+  "post-roof": {
+    "kind": "background",
+    "label": "우체통이 있는 처마"
+  },
+  "market-table": {
+    "kind": "background",
+    "label": "장날의 저녁상"
+  },
+  "trip-notes": {
+    "kind": "background",
+    "label": "첫 배의 야전수첩"
+  },
+  "water-shrine": {
+    "kind": "background",
+    "label": "수로 문턱 안쪽"
+  },
+  "watermark": {
+    "kind": "background",
+    "label": "돌벽에 남은 수위선"
+  },
+  "seren": {
+    "kind": "portrait",
+    "label": "기록관 세른",
+    "file": "portraits/seren.webp",
+    "description": "기록관 세른이 접은 문서와 서고 열쇠를 들었다."
+  },
+  "naru": {
+    "kind": "portrait",
+    "label": "가족 연락인 나루",
+    "file": "portraits/naru.webp",
+    "description": "나루가 물가의 밧줄을 손에 쥐고 있다."
+  },
+  "innkeeper": {
+    "kind": "portrait",
+    "label": "여관 주인",
+    "file": "portraits/innkeeper.webp",
+    "description": "여관 주인이 두 손으로 그릇을 내민다."
+  },
+  "baker": {
+    "kind": "portrait",
+    "label": "제빵사",
+    "file": "portraits/baker.webp",
+    "description": "제빵사가 식은 빵을 안고 배달표를 확인한다."
+  },
+  "moran": {
+    "kind": "portrait",
+    "label": "수레 수리공 모란",
+    "file": "portraits/moran.webp",
+    "description": "수레 수리공 모란이 바퀴 곁에서 일한다."
+  },
+  "inn-hearth": {
+    "kind": "ambience",
+    "label": "여관의 화롯불",
+    "description": "불이 작게 튀고 그릇이 한 번 닿는다.",
+    "file": "ambience/inn-hearth.wav"
+  },
+  "archive-pages": {
+    "kind": "ambience",
+    "label": "서고의 종이",
+    "description": "종이 한 장을 들어 넘기고 책상에 내려놓는다.",
+    "file": "ambience/archive-pages.wav"
+  },
+  "canal-drip": {
+    "kind": "ambience",
+    "label": "수로의 물방울",
+    "description": "수로의 물방울이 떨어지고 벽에서 약하게 되울린다.",
+    "file": "ambience/canal-drip.wav"
+  },
+  "bakery-oven": {
+    "kind": "ambience",
+    "label": "빵집의 화덕",
+    "description": "화덕 앞에서 나무 주걱이 밀렸다가 멈춘다.",
+    "file": "ambience/bakery-oven.wav"
+  },
+  "market-bell": {
+    "kind": "ambience",
+    "label": "장터의 종",
+    "description": "열린 장터 너머로 종소리와 잔향이 들린다.",
+    "file": "ambience/market-bell.wav"
+  },
+  "ferry-oars": {
+    "kind": "ambience",
+    "label": "나룻배의 노",
+    "description": "노가 걸이에 닿고 물을 밀어낸다.",
+    "file": "ambience/ferry-oars.wav"
+  },
+  "cart-wheel": {
+    "kind": "ambience",
+    "label": "수레바퀴",
+    "description": "수레바퀴가 골목의 낮은 턱에 닿는다."
+  },
+  "rain-eaves": {
+    "kind": "ambience",
+    "label": "처마의 빗물",
+    "description": "처마 끝에서 빗물이 떨어진다."
+  },
+  "balance": {
+    "kind": "ambience",
+    "label": "저울추",
+    "description": "추가 장대 위에서 짧게 미끄러진다."
+  },
+  "loan-tools": {
+    "kind": "ambience",
+    "label": "대여 공구",
+    "description": "공구를 걸이에 걸면 금속이 가볍게 맞닿는다."
+  },
   "workshop": {
     "kind": "background",
     "label": "강 건너 물레방",
@@ -106,7 +328,9 @@
   },
   "oars": {
     "kind": "ambience",
-    "label": "안개 속 노 젓는 소리"
+    "label": "안개 속 노 젓는 소리",
+    "file": "ambience/ferry-oars.wav",
+    "description": "노가 걸이에 닿고 물을 밀어낸다."
   },
   "gyeori": {
     "kind": "portrait",

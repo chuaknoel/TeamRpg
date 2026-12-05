@@ -1,0 +1,35 @@
+{
+  "chapter": 7,
+  "default": {
+    "background": "post-office",
+    "ambience": "canal-drip",
+    "portraits": []
+  },
+  "nodes": {
+    "button": {
+      "background": "post-office",
+      "ambience": "archive-pages"
+    },
+    "done": {
+      "background": "post-office",
+      "ambience": "archive-pages"
+    },
+    "dock": {
+      "background": "ship-dock",
+      "ambience": "ferry-oars"
+    },
+    "dockProof": {
+      "background": "ship-dock",
+      "ambience": "ferry-oars"
+    },
+    "roof": {
+      "background": "post-roof",
+      "ambience": "rain-eaves"
+    },
+    "attic": {
+      "background": "post-roof",
+      "ambience": "rain-eaves"
+    }
+  },
+  "signals": []
+}

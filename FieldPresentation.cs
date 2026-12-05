@@ -14,10 +14,12 @@ internal sealed record FieldLayout(int Chapter, FieldSet Default, Dictionary<str
     public FieldVariant[] Variants { get; init; } = [];
 }
 internal sealed record FieldView(FieldAsset Background, FieldAsset[] Portraits, FieldAsset? Ambience, string? Signal);
+internal sealed record OpeningSite(string Chapter, string Title, string Goal, FieldSet Set);
 
 internal static class FieldPresentation
 {
-    private sealed record Catalog(Dictionary<int,FieldLayout> Layouts, Dictionary<string,FieldAsset> Assets);
+    private sealed record Catalog(Dictionary<int,FieldLayout> Layouts, Dictionary<string,FieldAsset> Assets,
+        Dictionary<string,OpeningSite> OpeningSites);
     private static readonly Lazy<Catalog> catalog = new(Load);
     private static readonly JsonSerializerOptions json = new(JsonSerializerDefaults.Web);
 
@@ -39,6 +41,16 @@ internal static class FieldPresentation
         if (asset.File == null) return null;
         string path = GameContentPath.For(Path.Combine("media",asset.File));
         return File.Exists(path) ? path : null;
+    }
+
+    internal static OpeningSite Opening(string key) => catalog.Value.OpeningSites.TryGetValue(key, out var site) ? site
+        : throw new InvalidDataException($"장면 표시 원고에서 장소를 찾을 수 없습니다 · {key}");
+
+    internal static FieldView OpeningView(OpeningSite site)
+    {
+        var assets = catalog.Value.Assets;
+        return new FieldView(assets[site.Set.Background!], (site.Set.Portraits ?? []).Select(id => assets[id]).ToArray(),
+            site.Set.Ambience == null ? null : assets[site.Set.Ambience], null);
     }
 
     private static T Read<T>(string path) where T : class
@@ -84,7 +96,17 @@ internal static class FieldPresentation
             if (layout.Signals.Any(line => line == null || string.IsNullOrWhiteSpace(line.Text) || !ValidCondition(line)))
                 throw new InvalidDataException($"장면 표시 조건을 확인하세요 · {Path.GetFileName(path)}");
         }
-        return new Catalog(layouts, assets);
+        string openingFile = Path.Combine(root, "opening.json");
+        var openings = File.Exists(openingFile) ? Read<Dictionary<string,OpeningSite>>(openingFile) : [];
+        foreach (var (id, site) in openings)
+        {
+            if (site?.Set?.Background == null || string.IsNullOrWhiteSpace(site.Chapter) ||
+                string.IsNullOrWhiteSpace(site.Title) || string.IsNullOrWhiteSpace(site.Goal) ||
+                !IsKind(site.Set.Background, "background") || !IsKind(site.Set.Ambience, "ambience") ||
+                site.Set.Portraits?.Any(p => string.IsNullOrWhiteSpace(p) || !IsKind(p, "portrait")) == true)
+                throw new InvalidDataException($"초반 장면 표시 원고를 확인하세요 · {id}");
+        }
+        return new Catalog(layouts, assets, openings);
 
         bool IsKind(string? id, string kind) => id == null || assets.TryGetValue(id, out var a) && a.Kind == kind;
         bool ValidCondition(SeasonCondition condition) => condition.When != null && condition.Unless != null &&

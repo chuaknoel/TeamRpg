@@ -1,0 +1,40 @@
+{
+  "chapter": 16,
+  "default": {
+    "background": "loan-window",
+    "ambience": "loan-tools",
+    "portraits": []
+  },
+  "nodes": {
+    "start": {
+      "portraits": [
+        "sanha"
+      ]
+    },
+    "margin": {
+      "portraits": [
+        "sanha"
+      ]
+    },
+    "farewell": {
+      "portraits": [
+        "sanha"
+      ]
+    },
+    "east": {
+      "ambience": "ferry-oars",
+      "portraits": [
+        "iseul"
+      ]
+    },
+    "pier": {
+      "background": "ship-dock",
+      "ambience": "landing-water"
+    },
+    "pierTrace": {
+      "background": "ship-dock",
+      "ambience": "landing-water"
+    }
+  },
+  "signals": []
+}

@@ -55,11 +55,12 @@ def current_scene(game,book,state,graph,presentation):
     if presentation:
         signals=check_lines(view,presentation.get('signals',[]),context)
         seen.extend(signals)
-        normalized=''.join(view.split());goal='지금할일·'+''.join(node['goal'].split())
+        prefix = '이곳에서더할일·' if re.search(r'\d+\. 다음 장 ·',view) else '지금할일·'
+        normalized=''.join(view.split());goal=prefix+''.join(node['goal'].split())
         assert goal in normalized,goal
         visible=[l for l in node['lines'] if Routes.matches(l,context)]
         if visible:
-            first=''.join(visible[0]['text'].split())[:12]; assert normalized.index('지금할일·')<normalized.index(first)
+            first=''.join(visible[0]['text'].split())[:12]; assert normalized.index(prefix)<normalized.index(first)
     options={c['label']:i for c,(i,_) in graph.options(state)}
     for label,index in options.items(): assert has_text(view,f'{index}. {label}'),(state.node,label)
     for c in node['choices']:

@@ -20,6 +20,7 @@
     },
     "float": {
       "background": "float",
+      "ambience": "landing-water",
       "portraits": [
         "taeon",
         "sanha"

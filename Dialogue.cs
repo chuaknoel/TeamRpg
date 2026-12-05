@@ -114,24 +114,29 @@ internal static class Dialogue
         return Render(id, text, text, delay, revision, ref expand);
     }
 
-    private static bool Render(string id, string template, string text, int delay, int revision, ref bool expand)
+    private static bool Render(string id, string template, string text, double delay, int revision, ref bool expand)
     {
         string key = ReadKey(id, template, revision);
         bool fresh = !history.Value.Contains(key) && passage?.Contains(key) != true;
-        delay = PlaySettings.Current.TextSpeed switch { 1 => Math.Max(0, delay / 3), 2 => 0, _ => delay };
+        delay = Math.Min(delay, Math.Min(10, 450.0 / Math.Max(text.Length, 1)));
+        delay = PlaySettings.Current.TextSpeed switch { 1 => delay / 3, 2 => 0, _ => delay };
         if (fresh && !expand && !Program.FastText && delay > 0 && !Console.IsInputRedirected && !Console.IsOutputRedirected)
         {
             passage?.Flush();
-            for (int i = 0; i < text.Length; i++)
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            int written = 0;
+            while (written < text.Length)
             {
                 if (Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.Spacebar)
                 {
                     expand = true;
-                    Console.Write(text[i..]);
+                    Console.Write(text[written..]);
                     break;
                 }
-                Console.Write(text[i]);
-                Thread.Sleep(delay);
+                int visible = Math.Min(text.Length, 1 + (int)(clock.Elapsed.TotalMilliseconds / delay));
+                Console.Out.Write(text.AsSpan(written, visible - written));
+                written = visible;
+                if (written < text.Length) Thread.Sleep(10);
             }
             Console.WriteLine();
         }
@@ -155,12 +160,14 @@ internal static class Dialogue
             if (!string.IsNullOrEmpty(page.Art)) Screen.Art(page.Art);
             bool expand = false;
             bool fresh = false;
+            int characters = page.Lines.Sum(id => Text(id).Length);
+            double delay = Math.Min(page.Delay, 1200.0 / Math.Max(characters, 1));
             using (BeginPassage())
             {
                 foreach (var line in page.Lines)
                 {
                     var text = Text(line);
-                    fresh |= Render(line, text, text, page.Delay, 1, ref expand);
+                    fresh |= Render(line, text, text, delay, 1, ref expand);
                 }
             }
             if (fresh && page.Title.Length > 0)
