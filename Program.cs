@@ -20,6 +20,7 @@ internal static class Program
             FastText = args.Contains("--fast", StringComparer.OrdinalIgnoreCase);
             Music.Muted = args.Contains("--mute", StringComparer.OrdinalIgnoreCase);
             Dialogue.Validate();
+            SeasonCatalog.Load();
             Game.Instance.Start();
             return 0;
         }
