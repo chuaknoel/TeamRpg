@@ -32,7 +32,8 @@ public static class Music
             StopMusic();
             if (!File.Exists(filePath))
             {
-                WarnOnce();
+                // A clean build ships without the optional legacy soundtrack.
+                if (Directory.Exists(Path.GetDirectoryName(filePath))) WarnOnce();
                 return;
             }
 

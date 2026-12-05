@@ -71,3 +71,24 @@ jobs:
             python tests/finale/campaign.py "$publish/TeamRpg.exe" $proof $policy
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+      - name: 기본 설정 첫 원정 1~26장과 이전 완결 저장 검사
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          python tests/firstplay/first_run.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/first-full"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Select-String -Quiet -SimpleMatch '음원 또는 출력 장치' "$env:RUNNER_TEMP/first-full/terminal.json") {
+            throw '선택형 배경 음악을 설치하지 않은 첫 실행에 장치 경고가 표시됐습니다.'
+          }
+          python tests/firstplay/next_chapter.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/first-next"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/cards.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/card_input.py $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($policy in 'pier','raft','pass') {
+            python tests/firstplay/returning.py "$publish/TeamRpg.exe" "tests/firstplay/fixtures/$policy.json" "$env:RUNNER_TEMP/first-return-$policy"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }

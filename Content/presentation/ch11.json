@@ -1,0 +1,31 @@
+{
+  "chapter": 11,
+  "default": {
+    "background": "alley",
+    "ambience": "cart-wheel",
+    "portraits": []
+  },
+  "nodes": {
+    "start": {
+      "portraits": [
+        "moran"
+      ]
+    },
+    "bench": {
+      "portraits": [
+        "moran"
+      ]
+    },
+    "test": {
+      "portraits": [
+        "moran"
+      ]
+    },
+    "done": {
+      "portraits": [
+        "moran"
+      ]
+    }
+  },
+  "signals": []
+}

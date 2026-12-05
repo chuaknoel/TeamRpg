@@ -1,0 +1,27 @@
+{
+  "chapter": 6,
+  "default": {
+    "background": "market",
+    "ambience": "market-bell",
+    "portraits": []
+  },
+  "nodes": {
+    "warehouse": {
+      "background": "storeroom",
+      "ambience": "canal-drip"
+    },
+    "quarry": {
+      "background": "watermark",
+      "ambience": "canal-drip"
+    },
+    "compare": {
+      "background": "board",
+      "ambience": "archive-pages"
+    },
+    "roster": {
+      "background": "board",
+      "ambience": "archive-pages"
+    }
+  },
+  "signals": []
+}

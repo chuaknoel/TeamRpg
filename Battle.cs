@@ -157,12 +157,6 @@ namespace TeamRpg
                 nextForecast = null;
             }
 
-            if (!compact && player.IsAlive())
-            {
-                Game.Instance.WaitForKeyPress();
-                Screen.Clear();
-            }
-
             // 모든 몬스터가 죽었는지 다시 확인
             if (player.Health > 0 && monsters.All(monster => monster.Health <= 0))
             {

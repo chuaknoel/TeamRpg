@@ -8,6 +8,7 @@
   "nodes": {
     "basin": {
       "background": "wash",
+      "ambience": "landing-water",
       "portraits": [
         "seokdam"
       ]

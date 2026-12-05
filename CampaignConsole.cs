@@ -23,6 +23,8 @@ internal sealed class CampaignConsole
     private readonly Action checkpoint;
     private readonly CampaignText text;
     private readonly string job;
+    private string cardSite = "notice";
+    private string[] cardLines = [];
 
     internal CampaignConsole(CampaignText text, string job, CampaignProgress progress, FieldCasebook casebook, Action checkpoint)
     {
@@ -49,34 +51,45 @@ internal sealed class CampaignConsole
     {
         var scene = text.Scenes[key];
         bool army = job == "육군 이등별";
-        Dialogue.Show($"campaign.{key}.{(army ? "army" : "normal")}", army ? scene.Army : scene.Normal);
+        cardSite = key switch
+        {
+            "ledger" when army => "duty-ledger",
+            "epilogueCrown" => "crown",
+            "epilogueFamily" => "family",
+            _ => key
+        };
+        cardLines = [army ? scene.Army : scene.Normal];
+        Dialogue.Show($"campaign.{key}.{(army ? "army" : "normal")}", cardLines[0]);
     }
 
-    private static string Choose(params string[] options)
+    private string Choose(params string[] options)
     {
         while (true)
         {
             foreach (string option in options)
                 Console.WriteLine(option);
+            Console.WriteLine(OpeningCards.Hint);
             Console.Write("선택: ");
-            string answer = Screen.ReadChoice()?.Trim() ?? throw new EndOfStreamException();
+            string answer = OpeningCards.Read(OpeningCards.First(cardSite, cardLines, options) with { Goal = Goal });
             if (options.Any(option => option.StartsWith(answer + ". ", StringComparison.Ordinal)))
                 return answer;
             Console.WriteLine("표시된 번호를 입력하세요.");
         }
     }
 
-    private static void Continue()
+    private void Continue()
     {
         Console.WriteLine(Dialogue.Text("campaign.07"));
-        if (Console.ReadLine() is null)
-            throw new EndOfStreamException();
+        Console.WriteLine(OpeningCards.Hint);
+        OpeningCards.Read(new(cardSite, cardLines, [], null) { Goal = Goal, Enter = "돌아가기" });
     }
 
-    public void VisitContact()
+    public void VisitContact(bool clear = true)
     {
-        Screen.Clear();
+        if (clear) Screen.Clear();
         Console.WriteLine(text.Title);
+        cardSite = Progress.Stage == CampaignStage.TagFound ? "report" : "contact";
+        cardLines = [Goal];
         switch (Progress.Stage)
         {
             case CampaignStage.Available:
@@ -98,6 +111,7 @@ internal sealed class CampaignConsole
                     {
                         checkpoint();
                         ShowScene(target == ReportTarget.Crown ? "epilogueCrown" : "epilogueFamily");
+                        Console.WriteLine("제2장 · 두 가지 필체가 열렸습니다. 정착지 12번에서 첫 증거를 확인하세요.");
                     }
                 }
                 break;
@@ -113,12 +127,15 @@ internal sealed class CampaignConsole
     {
         Screen.Clear();
         Console.WriteLine(Dialogue.Text("campaign.16"));
+        cardSite = "ledger";
+        cardLines = [Dialogue.Text("campaign.17")];
         if (Progress.Stage != CampaignStage.Available)
         {
             ShowScene("ledger");
             if (Progress.ReadLedger())
                 checkpoint();
             Dialogue.Show($"campaign.origin.{job}", text.Origins[job]);
+            cardLines = [..cardLines, text.Origins[job]];
         }
         else
             Console.WriteLine(Dialogue.Text("campaign.17"));
@@ -130,6 +147,8 @@ internal sealed class CampaignConsole
     {
         if (Progress.Stage != CampaignStage.LedgerRead)
             return;
+        cardSite = "site";
+        cardLines = [Dialogue.Text("campaign.18")];
         Console.WriteLine(Dialogue.Text("campaign.18"));
         if (Choose(Dialogue.Text("campaign.19"), Dialogue.Text("campaign.20")) == "1"
             && Progress.InspectSite(true))
@@ -155,6 +174,8 @@ internal sealed class CampaignConsole
                 Console.WriteLine($"[{job}의 단서] {text.Origins[job]}\n");
             foreach (var entry in text.Lore.Where(entry => entry.MinStage <= (int)Progress.Stage))
                 Console.WriteLine($"[{entry.Title}] {entry.Body}\n");
+            cardSite = "journal";
+            cardLines = [Goal, ..text.Lore.Where(entry => entry.MinStage <= (int)Progress.Stage).Select(entry => entry.Body)];
             if (Choose(Dialogue.Text("campaign.22"), Dialogue.Text("campaign.23")) == "0")
                 return;
             FieldCaseConsole.Browse(Casebook, (int)Progress.Stage, checkpoint);

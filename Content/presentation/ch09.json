@@ -1,0 +1,43 @@
+{
+  "chapter": 9,
+  "default": {
+    "background": "market",
+    "ambience": "market-bell",
+    "portraits": []
+  },
+  "nodes": {
+    "start": {
+      "background": "market",
+      "portraits": [
+        "baker"
+      ]
+    },
+    "bread": {
+      "background": "bakery",
+      "ambience": "bakery-oven",
+      "portraits": [
+        "baker"
+      ]
+    },
+    "ember": {
+      "background": "bakery",
+      "ambience": "bakery-oven"
+    },
+    "crate": {
+      "background": "storeroom",
+      "ambience": "binding"
+    },
+    "table": {
+      "background": "market-table",
+      "ambience": "tableware"
+    },
+    "done": {
+      "background": "market-table",
+      "ambience": "tableware"
+    }
+  },
+  "signals": [],
+  "variants": [
+    {"node":"done","when":{"c9.keeper":"baker"},"set":{"portraits":["baker"]}}
+  ]
+}

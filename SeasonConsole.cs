@@ -60,6 +60,8 @@ internal static class SeasonConsole
             var context = SeasonJourney.Context(state, consent, recipient.Value, verdict);
             string key = $"season.{book.Number}.{state.Node}";
             var ending = MainEnding.For(state);
+            var nextBook = journey.NextBook;
+            string fieldGoal = nextBook == null ? $"지금 할 일 · {node.Goal}" : $"이곳에서 더 할 일 · {node.Goal}";
             var view = FieldPresentation.Resolve(book.Number, state.Node, context);
             Console.WriteLine($"\n[제{book.Number}장 · {book.Title}] {node.Title}");
             if (view != null)
@@ -67,7 +69,7 @@ internal static class SeasonConsole
                 Console.WriteLine(view.Signal ?? view.Background.Label);
                 if (view.Portraits.Length > 0)
                     Console.WriteLine("함께 있는 주민 · " + string.Join(" / ", view.Portraits.Select(a => a.Label)));
-                Console.WriteLine($"지금 할 일 · {node.Goal}");
+                Console.WriteLine(fieldGoal);
             }
             if (ending == null)
                 Speak(node.Lines, key, context, speak);
@@ -77,20 +79,20 @@ internal static class SeasonConsole
                 showNewEnding = false;
             }
             var choices = node.Choices.Where(c => c.Matches(context)).ToArray();
-            var nextBook = journey.NextBook;
             void ShowChoices(bool showGoal = true)
             {
-                if (showGoal) Console.WriteLine($"지금 할 일 · {node.Goal}");
+                if (showGoal) Console.WriteLine(fieldGoal);
+                if (nextBook != null)
+                    Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}  [Enter로 계속]");
                 for (int i = 0; i < choices.Length; i++)
                 {
                     var choice = choices[i];
                     string ending = view != null && choice.Set.ContainsKey($"c{book.Number}.done") ? "  [장 마침]" : "";
                     Console.WriteLine($"{i + 1}. {choice.Label}{ending}");
                 }
-                if (nextBook != null) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}");
                 if (ending != null) Console.WriteLine($"E. 결말과 크레디트 다시 보기 · {ending.Title}");
                 Console.WriteLine(book.Notes.Length > 0
-                    ? "J. 행선지표와 도구 주머니 펼치기   V 번호. 선택 미리보기"
+                    ? "J. 현장 수첩 펼치기   V 번호. 선택 미리보기"
                     : "V 번호. 선택 미리보기");
                 if (view != null) Console.WriteLine("N 이름. 바로 대화   P. 장면 카드 열기");
                 Console.WriteLine("0. 정착지로 돌아가기   N. 주민과 대화" +
@@ -104,6 +106,11 @@ internal static class SeasonConsole
                 string? input = Screen.ReadChoice();
                 if (input == null || input.Trim() == "0") return;
                 input = input.Trim();
+                if (input.Length == 0 && nextBook != null)
+                {
+                    selected = choices.Length + 1;
+                    break;
+                }
                 if (ending != null && input.Equals("e", StringComparison.OrdinalIgnoreCase))
                 {
                     MainEnding.Show(state, context, speak);

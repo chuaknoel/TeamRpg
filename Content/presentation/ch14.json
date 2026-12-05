@@ -1,0 +1,35 @@
+{
+  "chapter": 14,
+  "default": {
+    "background": "rain-road",
+    "ambience": "rain-eaves",
+    "portraits": []
+  },
+  "nodes": {
+    "start": {
+      "portraits": [
+        "iseul"
+      ]
+    },
+    "done": {
+      "portraits": [
+        "iseul"
+      ]
+    },
+    "alley": {
+      "portraits": [
+        "iseul"
+      ]
+    },
+    "sign": {
+      "portraits": [
+        "iseul"
+      ]
+    },
+    "house": {
+      "background": "quiet-room",
+      "ambience": "rain-eaves"
+    }
+  },
+  "signals": []
+}

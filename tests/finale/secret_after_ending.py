@@ -11,7 +11,7 @@ sys.path.insert(0, str(tests / "aftertide"))
 from terminal import Terminal
 
 
-def exercise(executable, evidence):
+def exercise(executable, evidence, defaults=False):
     fixture = json.loads((tests / "finale/fixtures/pier.json").read_bytes())
     season = fixture["world"]["season"]
     for chapter in range(21, 27):
@@ -25,8 +25,10 @@ def exercise(executable, evidence):
         slot = Path(temp)
         saved = slot / "save.json"
         saved.write_text(json.dumps(fixture, ensure_ascii=False), encoding="utf-8")
-        (slot / "preferences.json").write_text('{"Scroll":true,"Plain":true}', encoding="utf-8")
-        game = Terminal([executable, "--fast", "--mute"], slot, evidence, columns=120, rows=40)
+        options = [] if defaults else ["--fast", "--mute"]
+        if not defaults:
+            (slot / "preferences.json").write_text('{"Scroll":true,"Plain":true}', encoding="utf-8")
+        game = Terminal([executable, *options], slot, evidence, columns=120, rows=40)
         try:
             game.expect("1. 이어하기")
             game.send("1\r")
@@ -43,7 +45,7 @@ def exercise(executable, evidence):
                     game.send("x")
             game.expect(re.escape("[Y/N]"))
             game.send("y")
-            game.expect("석양이 진다")
+            game.expect(re.escape("석양이 진다..."), timeout=30)
             game.send("x")
             game.expect("게임이 종료되었습니다")
         finally:
@@ -58,6 +60,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
     parser.add_argument("evidence", type=Path)
+    parser.add_argument("--defaults", action="store_true", help="use ordinary startup and a new preferences profile")
     args = parser.parse_args()
-    exercise(args.executable.resolve(), args.evidence.resolve())
+    exercise(args.executable.resolve(), args.evidence.resolve(), args.defaults)
     print("PASS · 정착지 E 이후 여섯 번의 666, 기존 비밀 엔딩, 본편 기록 보존")
