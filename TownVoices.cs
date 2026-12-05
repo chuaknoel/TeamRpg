@@ -8,7 +8,10 @@ internal static class TownVoices
     private sealed record Resident(string Id, string Name, string Trade, int AfterChapter, string Greeting, Question[] Questions);
     private static readonly Lazy<Resident[]> residents = new(Load);
 
-    internal static void Validate() => _ = residents.Value;
+    internal static void Validate() { _ = residents.Value; _ = RequestCatalog.All; }
+    internal static bool Knows(string id) => residents.Value.Any(p => p.Id == id);
+    internal static bool Available(string id, int completed) => residents.Value.Any(p => p.Id == id && p.AfterChapter <= completed);
+    internal static string NameOf(string id) => residents.Value.First(p => p.Id == id).Name;
 
     private static Resident[] Load()
     {
@@ -48,6 +51,9 @@ internal static class TownVoices
     }
 
     internal static void Open(int completed, IReadOnlyDictionary<string,string> facts)
+        => Browse(completed, facts, null, null);
+
+    internal static void Browse(int completed, IReadOnlyDictionary<string,string> facts, RequestJournal? requests, Func<bool>? save)
     {
         var people = residents.Value.Where(p => p.AfterChapter <= completed)
             .Select((person, index) => (Person: person, Number: index + 1)).ToArray();
@@ -55,6 +61,7 @@ internal static class TownVoices
         while (true)
         {
             Console.WriteLine("\n[정착지 사람들]");
+            if (requests != null) ResidentRequests.WriteActive(requests);
             foreach (var entry in visible) Console.WriteLine($"{entry.Number}. {entry.Person.Name} · {entry.Person.Trade}");
             if (visible.Length == 0) Console.WriteLine("일치하는 주민이 없습니다.");
             Console.WriteLine("F 검색어. 이름·일로 찾기   L. 전체 목록");
@@ -74,13 +81,24 @@ internal static class TownVoices
 
             Console.WriteLine($"\n[{person.Name} · {person.Trade}]");
             Dialogue.Show($"resident.{person.Id}.hello", person.Greeting);
+            if (requests != null) ResidentRequests.Echoes(person.Id, requests);
             while (true)
             {
                 for (int i = 0; i < person.Questions.Length; i++) Console.WriteLine($"{i + 1}. {person.Questions[i].Label}");
+                if (requests != null) Console.WriteLine("R. 주민 부탁과 후일담");
                 Console.Write("L. 다른 사람 찾기   0. 원래 장소로: ");
                 input = Screen.ReadChoice()?.Trim();
                 if (input == null || input == "0") return;
+<<<<<<< HEAD
                 if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; break; }
+=======
+                if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) break;
+                if (requests != null && save != null && string.Equals(input, "r", StringComparison.OrdinalIgnoreCase))
+                {
+                    ResidentRequests.Open(person.Id, completed, requests, save);
+                    continue;
+                }
+>>>>>>> 2b7ff57 (M15: 주민 부탁 5편과 선택형 후일담·슬롯별 이어하기 구현)
                 if (!int.TryParse(input, out int q) || q < 1 || q > person.Questions.Length)
                 { Console.WriteLine("질문 번호를 입력하세요."); continue; }
                 var question = person.Questions[q - 1];

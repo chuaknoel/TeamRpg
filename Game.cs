@@ -42,6 +42,7 @@ namespace TeamRpg
         private readonly ChapterTwoProgress chapterTwo = new();
         private readonly ChapterThreeProgress chapterThree = new();
         private SeasonJourney season = new();
+        private RequestJournal requests = new();
         private string? saveWarning;
         private Action? nextField;
         private Action? retryField;
@@ -307,6 +308,7 @@ namespace TeamRpg
         private void InitializeGameObjects(RestoredGame? restored = null)
         {
             season = new SeasonJourney(restored?.World.Season);
+            requests = new RequestJournal(restored?.World.Requests);
             var progress = restored?.Campaign ?? new CampaignProgress();
             var book = new FieldCasebook();
             if (restored != null)
@@ -402,7 +404,7 @@ namespace TeamRpg
         {
             var world = new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
                 Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
-                chapterThree.Step, chapterThree.GuideConsent, season.State);
+                chapterThree.Step, chapterThree.GuideConsent, season.State, requests.Snapshot);
             bool ok = saveStore.TrySave(player, items, world, out message);
             saveWarning = ok ? null : message;
             return ok;
@@ -413,9 +415,12 @@ namespace TeamRpg
         private void OpenExpedition()
         {
             retryField = OpenExpedition;
-            SeasonConsole.Open(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
-                () => SaveSession(out _), FightEncounter, (id, line) => Dialogue.Show(id, line));
+            SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
+                () => SaveSession(out _), FightEncounter, (id, line) => Dialogue.Show(id, line), VisitResidents);
         }
+
+        private void VisitResidents(int completed, IReadOnlyDictionary<string,string> facts) =>
+            TownVoices.Browse(completed, facts, requests, () => SaveSession(out _));
 
         private string CurrentGoal() => Chapter.Progress.Stage switch
         {
@@ -729,7 +734,7 @@ namespace TeamRpg
                 case 13: PlaySettings.Open(); break;
                 case 14: JourneyReview.Open(Chapter.Progress, chapterTwo, chapterThree, season); break;
                 case 15:
-                    TownVoices.Open(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
+                    VisitResidents(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
                         JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season));
                     break;
                 case 0: // 게임 종료

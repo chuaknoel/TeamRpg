@@ -32,6 +32,11 @@ internal static class SeasonConsole
 
     public static void Open(SeasonJourney journey, ChapterThreeProgress previous, ReportTarget? recipient,
         string? verdict, Func<bool> checkpoint, Func<string,bool> battle, Action<string,string> speak)
+        => OpenWithResidents(journey, previous, recipient, verdict, checkpoint, battle, speak, TownVoices.Open);
+
+    internal static void OpenWithResidents(SeasonJourney journey, ChapterThreeProgress previous, ReportTarget? recipient,
+        string? verdict, Func<bool> checkpoint, Func<string,bool> battle, Action<string,string> speak,
+        Action<int,IReadOnlyDictionary<string,string>> visitResidents)
     {
         if (previous.Step != 4 || previous.GuideConsent == null || recipient == null || verdict == null)
         {
@@ -88,7 +93,7 @@ internal static class SeasonConsole
                 {
                     int complete = state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes"
                         ? state.Chapter : state.Chapter - 1;
-                    TownVoices.Open(complete, context);
+                    visitResidents(complete, context);
                     Console.WriteLine($"현장으로 · {node.Title}");
                     ShowChoices();
                     continue;

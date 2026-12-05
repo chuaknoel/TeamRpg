@@ -22,12 +22,15 @@ internal static class JourneyReview
     }
 
     internal static int Completed(CampaignProgress campaign, ChapterTwoProgress two, ChapterThreeProgress three, SeasonJourney season)
+        => CompletedAt(campaign.Stage, two.Step, three.Step, season.State);
+
+    internal static int CompletedAt(CampaignStage first, int second, int third, SeasonState? state)
     {
-        if (season.State is {} state)
+        if (state != null)
             return state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes" ? state.Chapter : state.Chapter - 1;
-        if (three.Step == 4) return 3;
-        if (two.Step == 4) return 2;
-        return campaign.Stage == CampaignStage.Completed ? 1 : 0;
+        if (third == 4) return 3;
+        if (second == 4) return 2;
+        return first == CampaignStage.Completed ? 1 : 0;
     }
 
     internal static void Open(CampaignProgress campaign, ChapterTwoProgress two, ChapterThreeProgress three, SeasonJourney season)
