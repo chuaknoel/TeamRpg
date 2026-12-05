@@ -314,6 +314,9 @@ namespace TeamRpg
 
         public void WeaponBuy()
         {
+            bool RestrictedToAnotherJob(Item weapon) =>
+                player.Job != "육군 이등별" && weapon.Job != player.Job && weapon.Job != "공용";
+
             string currentPrompt = player.Job == "육군 이등별" ?
                 "\n지급받을 무기 번호: " : "\n구매할 아이템 번호: "; // 메시지 변경
 
@@ -347,6 +350,7 @@ namespace TeamRpg
                     Screen.ForegroundColor = ConsoleColor.Yellow;
                     Console.Write($"{item.Gold + " G",-10}");
                     Screen.ResetColor();
+                    if (RestrictedToAnotherJob(item)) Console.Write($" [{item.Job} 전용]");
                     Console.WriteLine($"{(item.isBuy ? (player.Job == "육군 이등별" ? " [지급 완료]" : " [구매 완료]") : "")}");
                     Screen.ForegroundColor = ConsoleColor.DarkGray;
                     Console.WriteLine($"   └ {item.Description}");
@@ -391,24 +395,17 @@ namespace TeamRpg
                             Dialogue.Say("shop.weaponBuy.04");
                             Screen.ResetColor();
                         }
-                        Console.ReadKey(); // 임시
-                        continue;
                     }
-
-                    if ((item.Type == JobOption.Gladiator || item.Type == JobOption.Hunter || item.Type == JobOption.Assassin) &&
-                        item.Job != player.Job && item.Job != "공용" && player.Job != "육군 이등별") // 육군 이등별은 모든 무기 사용 가능
+                    else if (RestrictedToAnotherJob(item))
                     {
                         Screen.Clear();
                         Screen.ForegroundColor = ConsoleColor.DarkGreen;
                         Dialogue.Say("shop.weaponBuy.05", 30, player.Job);
                         Dialogue.Say("shop.weaponBuy.06");
                         Screen.ResetColor();
-                        Console.ReadKey(); // 임시
-                        continue;
                     }
-
                     // 육군 이등별은 무기를 공짜로 받음
-                    if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
+                    else if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
                     {
                         Screen.Clear();
                         item.isBuy = true;
@@ -430,7 +427,6 @@ namespace TeamRpg
                             Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
-                        Console.ReadKey(); // 임시
                     }
                     else
                     {
@@ -439,8 +435,6 @@ namespace TeamRpg
                         Dialogue.Say("shop.weaponBuy.11");
                         Dialogue.Say("shop.weaponBuy.12");
                         Screen.ResetColor();
-                        Console.ReadKey(); // 임시
-                        continue;
                     }
                 }
                 else
@@ -458,9 +452,9 @@ namespace TeamRpg
                         Dialogue.Say("shop.weaponBuy.14");
                         Screen.ResetColor();
                     }
-                    Console.ReadKey(); // 임시
-                    continue;
                 }
+                Console.WriteLine("아무 키나 누르면 무기 목록으로 돌아갑니다.");
+                Console.ReadKey(intercept: true);
             }
         }
 
