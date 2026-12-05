@@ -819,7 +819,7 @@ namespace TeamRpg
                     break;
 
                 case 6:
-                    Chapter.OpenJournal(NextChapterGoal(), () => ChapterThreeConsole.WriteJournal(chapterThree, chapterTwo));
+                    Chapter.OpenJournal(CurrentGoal(), NextChapterGoal(), () => ChapterThreeConsole.WriteJournal(chapterThree, chapterTwo));
                     break;
                 case 7:
                     VisitSecondChapter();
