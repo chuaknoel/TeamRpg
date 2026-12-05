@@ -55,7 +55,8 @@ public sealed class EncounterCatalog
                 throw Invalid(id + ".forecast");
         }
     }
-    public sealed record Encounter(string Id, string Stats, RollRange Count, Entry[] Pool, Forecast? Forecast = null);
+    public sealed record Encounter(string Id, string Stats, RollRange Count, Entry[] Pool,
+        Forecast? Forecast = null, Forecast? NextForecast = null);
     private sealed record CatalogFile(Species[] Species, StatTable[] Stats, Encounter[] Encounters,
         Dictionary<string,SupportRule[]>? Support = null);
     private readonly Dictionary<string, Species> species;
@@ -81,16 +82,18 @@ public sealed class EncounterCatalog
         foreach (var e in encounters.Values)
         {
             CheckRange(e.Count, e.Id + ".count", 1, 12);
-            e.Forecast?.Validate(e.Id);
-            if (e.Forecast?.Support is string group)
+            if (e.NextForecast != null && e.Forecast == null) throw Invalid(e.Id + ".nextForecast");
+            foreach (var forecast in new[] { e.Forecast, e.NextForecast })
             {
+                forecast?.Validate(e.Id);
+                if (forecast?.Support is not string group) continue;
                 if (data.Support == null || !data.Support.TryGetValue(group, out var rules) || rules is not { Length: > 0 } ||
                     rules.Any(r => r == null || r.When is not { Count: > 0 } || string.IsNullOrWhiteSpace(r.Text) ||
                         r.When.Any(p => string.IsNullOrWhiteSpace(p.Key) || string.IsNullOrWhiteSpace(p.Value)) ||
                         r.Effect is not ("preview" or "reduce" or "shield") ||
                         (r.Effect == "reduce" ? r.Reduction is < 1 or > 9999 : r.Reduction != 0)))
                     throw Invalid(e.Id + ".support." + group);
-                e.Forecast.Rules = rules;
+                forecast.Rules = rules;
             }
             if (e.Stats == null || !tables.ContainsKey(e.Stats) || e.Pool == null || e.Pool.Length == 0)
                 throw Invalid(e.Id);
@@ -144,6 +147,7 @@ public sealed class EncounterCatalog
     }
 
     public Forecast? ForecastFor(string id) => encounters.TryGetValue(id, out var encounter) ? encounter.Forecast : null;
+    public Forecast? NextForecastFor(string id) => encounters.TryGetValue(id, out var encounter) ? encounter.NextForecast : null;
 
     public List<Monster> Roll(string id, Random random)
     {

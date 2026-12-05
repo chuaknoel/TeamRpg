@@ -1,5 +1,6 @@
 {
   "number": 6,
+  "completionFacts": ["c6.market", "c6.warehouse", "c6.quarry", "c6.specialty", "c6.boss", "c6.rest"],
   "title": "두 번 울리는 장터",
   "start": "start",
   "end": "done",

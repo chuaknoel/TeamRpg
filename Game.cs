@@ -797,7 +797,8 @@ namespace TeamRpg
             }
 
             // 전투 실행
-            return battle.StartField(encounters.ForecastFor(encounterId), season.State?.Facts);
+            return battle.StartField(encounters.ForecastFor(encounterId), season.State?.Facts,
+                encounters.NextForecastFor(encounterId));
         }
 
         // 휴식 메서드
