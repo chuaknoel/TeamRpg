@@ -32,9 +32,13 @@ def audit(player):
         assert path not in code, f"내장 원고의 파일 목록 노출: {path!r}"
     for name in ("UseSpecialAction", "WeaponSell", "haberdasherySell"):
         assert name.encode() + b"\0" not in code, f"출시 DLL에 원래 비공개 메서드명이 남았습니다: {name}"
-    assert (player / "Runtime/dotnet.exe").is_file()
-    notices = "\n".join(f.read_text(encoding="utf-8-sig", errors="replace")
-                        for f in (player / "Licenses").rglob("*") if f.is_file())
+    runtime = player / "Runtime" / "dotnet.exe"
+    framework = json.loads((player / "TeamRpg.runtimeconfig.json").read_bytes())["runtimeOptions"]["framework"]
+    assert framework["name"] == "Microsoft.NETCore.App" and framework["version"].startswith("10."), framework
+    installed = subprocess.check_output([str(runtime), "--list-runtimes"], timeout=15)
+    assert f"Microsoft.NETCore.App {framework['version']} [".encode("ascii") in installed, installed
+    licenses = list((player / "Licenses").rglob("*.txt")) + list(runtime.parent.glob("*.txt"))
+    notices = "\n".join(f.read_text(encoding="utf-8-sig", errors="replace") for f in licenses)
     assert "Mark Heath" in notices and "Microsoft" in notices, "NAudio/.NET 고지 확인 필요"
 
 
