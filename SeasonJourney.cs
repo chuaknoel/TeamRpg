@@ -12,6 +12,20 @@ public sealed class SeasonJourney
     public SeasonState? State { get; private set; }
     public SeasonJourney(SeasonState? state = null) => State = state;
 
+    internal SeasonBook? NextBook
+    {
+        get
+        {
+            var books = SeasonCatalog.Load();
+            return State is {} state && state.Node == books[state.Chapter].End &&
+                state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes"
+                ? books.GetValueOrDefault(state.Chapter + 1) : null;
+        }
+    }
+
+    internal bool StartNext(SeasonBook book, Func<bool> save) =>
+        Checkpoint(State! with { Chapter = book.Number, Node = book.Start }, save);
+
     // Checkpoint is authoritative. Output and one-time notifications follow only after a successful write.
     internal bool Checkpoint(SeasonState proposed, Func<bool> save)
     {
@@ -58,9 +72,7 @@ public sealed class SeasonJourney
         var chapters = SeasonCatalog.Load();
         if (previousChapterStep != 4 || string.IsNullOrEmpty(consent) || state.Facts == null ||
             string.IsNullOrEmpty(state.Node) || !chapters.TryGetValue(state.Chapter, out var chapter) ||
-            !chapter.Nodes.ContainsKey(state.Node) || state.Facts.Any(pair =>
-                !chapters.Values.Where(c => c.Number <= state.Chapter).Any(c =>
-                    c.Facts.TryGetValue(pair.Key, out var values) && values.Contains(pair.Value))))
+            !chapter.Nodes.ContainsKey(state.Node) || !SeasonCatalog.AcceptsFacts(state))
             throw new InvalidDataException("후속 장의 현장 또는 조사 기록이 올바르지 않습니다.");
         for (int i = 4; i <= state.Chapter; i++)
         {

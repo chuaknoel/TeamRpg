@@ -42,3 +42,5 @@ jobs:
           dotnet build tests/season/SeasonRegression.csproj -c Release "-p:GamePublishDir=$env:RUNNER_TEMP/rpg-publish"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet tests/season/bin/Release/net8.0/SeasonRegression.dll
+      - name: 읽음 기록·저장 색인과 주민 부탁 회귀 검사
+        run: ./tests/aftertide-checks.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
