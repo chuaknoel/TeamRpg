@@ -28,7 +28,10 @@ internal sealed class SeasonChoice : SeasonCondition
 
 internal sealed record SeasonNode(string Title, string Goal, SeasonLine[] Lines, SeasonChoice[] Choices);
 internal sealed record SeasonBook(int Number, string Title, string Start, string End,
-    Dictionary<string,string[]> Facts, Dictionary<string,SeasonNode> Nodes);
+    Dictionary<string,string[]> Facts, Dictionary<string,SeasonNode> Nodes)
+{
+    public SeasonLine[] Notes { get; init; } = [];
+}
 
 internal static class SeasonCatalog
 {
@@ -55,6 +58,10 @@ internal static class SeasonCatalog
                         p.Value == null || p.Value.Length == 0 || p.Value.Any(string.IsNullOrWhiteSpace) ||
                         p.Value.Distinct().Count() != p.Value.Length))
                     throw new InvalidDataException("장 번호·시작·종결 현장·기록 정의를 확인하세요.");
+                if (book.Notes == null || book.Notes.Any(l => string.IsNullOrWhiteSpace(l?.Text) ||
+                    l.When == null || l.Unless == null || l.When.Any(p => !Known(books,p.Key,p.Value,false)) ||
+                    l.Unless.Any(p => !Known(books,p.Key,p.Value,true))))
+                    throw new InvalidDataException("현장 수첩의 본문 또는 표시 조건을 확인하세요.");
                 foreach (var (id, node) in book.Nodes)
                 {
                     if (string.IsNullOrWhiteSpace(node?.Title) || string.IsNullOrWhiteSpace(node.Goal) ||

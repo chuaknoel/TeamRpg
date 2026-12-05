@@ -58,7 +58,8 @@ foreach (string path in Directory.GetFiles(paths, "ch*.json").Order())
         var originalOut = Console.Out;
         try
         {
-            Console.SetIn(new StringReader(string.Join("\n", route.Commands.Append(0))));
+            var input = string.Join("\n", route.Commands.Append(0));
+            Console.SetIn(new StringReader((chapter == 7 ? "J\n" : "") + input));
             Console.SetOut(TextWriter.Null);
             open.Invoke(null, [journey, third, who, route.Verdict, (Func<bool>)(() => true),
                 (Func<string,bool>)(encounter => { calls.Add(encounter); return true; }),
