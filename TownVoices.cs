@@ -92,7 +92,7 @@ internal static class TownVoices
                 if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; break; }
                 if (requests != null && save != null && string.Equals(input, "r", StringComparison.OrdinalIgnoreCase))
                 {
-                    ResidentRequests.Open(person.Id, completed, requests, save);
+                    ResidentRequests.Open(person.Id, completed, facts, requests, save);
                     continue;
                 }
                 if (!int.TryParse(input, out int q) || q < 1 || q > person.Questions.Length)
