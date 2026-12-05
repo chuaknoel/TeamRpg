@@ -113,9 +113,21 @@
     {
       "id": "flood-boss",
       "name": "빈 배를 끄는 잔향"
+    },
+    {
+      "id": "pier-ripple",
+      "name": "물비늘등"
     }
   ],
   "stats": [
+    {
+      "id": "pier-ripple",
+      "hp": { "min": 35, "max": 39 },
+      "mp": { "min": 0, "max": 0 },
+      "attack": { "min": 7, "max": 9 },
+      "defense": { "min": 1, "max": 2 },
+      "gold": { "min": 42, "max": 48 }
+    },
     {
       "id": "easy",
       "hp": {
@@ -464,6 +476,20 @@
   ],
   "encounters": [
     {
+      "id": "pier-ripple",
+      "stats": "pier-ripple",
+      "count": { "min": 1, "max": 1 },
+      "pool": [{ "species": "pier-ripple", "weight": 1 }],
+      "forecast": {
+        "tell": "물비늘등이 표찰에 비친 빛으로 꼬리를 감는다. 발밑을 지나는 가는 물살 뒤에서 두 번째 물결이 선다.",
+        "response": "널판을 한 칸 옮겨 두 번째 물결을 흘려보낸다",
+        "counter": "뒤 물결은 방금 비운 틈으로 빠져나갔다.",
+        "hit": "꼬리 끝에서 일어난 물결이 발목을 뒤에서 훑었다.",
+        "power": 15,
+        "support": "returnPier"
+      }
+    },
+    {
       "id": "easy",
       "stats": "easy",
       "count": {
@@ -806,6 +832,24 @@
     }
   ],
   "support": {
+    "returnPier": [
+      {
+        "when": { "c16.loan": "token" },
+        "effect": "reduce",
+        "reduction": 8,
+        "text": "산하가 비치는 짝패를 들어 올린다. 꼬리가 반대쪽으로 기울어 반격 위력이 8 줄었다."
+      },
+      {
+        "when": { "c16.loan": "witness" },
+        "effect": "preview",
+        "text": "인계를 지켜보던 이슬이 뒤 물결이 설 자리를 먼저 짚는다."
+      },
+      {
+        "when": { "c16.loan": "turn" },
+        "effect": "shield",
+        "text": "금설이 교대 반납함으로 물살을 쪼갰다. 꼬리가 널판 아래로 지나간다."
+      }
+    ],
     "marketTeam": [
       {
         "when": {

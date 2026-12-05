@@ -12,7 +12,11 @@ public sealed record WorldCheckpoint(
     [property: JsonRequired] int SecretCodeCount = 0,
     int ChapterThreeStep = 0,
     string? GuideConsent = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SeasonState? Season = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SeasonState? Season = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string,string>? Requests = null)
+{
+    internal int SchemaVersion => Requests != null ? 4 : Season != null ? 3 : 2;
+}
 
 public sealed record RestoredGame(Player Player, List<Item> Items, CampaignProgress Campaign, WorldCheckpoint World);
 
@@ -29,7 +33,7 @@ internal sealed record SaveSnapshot(
     [property: JsonRequired] string? Armor, [property: JsonRequired] string[] Purchased,
     [property: JsonRequired] WorldCheckpoint World)
 {
-    internal const int CurrentVersion = 3;
+    internal const int CurrentVersion = 4;
 
     internal static SaveSnapshot Capture(Player player, IReadOnlyList<Item> catalog, WorldCheckpoint world)
     {
@@ -44,13 +48,13 @@ internal sealed record SaveSnapshot(
             throw new InvalidDataException("사건 수첩이 없습니다.");
         var orderedCases = world.Cases.OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
-        return new SaveSnapshot(world.Season == null ? 2 : CurrentVersion, stats, inventory, player.equippedWeapon?.Name,
+        return new SaveSnapshot(world.SchemaVersion, stats, inventory, player.equippedWeapon?.Name,
             player.equippedArmor?.Name, bought, world with { Cases = orderedCases });
     }
 
     internal RestoredGame Restore()
     {
-        if (Version is not (2 or CurrentVersion))
+        if (Version is < 2 or > CurrentVersion)
             throw new InvalidDataException($"지원하지 않는 저장 버전입니다 (v{Version}).");
         if (Player == null || World?.Cases == null || Purchased == null || Inventory == null)
             throw new InvalidDataException("저장에 필수 항목이 누락되었습니다.");
@@ -64,6 +68,9 @@ internal sealed record SaveSnapshot(
         new ChapterThreeProgress().Restore(World.ChapterThreeStep, World.GuideConsent,
             World.ChapterTwoStep, World.ChapterTwoVerdict, World.Recipient);
         SeasonJourney.Validate(World.Season, World.ChapterThreeStep, World.GuideConsent);
+        if (World.Requests != null)
+            RequestJournal.Validate(World.Requests, JourneyReview.CompletedAt(World.Stage, World.ChapterTwoStep,
+                World.ChapterThreeStep, World.Season));
 
         // 복원에 실패해도 현재 세션 및 싱글턴 카탈로그의 구매 플래그를 건드리지 않는다.
         var items = ItemManager.CreateCatalog();
