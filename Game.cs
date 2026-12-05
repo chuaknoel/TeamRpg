@@ -44,6 +44,7 @@ namespace TeamRpg
         private SeasonJourney season = new();
         private RequestJournal requests = new();
         private string? saveWarning;
+        private string? returnNotice;
         private Action? nextField;
         private Action? retryField;
 
@@ -447,7 +448,7 @@ namespace TeamRpg
                 if (beforeBattle != null)
                 {
                     InitializeGameObjects(beforeBattle.Restore());
-                    Console.WriteLine("전투 결과를 저장하지 못해 전투 전 물품과 능력치로 돌아왔습니다.");
+                    returnNotice = "전투 결과를 저장하지 못해 전투 전 물품과 능력치로 돌아왔습니다.";
                 }
             }
         }
@@ -671,6 +672,11 @@ namespace TeamRpg
             Screen.ResetColor();
             Console.WriteLine($"{player.Name} ({player.Job}) | 체력: {player.Health}/{player.MaxHealth} | 골드: {player.Gold}G");
             if (saveWarning != null) Console.WriteLine($"[저장 실패] {saveWarning}");
+            if (returnNotice != null)
+            {
+                Console.WriteLine(returnNotice);
+                returnNotice = null;
+            }
             if (battle.LastSummary != null) Console.WriteLine($"최근 전투 · {battle.LastSummary}");
             Console.WriteLine("원하시는 행동을 선택하세요:");
             Console.WriteLine(season.NextBook is {} nextBook ? $"12. 다음 장으로 · 제{nextBook.Number}장 {nextBook.Title}"
