@@ -9,13 +9,14 @@ internal static class Program
     private static int Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
-        if (Console.IsInputRedirected || Console.IsOutputRedirected)
-        {
-            Console.Error.WriteLine("이 게임은 대화형 터미널이 필요합니다. Windows Terminal 또는 PowerShell에서 실행하세요.");
-            return 2;
-        }
         try
         {
+            if (args.FirstOrDefault() == "--field-card") return FieldCard.Export(args);
+            if (Console.IsInputRedirected || Console.IsOutputRedirected)
+            {
+                Console.Error.WriteLine("이 게임은 대화형 터미널이 필요합니다. Windows Terminal 또는 PowerShell에서 실행하세요.");
+                return 2;
+            }
             Console.Title = "Into the Abyss";
             FastText = args.Contains("--fast", StringComparer.OrdinalIgnoreCase);
             Music.Muted = args.Contains("--mute", StringComparer.OrdinalIgnoreCase);

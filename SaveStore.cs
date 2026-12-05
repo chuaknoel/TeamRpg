@@ -156,7 +156,7 @@ public sealed class SaveStore
         return Convert.ToHexString(SHA256.HashData(stream));
     }
 
-    private static RestoredGame Read(string path)
+    internal static RestoredGame Read(string path)
     {
         using var stream = File.OpenRead(path);
         if (stream.Length > MaxFileBytes)

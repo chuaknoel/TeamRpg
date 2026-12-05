@@ -1,0 +1,106 @@
+{
+  "workshop": {
+    "kind": "background",
+    "label": "강 건너 물레방"
+  },
+  "west": {
+    "kind": "background",
+    "label": "서쪽 수리대"
+  },
+  "loft": {
+    "kind": "background",
+    "label": "다락 시연방"
+  },
+  "float": {
+    "kind": "background",
+    "label": "반납함이 닿는 배마루"
+  },
+  "wash": {
+    "kind": "background",
+    "label": "강가 세탁장"
+  },
+  "frame": {
+    "kind": "background",
+    "label": "날염틀 앞"
+  },
+  "backlight": {
+    "kind": "background",
+    "label": "띠를 비춰 보는 창"
+  },
+  "theatre": {
+    "kind": "background",
+    "label": "강변 그림자극장"
+  },
+  "deck": {
+    "kind": "background",
+    "label": "야간 나룻배 갑판"
+  },
+  "fog": {
+    "kind": "background",
+    "label": "안개 낀 나루"
+  },
+  "raft": {
+    "kind": "background",
+    "label": "등을 싣는 뗏목"
+  },
+  "crossing": {
+    "kind": "background",
+    "label": "두 물길이 만나는 곳"
+  },
+  "eunjo": {
+    "kind": "portrait",
+    "label": "은조 · 방적공"
+  },
+  "taeon": {
+    "kind": "portrait",
+    "label": "태온 · 목선반공"
+  },
+  "sanha": {
+    "kind": "portrait",
+    "label": "산하 · 짚신장이"
+  },
+  "rahee": {
+    "kind": "portrait",
+    "label": "라희 · 날염공"
+  },
+  "seokdam": {
+    "kind": "portrait",
+    "label": "석담 · 빨랫돌 관리인"
+  },
+  "damu": {
+    "kind": "portrait",
+    "label": "담우 · 그림자극 광대"
+  },
+  "yeomin": {
+    "kind": "portrait",
+    "label": "여민 · 야간 나룻배 안내인"
+  },
+  "neuti": {
+    "kind": "portrait",
+    "label": "느티 · 물안개 관측원"
+  },
+  "chaerok": {
+    "kind": "portrait",
+    "label": "채록 · 뗏목 조립공"
+  },
+  "iseul": {
+    "kind": "portrait",
+    "label": "이슬 · 심부름꾼"
+  },
+  "spindle": {
+    "kind": "ambience",
+    "label": "물레와 발판 소리"
+  },
+  "rinsing": {
+    "kind": "ambience",
+    "label": "빨랫돌 위 물소리"
+  },
+  "cloth": {
+    "kind": "ambience",
+    "label": "바람에 움직이는 막"
+  },
+  "oars": {
+    "kind": "ambience",
+    "label": "안개 속 노 젓는 소리"
+  }
+}
