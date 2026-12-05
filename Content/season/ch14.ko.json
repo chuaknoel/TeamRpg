@@ -46,12 +46,12 @@
         {"text":"이슬 «여기서 건너편 사람의 얼굴이 보여요. 내 얼굴도 보일까요?»","when":{"c14.lead":"route"}}
       ],
       "choices": [
-        {"id":"meal","label":"뜨거운 국부터 맡긴다 · 씨앗은 종이를 새로 접어 전달","to":"done","set":{"c14.delivery":"kitchen","c14.done":"yes"}},
-        {"id":"seed","label":"마른 씨봉투부터 맡긴다 · 국은 솥집에서 다시 데움","to":"done","set":{"c14.delivery":"nursery","c14.done":"yes"}},
+        {"id":"meal","label":"뜨거운 국부터 맡긴다 · 씨앗은 종이를 새로 접어 전달","preview":"아직 뜨거운 국 단지부터 부엌에 건넵니다. 씨봉투는 처마에서 비를 피합니다.","to":"done","set":{"c14.delivery":"kitchen","c14.done":"yes"}},
+        {"id":"seed","label":"마른 씨봉투부터 맡긴다 · 국은 솥집에서 다시 데움","preview":"씨앗을 마른 채로 모종밭에 전합니다. 국 단지는 그동안 덮어 둡니다.","to":"done","set":{"c14.delivery":"nursery","c14.done":"yes"}},
         {"id":"dry","label":"빈 바구니로 소리 닿는 처마 끝을 찾아본다","to":"cross","set":{"c14.route":"yes"},"unless":{"c14.route":"*"},"result":[{"text":"이슬이 처마 이쪽에서 헛기침을 하자 건너편 묵재가 똑같이 헛기침한다."}]},
         {"id":"feel","label":"두 꾸러미 포장을 풀지 않고 손으로 너비를 잰다","to":"cross","set":{"c14.parcel":"yes"},"unless":{"c14.parcel":"*"},"result":[{"text":"종이를 반으로 포개면 묵재의 집게 두 손가락 사이에 들어간다. 국 단지 손잡이 옆에 고정할 자리도 있다."}]},
         {"id":"awning","label":"간판장이 지화에게 두 처마 사이를 써도 되는지 묻는다","to":"awning","when":{"c14.parcel":"yes","c14.route":"yes"},"unless":{"c14.relay":"*"}},
-        {"id":"together","label":"이슬과 묵재가 각자 한 꾸러미를 이어 나른다","to":"done","set":{"c14.delivery":"relay","c14.done":"yes"},"when":{"c14.relay":"yes"}}
+        {"id":"together","label":"이슬과 묵재가 각자 한 꾸러미를 이어 나른다","preview":"두 건물의 처마 아래서 짐을 주고받습니다. 다음 심부름에도 쓸 신호가 남습니다.","to":"done","set":{"c14.delivery":"relay","c14.done":"yes"},"when":{"c14.relay":"yes"}}
       ]
     },
     "awning": {

@@ -49,16 +49,27 @@ internal static class TownVoices
 
     internal static void Open(int completed, IReadOnlyDictionary<string,string> facts)
     {
-        var people = residents.Value.Where(p => p.AfterChapter <= completed).ToArray();
+        var people = residents.Value.Where(p => p.AfterChapter <= completed)
+            .Select((person, index) => (Person: person, Number: index + 1)).ToArray();
+        var visible = people;
         while (true)
         {
             Console.WriteLine("\n[정착지 사람들]");
-            for (int i = 0; i < people.Length; i++) Console.WriteLine($"{i + 1}. {people[i].Name} · {people[i].Trade}");
+            foreach (var entry in visible) Console.WriteLine($"{entry.Number}. {entry.Person.Name} · {entry.Person.Trade}");
+            if (visible.Length == 0) Console.WriteLine("일치하는 주민이 없습니다.");
+            Console.WriteLine("F 검색어. 이름·일로 찾기   L. 전체 목록");
             Console.Write("이름 또는 번호 · 0. 원래 장소로: ");
             string? input = Screen.ReadChoice()?.Trim();
             if (input == null || input == "0") return;
-            var person = int.TryParse(input, out int index) && index >= 1 && index <= people.Length
-                ? people[index - 1] : Array.Find(people, p => p.Name == input);
+            if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; continue; }
+            if (input.StartsWith("f ", StringComparison.OrdinalIgnoreCase))
+            {
+                string query = input[2..].Trim();
+                visible = people.Where(e => e.Person.Name.Contains(query) || e.Person.Trade.Contains(query)).ToArray();
+                continue;
+            }
+            int.TryParse(input, out int index);
+            var person = Array.Find(visible, e => e.Number == index || e.Person.Name == input).Person;
             if (person == null) { Console.WriteLine("목록의 이름이나 번호를 입력하세요."); continue; }
 
             Console.WriteLine($"\n[{person.Name} · {person.Trade}]");
@@ -69,7 +80,7 @@ internal static class TownVoices
                 Console.Write("L. 다른 사람 찾기   0. 원래 장소로: ");
                 input = Screen.ReadChoice()?.Trim();
                 if (input == null || input == "0") return;
-                if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) break;
+                if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; break; }
                 if (!int.TryParse(input, out int q) || q < 1 || q > person.Questions.Length)
                 { Console.WriteLine("질문 번호를 입력하세요."); continue; }
                 var question = person.Questions[q - 1];
