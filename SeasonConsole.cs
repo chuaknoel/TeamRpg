@@ -49,7 +49,8 @@ internal static class SeasonConsole
     internal static void OpenWithResidents(SeasonJourney journey, ChapterThreeProgress previous, ReportTarget? recipient,
         string? verdict, Func<bool> checkpoint, Func<string,bool> battle, Action<string,string> speak,
         Action<int,IReadOnlyDictionary<string,string>,string?> visitResidents,
-        Action<int,IReadOnlyDictionary<string,string>>? visitRequests = null)
+        Action<int,IReadOnlyDictionary<string,string>>? visitRequests = null,
+        Func<int,string?>? roadHint = null, Action<int>? visitRoad = null)
     {
         if (previous.Step != 4 || previous.GuideConsent == null || recipient == null || verdict == null)
         {
@@ -100,6 +101,7 @@ internal static class SeasonConsole
                     ? "J. 현장 수첩 펼치기   V 번호. 선택 미리보기"
                     : "V 번호. 선택 미리보기");
                 if (view != null) Console.WriteLine("N 이름. 바로 대화   P. 장면 카드 열기");
+                if (roadHint?.Invoke(book.Number) is string hint) Console.WriteLine($"T. 길에서 만난 일 · {hint}");
                 Console.WriteLine("0. 정착지로 돌아가기   N. 주민과 대화" +
                     (visitRequests == null ? "" : "   R. 주민 부탁") + "   S. 표시·소리 설정");
             }
@@ -142,6 +144,13 @@ internal static class SeasonConsole
                 if (view != null && input.Equals("p", StringComparison.OrdinalIgnoreCase))
                 {
                     FieldCard.Open(state, context);
+                    continue;
+                }
+                if (visitRoad != null && input.Equals("t", StringComparison.OrdinalIgnoreCase) && roadHint?.Invoke(book.Number) != null)
+                {
+                    visitRoad(book.Number);
+                    Console.WriteLine($"현장으로 · {node.Title}");
+                    ShowChoices();
                     continue;
                 }
                 bool requests = visitRequests != null && input.Equals("r", StringComparison.OrdinalIgnoreCase);

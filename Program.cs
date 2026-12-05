@@ -26,6 +26,7 @@ internal static class Program
             MainEnding.Validate();
             JourneyReview.Validate();
             TownVoices.Validate();
+            _ = RoadCatalog.All;
             Game.Instance.Start();
             return 0;
         }

@@ -128,12 +128,12 @@ internal static class ResidentRequests
     private static int Choose(IReadOnlyList<string> labels, string back, Action? returnToSearch = null)
     {
         for (int i = 0; i < labels.Count; i++) Console.WriteLine($"{i+1}. {labels[i]}");
-        if (returnToSearch != null) Console.WriteLine("L. 검색 결과로");
-        Console.WriteLine($"0. {back}");
+        if (returnToSearch != null) Console.WriteLine("L. 검색 결과로 (Esc)");
+        Console.WriteLine($"0. {back}" + (returnToSearch == null ? " (Esc)" : ""));
         while (true)
         {
             Console.Write("선택: ");
-            string? input = Screen.ReadChoice()?.Trim();
+            string? input = Screen.ReadChoice(escapeAsBack: true, escapeValue: returnToSearch == null ? "0" : "L")?.Trim();
             if (input == null || input == "0") return -1;
             if (returnToSearch != null && input.Equals("L", StringComparison.OrdinalIgnoreCase))
             {

@@ -192,6 +192,10 @@ namespace TeamRpg
             this.items = items;
             this.player = player;
         }
+
+        private string PurchasePrice(Item item) =>
+            player.Job == "육군 이등별" ? "0 G (무료 지급)" : $"{item.Gold} G";
+
         public bool TryBuyPotion(Item item)
         {
             if (item.Type != JobOption.Potion || !items.Contains(item))
@@ -348,7 +352,7 @@ namespace TeamRpg
                     Screen.ResetColor();
                     Console.Write($"| ");
                     Screen.ForegroundColor = ConsoleColor.Yellow;
-                    Console.Write($"{item.Gold + " G",-10}");
+                    Console.Write($"{PurchasePrice(item),-10}");
                     Screen.ResetColor();
                     if (RestrictedToAnotherJob(item)) Console.Write($" [{item.Job} 전용]");
                     Console.WriteLine($"{(item.isBuy ? (player.Job == "육군 이등별" ? " [지급 완료]" : " [구매 완료]") : "")}");
@@ -692,7 +696,7 @@ namespace TeamRpg
                     Screen.ResetColor();
                     Console.Write($"| ");
                     Screen.ForegroundColor = ConsoleColor.Yellow;
-                    Console.Write($"{item.Gold + " G",-10}");
+                    Console.Write($"{PurchasePrice(item),-10}");
                     Screen.ResetColor();
                     Console.WriteLine($"{(item.isBuy ? (player.Job == "육군 이등별" ? " [지급 완료]" : " [구매 완료]") : "")}");
                     Screen.ForegroundColor = ConsoleColor.DarkGray;
@@ -737,14 +741,8 @@ namespace TeamRpg
                             Dialogue.Say("shop.armorBuy.04");
                             Screen.ResetColor();
                         }
-                        Console.ReadKey();
-                        continue;
                     }
-
-                    // 방어구는 직업 제한이 없으므로 해당 확인 생략
-
-                    // 육군 이등별은 방어구를 공짜로 받음
-                    if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
+                    else if (player.Job == "육군 이등별" || player.SpendGold(item.Gold))
                     {
                         Screen.Clear();
                         item.isBuy = true;
@@ -766,7 +764,6 @@ namespace TeamRpg
                             Screen.ResetColor();
                             Console.WriteLine($"\n({item.Name} 구매 완료)");
                         }
-                        Console.ReadKey();
                     }
                     else
                     {
@@ -775,8 +772,6 @@ namespace TeamRpg
                         Dialogue.Say("shop.armorBuy.09");
                         Dialogue.Say("shop.armorBuy.10");
                         Screen.ResetColor();
-                        Console.ReadKey();
-                        continue;
                     }
                 }
                 else
@@ -794,9 +789,9 @@ namespace TeamRpg
                         Dialogue.Say("shop.armorBuy.12");
                         Screen.ResetColor();
                     }
-                    Console.ReadKey();
-                    continue;
                 }
+                Console.WriteLine("아무 키나 누르면 방어구 목록으로 돌아갑니다.");
+                Console.ReadKey(intercept: true);
             }
         }
 
@@ -1040,7 +1035,7 @@ namespace TeamRpg
                 {
                     var item = potionItems[i];
                     Screen.ForegroundColor = ConsoleColor.White;
-                    Console.WriteLine($"{i + 1}. {item.Name} - {item.Gold}G");
+                    Console.WriteLine($"{i + 1}. {item.Name} - {PurchasePrice(item)}");
                     Console.WriteLine(item.Description);
                     Screen.ResetColor();
                 }
