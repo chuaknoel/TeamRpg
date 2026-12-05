@@ -411,7 +411,9 @@ namespace TeamRpg
                    item.Job == "공용" || string.IsNullOrEmpty(item.Job);
         }
 
-        public bool EquipItem(Item item)
+        public bool EquipItem(Item item) => EquipItem(item, Console.WriteLine);
+
+        internal bool EquipItem(Item item, Action<string> report)
         {
             if (!CanEquipItem(item) || IsEquipped(item))
                 return false;
@@ -419,7 +421,7 @@ namespace TeamRpg
             bool armor = item.Type == JobOption.Amor;
             Item? previous = armor ? equippedArmor : equippedWeapon;
             if (previous != null)
-                UnequipItem(previous);
+                UnequipItem(previous, report);
 
             if (armor)
                 equippedArmor = item;
@@ -427,11 +429,13 @@ namespace TeamRpg
                 equippedWeapon = item;
 
             item.isEquipped = true;
-            Console.WriteLine($"{item.Name} 장착 (공격력 {attack}, 방어력 {defense})");
+            report($"{item.Name} 장착 (공격력 {attack}, 방어력 {defense})");
             return true;
         }
 
-        public bool UnequipItem(Item item)
+        public bool UnequipItem(Item item) => UnequipItem(item, Console.WriteLine);
+
+        internal bool UnequipItem(Item item, Action<string> report)
         {
             if (item == equippedWeapon)
                 equippedWeapon = null;
@@ -441,7 +445,7 @@ namespace TeamRpg
                 return false;
 
             item.isEquipped = false;
-            Console.WriteLine($"{item.Name} 해제 (공격력 {attack}, 방어력 {defense})");
+            report($"{item.Name} 해제 (공격력 {attack}, 방어력 {defense})");
             return true;
         }
 

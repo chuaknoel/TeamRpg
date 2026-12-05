@@ -92,3 +92,12 @@ jobs:
             python tests/firstplay/returning.py "$publish/TeamRpg.exe" "tests/firstplay/fixtures/$policy.json" "$env:RUNNER_TEMP/first-return-$policy"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+      - name: M27 장비 재입력·무기 상점·주민 부탁 비교 플레이
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          python tests/firstplay/m27_friction.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-friction"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/firstplay/weapon_listing.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/m27-weapon-list"

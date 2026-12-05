@@ -125,15 +125,21 @@ internal static class ResidentRequests
         }
     }
 
-    private static int Choose(IReadOnlyList<string> labels, string back)
+    private static int Choose(IReadOnlyList<string> labels, string back, Action? returnToSearch = null)
     {
         for (int i = 0; i < labels.Count; i++) Console.WriteLine($"{i+1}. {labels[i]}");
+        if (returnToSearch != null) Console.WriteLine("L. 검색 결과로");
         Console.WriteLine($"0. {back}");
         while (true)
         {
             Console.Write("선택: ");
             string? input = Screen.ReadChoice()?.Trim();
             if (input == null || input == "0") return -1;
+            if (returnToSearch != null && input.Equals("L", StringComparison.OrdinalIgnoreCase))
+            {
+                returnToSearch();
+                return -1;
+            }
             if (int.TryParse(input,out var n) && n >= 1 && n <= labels.Count) return n-1;
             Console.WriteLine("표시된 번호를 입력하세요.");
         }
@@ -178,36 +184,44 @@ internal static class ResidentRequests
             { Console.WriteLine("화면에 표시된 번호를 입력하세요."); continue; }
             int selected = number - 1;
             var q = entries[selected].Quest;
+            bool reopenSearch = false;
+            Action? returnToSearch = filter.Length > 0 ? () => reopenSearch = true : null;
             while (journal.Stage(q.Id)?.StartsWith("done:", StringComparison.Ordinal) != true)
-                if (!Act(q, null, journal, save)) return;
+            {
+                if (Act(q, null, journal, save, returnToSearch)) continue;
+                if (reopenSearch) break;
+                return;
+            }
         }
     }
 
     // On the board the player contacts the chosen helper directly. At a resident's
     // own prompt the scene and the saved transition are the same, limited to that person.
-    private static bool Act(VillageRequest q, string? person, RequestJournal journal, Func<bool> save)
+    private static bool Act(VillageRequest q, string? person, RequestJournal journal, Func<bool> save,
+        Action? returnToSearch = null)
     {
         bool board = person == null;
-        string Back(string local) => board ? "원래 현장으로" : local;
+        int Ask(IReadOnlyList<string> labels, string back) =>
+            Choose(labels, board ? "원래 현장으로" : back, returnToSearch);
         string? stage = journal.Stage(q.Id);
         string key = $"request.{q.Id}";
         if (stage == null)
         {
             Dialogue.Show(key + ".offer", q.Offer);
             Console.WriteLine($"도움을 구할 곳 · {NamesAndActions(q)}");
-            return Choose(["부탁을 맡는다"], Back("나중에 다시 온다")) == 0 &&
+            return Ask(["부탁을 맡는다"], "나중에 다시 온다") == 0 &&
                 Change(q, journal, null, "accepted", save, board ? "부탁을 맡았다." : "부탁을 맡았다. " + NamesAndActions(q));
         }
         if (stage == "accepted")
         {
             if (person == q.Issuer) { Console.WriteLine("도움을 구할 곳 · " + NamesAndActions(q)); return false; }
             var methods = q.Routes.Where(r => board || r.Helper == person).ToArray();
-            int index = Choose(methods.Select(r => board ? TownVoices.NameOf(r.Helper) + " · " + r.Label : r.Label).ToArray(),
-                Back("아직 방법을 정하지 않는다"));
+            int index = Ask(methods.Select(r => board ? TownVoices.NameOf(r.Helper) + " · " + r.Label : r.Label).ToArray(),
+                "아직 방법을 정하지 않는다");
             if (index < 0) return false;
             var r = methods[index];
             Dialogue.Show($"{key}.{r.Id}.scene", r.Scene);
-            return Choose([r.Action], Back("다른 방법을 살핀다")) == 0 &&
+            return Ask([r.Action], "다른 방법을 살핀다") == 0 &&
                 Change(q,journal,stage,"ready:"+r.Id,save,
                     (board ? "" : r.Prepared + " · ") + TownVoices.NameOf(q.Issuer) + "에게 전하자.");
         }
@@ -215,8 +229,8 @@ internal static class ResidentRequests
         if (stage == "ready:"+route.Id && (board || q.Issuer == person))
         {
             Dialogue.Show($"{key}.{route.Id}.prepared",route.Prepared);
-            return Choose([board ? TownVoices.NameOf(q.Issuer) + "에게 전하고 부탁을 마친다" : "이대로 전하고 부탁을 마친다"],
-                Back("다음에 전한다")) == 0 &&
+            return Ask([board ? TownVoices.NameOf(q.Issuer) + "에게 전하고 부탁을 마친다" : "이대로 전하고 부탁을 마친다"],
+                "다음에 전한다") == 0 &&
                 Change(q,journal,stage,"done:"+route.Id,save,route.Delivered);
         }
         else if (stage == "ready:"+route.Id) Console.WriteLine(TownVoices.NameOf(q.Issuer) + "에게 전할 준비가 됐다.");
