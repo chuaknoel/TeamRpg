@@ -38,6 +38,7 @@ jobs:
         run: |
           ./tests/m4-encounters.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
           ./tests/m4-dialogue.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+          Get-ChildItem tests/m*-encounters.ps1 | Where-Object Name -ne 'm4-encounters.ps1' | ForEach-Object { & $_.FullName -PublishDir "$env:RUNNER_TEMP/rpg-publish" }
           dotnet build tests/season/SeasonRegression.csproj -c Release "-p:GamePublishDir=$env:RUNNER_TEMP/rpg-publish"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet tests/season/bin/Release/net8.0/SeasonRegression.dll

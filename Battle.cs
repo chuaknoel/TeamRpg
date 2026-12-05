@@ -12,7 +12,9 @@ namespace TeamRpg
     {
         private readonly Player player = Game.Instance.player;
 
-        public bool Start()
+        public bool Start() => StartField(null, null);
+
+        internal bool StartField(EncounterCatalog.Forecast? forecast, IReadOnlyDictionary<string,string>? facts)
         {
             var monsters = Game.Instance.monstersInBattle;
             if (monsters.Count == 0)
@@ -105,7 +107,8 @@ namespace TeamRpg
 
                 Console.WriteLine($"{player.Name}의 체력: {player.Health}, {target.Name}의 체력: {target.Health}\n");
 
-                PlayerTurn(target);
+                bool sheltered = forecast?.IsSheltered(facts) == true;
+                bool responded = PlayerTurn(target, forecast, sheltered);
                 if (target.Health <= 0)
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
@@ -113,7 +116,16 @@ namespace TeamRpg
                     Console.ResetColor();
                     Console.Write("이(가) 사망했습니다.\n");
                 }
-                if (monsters.Any(monster => monster.Health > 0)) EnemyTurn(monsters);
+                if (monsters.Any(monster => monster.Health > 0))
+                {
+                    if (forecast == null) EnemyTurn(monsters);
+                    else
+                    {
+                        forecast.Resolve(player, responded, facts);
+                        Game.Instance.WaitForKeyPress();
+                    }
+                }
+                forecast = null;
             }
 
             Game.Instance.WaitForKeyPress();
@@ -173,27 +185,35 @@ namespace TeamRpg
             };
         }
 
-        private void PlayerTurn(Monster target)
+        private bool PlayerTurn(Monster target, EncounterCatalog.Forecast? forecast, bool sheltered)
         {
+            if (forecast != null)
+            {
+                Console.WriteLine($"다음 행동 · {forecast.Tell}");
+                if (sheltered) Console.WriteLine($"준비 효과 · {forecast.Sheltered}");
+            }
             while (true)
             {
                 Console.WriteLine("1. 공격");
                 Console.WriteLine("2. 스킬");
                 Console.WriteLine("3. 특수행동");
+                if (forecast != null) Console.WriteLine($"4. 현장 대응 · {forecast.Response}");
                 switch (Console.ReadLine() ?? throw new EndOfStreamException("전투 입력이 종료되었습니다."))
                 {
                     case "1":
                         if (TryPlayerAction(target, BattleAction.Attack))
-                            return;
+                            return false;
                         break;
                     case "2":
                         if (TryPlayerAction(target, BattleAction.Skill))
-                            return;
+                            return false;
                         break;
                     case "3":
                         if (UseSpecialAction(target))
-                            return;
+                            return false;
                         break;
+                    case "4" when forecast != null:
+                        return true;
                     default:
                         Console.WriteLine("잘못된 선택입니다.");
                         break;
