@@ -27,7 +27,7 @@ internal static class Screen
     {
         while (true)
         {
-            string? input = escapeAsBack && !Console.IsInputRedirected ? ReadBackableChoice(escapeValue) : Console.ReadLine();
+            string? input = escapeAsBack ? ReadBackableChoice(escapeValue) : Console.ReadLine();
             if (!string.Equals(input?.Trim(), "s", StringComparison.OrdinalIgnoreCase)) return input;
             PlaySettings.Open();
             Console.Write("원래 선택으로 돌아왔습니다. 번호: ");
@@ -36,8 +36,9 @@ internal static class Screen
 
     // Only numeric menus with a safe 0/back action use raw keys. Text searches
     // and names keep the terminal's normal line editor and IME.
-    private static string ReadBackableChoice(string escapeValue)
+    internal static string? ReadBackableChoice(string escapeValue = "0")
     {
+        if (Console.IsInputRedirected) return Console.ReadLine();
         var input = new System.Text.StringBuilder();
         while (true)
         {
