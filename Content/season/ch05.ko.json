@@ -1,5 +1,6 @@
 {
   "number": 5,
+  "completionFacts": ["c5.ferry", "c5.dike", "c5.float", "c5.gear", "c5.delivery", "c5.cargo", "c5.route"],
   "title": "빵이 식기 전",
   "start": "start",
   "end": "done",
