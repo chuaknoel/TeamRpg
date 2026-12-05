@@ -70,7 +70,7 @@ internal sealed record SaveSnapshot(
         SeasonJourney.Validate(World.Season, World.ChapterThreeStep, World.GuideConsent);
         if (World.Requests != null)
             RequestJournal.Validate(World.Requests, JourneyReview.CompletedAt(World.Stage, World.ChapterTwoStep,
-                World.ChapterThreeStep, World.Season));
+                World.ChapterThreeStep, World.Season), World.Season?.Facts);
 
         // 복원에 실패해도 현재 세션 및 싱글턴 카탈로그의 구매 플래그를 건드리지 않는다.
         var items = ItemManager.CreateCatalog();
