@@ -12,6 +12,20 @@ public sealed class SeasonJourney
     public SeasonState? State { get; private set; }
     public SeasonJourney(SeasonState? state = null) => State = state;
 
+    internal SeasonBook? NextBook
+    {
+        get
+        {
+            var books = SeasonCatalog.Load();
+            return State is {} state && state.Node == books[state.Chapter].End &&
+                state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes"
+                ? books.GetValueOrDefault(state.Chapter + 1) : null;
+        }
+    }
+
+    internal bool StartNext(SeasonBook book, Func<bool> save) =>
+        Checkpoint(State! with { Chapter = book.Number, Node = book.Start }, save);
+
     // Checkpoint is authoritative. Output and one-time notifications follow only after a successful write.
     internal bool Checkpoint(SeasonState proposed, Func<bool> save)
     {

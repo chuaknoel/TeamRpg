@@ -48,13 +48,12 @@ internal static class SeasonConsole
             Console.WriteLine($"\n[제{book.Number}장 · {book.Title}] {node.Title}");
             Speak(node.Lines, key, context, speak);
             var choices = node.Choices.Where(c => c.Matches(context)).ToArray();
-            var books = SeasonCatalog.Load();
-            bool next = state.Node == book.End && books.ContainsKey(book.Number + 1);
+            var nextBook = journey.NextBook;
             void ShowChoices()
             {
                 Console.WriteLine($"지금 할 일 · {node.Goal}");
                 for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
-                if (next) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {books[book.Number + 1].Title}");
+                if (nextBook != null) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}");
                 if (book.Notes.Length > 0) Console.WriteLine("J. 행선지표와 도구 주머니 펼치기");
                 Console.WriteLine("0. 정착지로 돌아가기   N. 주민과 대화   S. 표시·소리 설정");
             }
@@ -81,13 +80,12 @@ internal static class SeasonConsole
                     ShowChoices();
                     continue;
                 }
-                if (int.TryParse(input, out selected) && selected >= 1 && selected <= choices.Length + (next ? 1 : 0)) break;
+                if (int.TryParse(input, out selected) && selected >= 1 && selected <= choices.Length + (nextBook != null ? 1 : 0)) break;
                 Console.WriteLine("화면에 표시된 번호를 입력하세요.");
             }
             if (selected > choices.Length)
             {
-                var nextBook = books[book.Number + 1];
-                if (!journey.Checkpoint(state with { Chapter = nextBook.Number, Node = nextBook.Start }, checkpoint))
+                if (!journey.StartNext(nextBook!, checkpoint))
                 { Console.WriteLine("저장하지 못해 현재 현장에 머뭅니다."); return; }
                 continue;
             }

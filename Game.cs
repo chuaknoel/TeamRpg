@@ -635,7 +635,8 @@ namespace TeamRpg
             if (saveWarning != null) Console.WriteLine($"[저장 실패] {saveWarning}");
             if (battle.LastSummary != null) Console.WriteLine($"최근 전투 · {battle.LastSummary}");
             Console.WriteLine("원하시는 행동을 선택하세요:");
-            Console.WriteLine($"12. 지금 할 일로 · {CurrentGoal()}");
+            Console.WriteLine(season.NextBook is {} nextBook ? $"12. 다음 장으로 · 제{nextBook.Number}장 {nextBook.Title}"
+                : $"12. 지금 할 일로 · {CurrentGoal()}");
             if (army)
             {
                 Console.WriteLine("1. 작전 상태 확인   2. 장비 점검   3. 군수품 보급소");
@@ -717,7 +718,14 @@ namespace TeamRpg
                 case 11:
                     OpenDispatchRegistry();
                     break;
-                case 12: OpenCurrentField(); break;
+                case 12:
+                    if (season.NextBook is {} nextBook)
+                    {
+                        if (season.StartNext(nextBook, () => SaveSession(out _))) OpenExpedition();
+                        else Console.WriteLine("저장하지 못해 이전 장에 머뭅니다.");
+                    }
+                    else OpenCurrentField();
+                    break;
                 case 13: PlaySettings.Open(); break;
                 case 14: JourneyReview.Open(Chapter.Progress, chapterTwo, chapterThree, season); break;
                 case 15:
