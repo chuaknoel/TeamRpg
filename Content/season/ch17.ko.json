@@ -1,0 +1,128 @@
+{
+  "number": 17,
+  "title": "일곱 번째 발판",
+  "start": "start",
+  "end": "done",
+  "review": {
+    "body": "강 건너 일곱 집이 돌리는 물레의 마지막 발판을 맞췄다. 그 발판으로 짠 첫 띠가 내일 밤 첫 배의 등을 매단다.",
+    "details": [
+      {"text":"낮은 발판은 맨발에도 닿는다. 긴 다리에 맞는 의자를 곁에 두었다.","when":{"c17.treadle":"low"}},
+      {"text":"뒤축 받침이 신을 지탱한다. 덧신 한 켤레를 공구함 옆에 걸었다.","when":{"c17.treadle":"heel"}},
+      {"text":"널판을 뒤집어 두 높이를 고르게 했다. 교대마다 돌릴 손잡이에 표시를 새겼다.","when":{"c17.treadle":"flip"}}
+    ]
+  },
+  "completionFacts": ["c17.arrival","c17.treadle"],
+  "facts": {
+    "c17.arrival": ["peg","note","ferry"],
+    "c17.measure": ["foot","shoe"],
+    "c17.treadle": ["low","heel","flip"],
+    "c17.sample": ["edge","middle"],
+    "c17.done": ["yes"]
+  },
+  "notes": [
+    {"text":"발판이 너무 높으면 맨발 뒤꿈치가 뜨고, 너무 낮으면 무릎이 실꾸리에 닿는다."},
+    {"text":"서쪽 작업대에서는 같은 창구에 짝패를 돌려준다.","when":{"c17.arrival":"peg"}},
+    {"text":"다락 시연방에서는 은조가 본 키를 인수장에 적는다.","when":{"c17.arrival":"note"}},
+    {"text":"배마루에서는 도착한 반납함 덮개를 임시 작업대로 쓴다.","when":{"c17.arrival":"ferry"}}
+  ],
+  "nodes": {
+    "start": {
+      "title": "공구함이 먼저 가는 곳",
+      "goal": "대여 방식에 맞춰 부품을 받고, 어느 발을 기준으로 첫 치수를 낼지 고른다.",
+      "lines": [
+        {"text":"일곱 번째 물레만 실을 감다 만다. 짚신장이 산하가 발판을 보여 준다. 뒤쪽만 패여 홈이 반달 모양이다."},
+        {"text":"서쪽 작업대에서 짝패를 맞춰야 대패를 돌려받는다. 목선반공 태온은 작업대 밑에서 맨발 본과 짚신 본을 꺼냈다.","when":{"c16.loan":"token"}},
+        {"text":"금설에게 인계받는 자리를 보여 주러 방적공 은조가 다락에서 내려왔다. 다락에 일손이 모여 발판을 직접 시험할 수 있다.","when":{"c16.loan":"witness"}},
+        {"text":"반납함이 아직 강 한가운데다. 산하는 도착할 배의 널마루에 금을 그어 발을 재자고 한다. 태온이 줄자를 들고 뱃전에 섰다.","when":{"c16.loan":"turn"}}
+      ],
+      "choices": [
+        {"id":"pegFoot","label":"서쪽에서 짝패를 맞추고 은조의 맨발 본을 댄다","to":"west","set":{"c17.arrival":"peg","c17.measure":"foot"},"when":{"c16.loan":"token"}},
+        {"id":"pegShoe","label":"서쪽에서 짝패를 맞추고 낡은 짚신 길이를 댄다","to":"west","set":{"c17.arrival":"peg","c17.measure":"shoe"},"when":{"c16.loan":"token"}},
+        {"id":"noteFoot","label":"다락에서 은조가 맨발로 한 바퀴 밟는 것을 기록한다","to":"loft","set":{"c17.arrival":"note","c17.measure":"foot"},"when":{"c16.loan":"witness"}},
+        {"id":"noteShoe","label":"다락에서 산하가 짚신을 신은 채 밟는 것을 기록한다","to":"loft","set":{"c17.arrival":"note","c17.measure":"shoe"},"when":{"c16.loan":"witness"}},
+        {"id":"boatFoot","label":"반납함을 내리고 마른 배마루에서 맨발 너비를 잰다","to":"float","set":{"c17.arrival":"ferry","c17.measure":"foot"},"when":{"c16.loan":"turn"}},
+        {"id":"boatShoe","label":"반납함 덮개에 젖은 짚신 자국을 남긴다","to":"float","set":{"c17.arrival":"ferry","c17.measure":"shoe"},"when":{"c16.loan":"turn"}}
+      ]
+    },
+    "west": {
+      "title": "서쪽 수리대",
+      "goal": "알맞은 받침을 정하거나 두 사람의 발로 시험한다.",
+      "lines": [
+        {"text":"태온이 짝패를 못에 걸고 대패를 돌려받는다. 저녁쯤 도구가 다시 나간다. «한 번 켜 내면 나무는 다시 안 붙어요. 어디까지 내릴까요?»"},
+        {"text":"은조의 맨발 본을 대니 뒤꿈치와 발판 사이로 볕 한 줄이 지나간다.","when":{"c17.measure":"foot"}},
+        {"text":"짚신을 대면 뒤쪽은 꼭 맞는데, 낡은 솔기가 발판 귀퉁이에만 닿는다.","when":{"c17.measure":"shoe"}}
+      ],
+      "choices": [
+        {"id":"lower","label":"바닥 홈을 한 칸 낮춰 짧은 발도 닿게 한다","to":"done","set":{"c17.treadle":"low","c17.done":"yes"},"preview":"디딤판을 낮춘다. 다리가 긴 사람은 낮은 의자를 한 개 더 써야 한다."},
+        {"id":"heel","label":"높이를 두고 뒤축에 받침을 댄다 · 두꺼운 신에 맞춤","to":"done","set":{"c17.treadle":"heel","c17.done":"yes"},"preview":"기존 북과 의자 높이를 유지한다. 맨발로 일하는 사람은 덧신을 빌린다."},
+        {"id":"swap","label":"은조와 태온이 자리를 바꿔 둘이 함께 밟아 본다","to":"fitting"}
+      ]
+    },
+    "loft": {
+      "title": "다락 시연방",
+      "goal": "은조의 기록을 보고 받침을 정하거나 서로 자리를 바꿔 본다.",
+      "lines": [
+        {"text":"은조는 물레를 늦추지 않고 발끝만 들어 보인다. «실 한 자락 삐뚤다고 내가 졸았다고들 하거든요. 여기, 뒤꿈치가 닿는지 보세요.»"},
+        {"text":"금설은 맨발과 널 사이에 들어가는 분필 한 자루를 인수장에 그린다.","when":{"c17.measure":"foot"}},
+        {"text":"산하가 두꺼운 신을 신고 밟자 실이 곧아진다. 의자가 조금 높아져 무릎은 북통에 스친다.","when":{"c17.measure":"shoe"}}
+      ],
+      "choices": [
+        {"id":"lower","label":"낮은 쪽에 발판을 고정한다 · 맨발 작업에 맞춤","to":"done","set":{"c17.treadle":"low","c17.done":"yes"},"preview":"디딤판을 낮춘다. 다리가 긴 사람은 낮은 의자를 한 개 더 써야 한다."},
+        {"id":"heel","label":"높이를 두고 뒤축에 받침을 댄다 · 두꺼운 신에 맞춤","to":"done","set":{"c17.treadle":"heel","c17.done":"yes"},"preview":"기존 북과 의자 높이를 유지한다. 맨발로 일하는 사람은 덧신을 빌린다."},
+        {"id":"swap","label":"은조와 태온이 자리를 바꿔 둘이 함께 밟아 본다","to":"fitting"}
+      ]
+    },
+    "float": {
+      "title": "교대 배마루",
+      "goal": "도착한 부품으로 높이를 정하거나 물레에서 두 사람을 함께 시험한다.",
+      "lines": [
+        {"text":"나루에 반납함이 닿는다. 태온은 배가 기운 채로 눈금을 읽으려다 산하가 그어 놓은 마른 물선을 보고 멈춘다. «참, 땅부터 세우고.»"},
+        {"text":"은조가 마른 널에 맨발을 찍자 발꿈치 뒤만큼 한 마디가 빈다.","when":{"c17.measure":"foot"}},
+        {"text":"물기 묻은 짚신 뒤축 자국이 겹으로 찍혔다. 딛을 때 발판 끝이 밀린 자리다.","when":{"c17.measure":"shoe"}}
+      ],
+      "choices": [
+        {"id":"lower","label":"낮은 쪽에 발판을 고정한다 · 맨발 작업에 맞춤","to":"done","set":{"c17.treadle":"low","c17.done":"yes"},"preview":"디딤판을 낮춘다. 다리가 긴 사람은 낮은 의자를 한 개 더 써야 한다."},
+        {"id":"heel","label":"배에서 가져온 받침을 뒤축 쪽에 고정한다","to":"done","set":{"c17.treadle":"heel","c17.done":"yes"},"preview":"기존 북과 의자 높이를 유지한다. 맨발로 일하는 사람은 덧신을 빌린다."},
+        {"id":"swap","label":"은조와 태온이 자리를 바꿔 둘이 함께 밟아 본다","to":"fitting"}
+      ]
+    },
+    "fitting": {
+      "title": "발끝 하나 뒤축 하나",
+      "goal": "두 사람이 같은 판을 쓸 수 있는지 실제 한 교대를 시험한다.",
+      "lines": [
+        {"text":"은조는 왼발로, 태온은 오른발로 짧은 실타래를 감는다. 태온이 자기 쪽 쐐기를 뽑자 겉면과 밑면 높이가 다르다. 뒤집어도 축이 같은 자리에 오는 쪽은 쐐기 하나뿐이다."}
+      ],
+      "choices": [
+        {"id":"reverse","label":"같은 축 구멍에 쐐기 면을 뒤집어 끼운다","to":"done","set":{"c17.treadle":"flip","c17.done":"yes"},"preview":"교대마다 판을 뒤집는다. 첫날은 두 사람이 손잡이 표시를 함께 맞춘다."},
+        {"id":"tryEdge","label":"축 구멍을 바깥으로 옮겨 한 번 굴려 본다","to":"fitting","result":[{"text":"발판은 돌아도 북통과 이어진 끈이 비스듬해진다. 은조가 쉰 실을 끊기기 전에 감아 올리고 같은 구멍을 짚는다."}]},
+        {"id":"lower","label":"낮은 쪽에 발판을 고정한다 · 맨발 작업에 맞춤","to":"done","set":{"c17.treadle":"low","c17.done":"yes"},"preview":"디딤판을 낮춘다. 다리가 긴 사람은 낮은 의자를 한 개 더 써야 한다."},
+        {"id":"heel","label":"높이를 두고 뒤축에 받침을 댄다 · 두꺼운 신에 맞춤","to":"done","set":{"c17.treadle":"heel","c17.done":"yes"},"preview":"기존 북과 의자 높이를 유지한다. 맨발로 일하는 사람은 덧신을 빌린다."}
+      ]
+    },
+    "done": {
+      "title": "북이 멎지 않는 자리",
+      "goal": "첫 실띠를 더 살피거나 빨랫돌로 간다.",
+      "lines": [
+        {"text":"긴 다리용 낮은 의자에 태온의 목수칼 자국이 남는다. 은조는 맨발로 실 한 타래를 끝까지 감았다.","when":{"c17.treadle":"low"}},
+        {"text":"신을 대는 뒤축에 반달 나뭇조각을 붙였다. 산하는 저녁 교대용 짚덧신을 공구함 옆에 건다.","when":{"c17.treadle":"heel"}},
+        {"text":"발판 손잡이에 발끝 모양과 뒤축 모양을 하나씩 팠다. 은조는 태온이 들어오는 걸 보고 끝을 뒤집는다.","when":{"c17.treadle":"flip"}},
+        {"text":"그 실로 짠 긴 띠가 일곱 집의 문지방을 건넌다. 내일 밤배에 등을 걸 끈이다. 빨랫돌에서 무늬를 얹을 차례다."}
+      ],
+      "choices": [
+        {"id":"feel","label":"첫 띠 한 뼘을 눈 감고 골라 잡아 본다","to":"sample","unless":{"c17.sample":"*"}}
+      ]
+    },
+    "sample": {
+      "title": "다음 집에 남길 한 뼘",
+      "goal": "손에 먼저 잡히는 곳을 정해 라희에게 보낸다.",
+      "lines": [
+        {"text":"은조가 앞뒤를 묻지 않고 띠를 내민다. 등 아래서는 어디를 잡을지 모른다고 한다."}
+      ],
+      "choices": [
+        {"id":"edge","label":"꼭 잡히는 가장자리를 접어 표시한다","to":"done","set":{"c17.sample":"edge"}},
+        {"id":"middle","label":"한가운데를 묶어 폭을 표시한다","to":"done","set":{"c17.sample":"middle"}},
+        {"id":"leave","label":"그대로 접어 다음 집으로 보낸다","to":"done"}
+      ]
+    }
+  }
+}
