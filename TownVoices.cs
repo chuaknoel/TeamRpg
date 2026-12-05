@@ -54,30 +54,50 @@ internal static class TownVoices
         => Browse(completed, facts, null, null);
 
     internal static void Browse(int completed, IReadOnlyDictionary<string,string> facts, RequestJournal? requests, Func<bool>? save)
+        => Conversations(completed, facts, requests, save, null);
+
+    internal static void BrowseFrom(int completed, IReadOnlyDictionary<string,string> facts, RequestJournal? requests,
+        Func<bool>? save, string firstResident)
+        => Conversations(completed, facts, requests, save, firstResident.Trim());
+
+    private static void Conversations(int completed, IReadOnlyDictionary<string,string> facts, RequestJournal? requests,
+        Func<bool>? save, string? direct)
     {
         var people = residents.Value.Where(p => p.AfterChapter <= completed)
             .Select((person, index) => (Person: person, Number: index + 1)).ToArray();
         var visible = people;
         while (true)
         {
-            Console.WriteLine("\n[정착지 사람들]");
-            if (requests != null) ResidentRequests.WriteActive(requests);
-            foreach (var entry in visible) Console.WriteLine($"{entry.Number}. {entry.Person.Name} · {entry.Person.Trade}");
-            if (visible.Length == 0) Console.WriteLine("일치하는 주민이 없습니다.");
-            Console.WriteLine("F 검색어. 이름·일로 찾기   L. 전체 목록");
-            Console.Write("이름 또는 번호 · 0. 원래 장소로: ");
-            string? input = Screen.ReadChoice()?.Trim();
-            if (input == null || input == "0") return;
-            if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; continue; }
-            if (input.StartsWith("f ", StringComparison.OrdinalIgnoreCase))
+            string? input;
+            Resident? person;
+            if (direct != null)
             {
-                string query = input[2..].Trim();
-                visible = people.Where(e => e.Person.Name.Contains(query) || e.Person.Trade.Contains(query)).ToArray();
-                continue;
+                person = Array.Find(people, e => e.Person.Name.Equals(direct, StringComparison.OrdinalIgnoreCase) ||
+                    e.Person.Id.Equals(direct, StringComparison.OrdinalIgnoreCase)).Person;
+                if (person == null) { Console.WriteLine("지금 만날 수 있는 이름이 아닙니다. N으로 주민 목록을 확인하세요."); return; }
+                direct = null;
             }
-            int.TryParse(input, out int index);
-            var person = Array.Find(visible, e => e.Number == index || e.Person.Name == input).Person;
-            if (person == null) { Console.WriteLine("목록의 이름이나 번호를 입력하세요."); continue; }
+            else
+            {
+                Console.WriteLine("\n[정착지 사람들]");
+                if (requests != null) ResidentRequests.WriteActive(requests);
+                foreach (var entry in visible) Console.WriteLine($"{entry.Number}. {entry.Person.Name} · {entry.Person.Trade}");
+                if (visible.Length == 0) Console.WriteLine("일치하는 주민이 없습니다.");
+                Console.WriteLine("F 검색어. 이름·일로 찾기   L. 전체 목록");
+                Console.Write("이름 또는 번호 · 0. 원래 장소로: ");
+                input = Screen.ReadChoice()?.Trim();
+                if (input == null || input == "0") return;
+                if (string.Equals(input, "l", StringComparison.OrdinalIgnoreCase)) { visible = people; continue; }
+                if (input.StartsWith("f ", StringComparison.OrdinalIgnoreCase))
+                {
+                    string query = input[2..].Trim();
+                    visible = people.Where(e => e.Person.Name.Contains(query) || e.Person.Trade.Contains(query)).ToArray();
+                    continue;
+                }
+                int.TryParse(input, out int index);
+                person = Array.Find(visible, e => e.Number == index || e.Person.Name == input).Person;
+                if (person == null) { Console.WriteLine("목록의 이름이나 번호를 입력하세요."); continue; }
+            }
 
             Console.WriteLine($"\n[{person.Name} · {person.Trade}]");
             Dialogue.Show($"resident.{person.Id}.hello", person.Greeting);
