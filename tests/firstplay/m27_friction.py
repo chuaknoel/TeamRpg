@@ -119,6 +119,51 @@ def board(exe, out, source):
         game.finish()
 
 
+def field_preview(exe, out):
+    source = Path(__file__).resolve().parents[1]/'lantern/fixtures/token.json'
+    slot = out/'slot'
+    slot.mkdir(parents=True)
+    disk = slot/'save.json'
+    shutil.copyfile(source, disk)
+    before = disk.read_bytes()
+    game = Walk(exe, out)
+    try:
+        game.see(r'1\. 이어하기', 12)
+        game.press('1\r', '16장 완료 지점 이어하기')
+        field = game.see(r'다음 장 · .*선택:', 12)
+        next_number = re.search(r'(\d+)\. 다음 장 · ', field)[1]
+        for key in ('\r', '0\r', '\x1b'):
+            game.press('V 99\r', '없는 번호를 미리 보기')
+            choices = game.see('미리 볼 번호', 12)
+            assert next_number+'. 다음 장' in choices, choices
+            game.press(key, '번호 교정에서 취소')
+            game.see('선택:', 12)
+            assert disk.read_bytes() == before, '취소하며 다음 장을 저장함'
+        for prefix in ('', 'V '):
+            game.press('V\r', '번호를 보며 미리보기')
+            game.see('미리 볼 번호', 12)
+            game.press(prefix+next_number+'\r', '다음 장 번호를 미리보기로만 사용')
+            preview = game.see(r'\[미리보기\].*선택:', 12)
+            assert '다음 장' in preview and disk.read_bytes() == before
+        game.press('\r', '일반 현장에서 다음 장 진행을 명시적으로 선택')
+        game.see(r'제17장.*선택:', 12)
+        assert read(disk)['world']['season']['chapter'] == 17
+        game.press('0\r', '정착지로 이동')
+        town = game.see('원하시는 행동.*선택:', 12)
+        goal = re.search(r'12\. 지금 할 일로 · ([^\r\n]+)', town)[1].strip()
+        current = disk.read_bytes()
+        game.press('6\r', '정착지 야전수첩 열기')
+        journal = game.see('사건철 열기.*선택:', 12)
+        assert has_text(journal, '현재 목표 · '+goal), journal
+        assert '제1장' in journal and disk.read_bytes() == current
+        game.press('0\r', '야전수첩에서 정착지로')
+        leave_town(game)
+        return dict(start=game.t.start, end=stamp(), next_number=next_number,
+                    corrected_without_saving=True, journal_goal=goal)
+    finally:
+        game.finish()
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('exe',type=Path)
@@ -129,7 +174,8 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     report={'start':stamp(), 'assembly_sha256':digest(exe.with_suffix('.dll'))}
     failed=[]
-    for name, check, extra in [('inventory',inventory,()),('board',board,(args.source.resolve(),))]:
+    for name, check, extra in [('inventory',inventory,()),('board',board,(args.source.resolve(),)),
+                               ('preview',field_preview,())]:
         try:
             report[name]=check(exe, out/name, *extra)
             print('PASS',name,flush=True)

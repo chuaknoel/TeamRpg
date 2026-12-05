@@ -37,6 +37,54 @@ internal static class SeasonConsole
             if (lines[i].Matches(context)) speak($"{prefix}.{i}", lines[i].Text);
     }
 
+    private static void WriteNumberedChoices(SeasonChoice[] choices, int chapter, SeasonBook? nextBook,
+        bool markEnding, bool enterContinues)
+    {
+        if (nextBook != null)
+            Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}" + (enterContinues ? "  [Enter로 계속]" : ""));
+        for (int i = 0; i < choices.Length; i++)
+        {
+            var choice = choices[i];
+            string ending = markEnding && choice.Set.ContainsKey($"c{chapter}.done") ? "  [장 마침]" : "";
+            Console.WriteLine($"{i + 1}. {choice.Label}{ending}");
+        }
+    }
+
+    private static void Preview(string number, SeasonChoice[] choices, int chapter, SeasonBook? nextBook, bool markEnding)
+    {
+        int count = choices.Length + (nextBook == null ? 0 : 1);
+        if (count == 0)
+        {
+            Console.WriteLine("지금 미리 볼 번호가 없습니다.");
+            return;
+        }
+        int index;
+        if (!int.TryParse(number, out index) || index < 1 || index > count)
+        {
+            Console.WriteLine("[미리 볼 선택]");
+            WriteNumberedChoices(choices, chapter, nextBook, markEnding, enterContinues: false);
+            while (true)
+            {
+                Console.Write($"미리 볼 번호 1~{count} (0/Esc/Enter. 현장으로): ");
+                string? retry = Screen.ReadChoice(escapeAsBack: true)?.Trim();
+                if (string.IsNullOrEmpty(retry) || retry == "0") return;
+                if (retry.StartsWith("v", StringComparison.OrdinalIgnoreCase)) retry = retry[1..].Trim();
+                if (int.TryParse(retry, out index) && index >= 1 && index <= count) break;
+                Console.WriteLine("표시된 번호를 입력하세요.");
+            }
+        }
+        if (index > choices.Length)
+        {
+            Console.WriteLine($"[미리보기] 다음 장 · {nextBook!.Title}. 완료 기록을 가지고 첫 현장으로 갑니다.");
+            return;
+        }
+        var option = choices[index - 1];
+        string effect = option.Preview ?? (option.Battle != null ? "현장 전투에 진입합니다."
+            : option.Set.ContainsKey($"c{chapter}.done") ? "이 결정으로 장을 마칩니다."
+            : option.Set.Count > 0 ? "선택한 행동이 조사 기록에 남습니다." : "장면을 살펴봅니다.");
+        Console.WriteLine($"[미리보기] {option.Label}\n{effect}");
+    }
+
     public static void Open(SeasonJourney journey, ChapterThreeProgress previous, ReportTarget? recipient,
         string? verdict, Func<bool> checkpoint, Func<string,bool> battle, Action<string,string> speak)
         => OpenWithResidents(journey, previous, recipient, verdict, checkpoint, battle, speak,
@@ -89,18 +137,13 @@ internal static class SeasonConsole
             void ShowChoices(bool showGoal = true)
             {
                 if (showGoal) Console.WriteLine(fieldGoal);
-                if (nextBook != null)
-                    Console.WriteLine($"{choices.Length + 1}. 다음 장 · {nextBook.Title}  [Enter로 계속]");
-                for (int i = 0; i < choices.Length; i++)
-                {
-                    var choice = choices[i];
-                    string ending = view != null && choice.Set.ContainsKey($"c{book.Number}.done") ? "  [장 마침]" : "";
-                    Console.WriteLine($"{i + 1}. {choice.Label}{ending}");
-                }
+                WriteNumberedChoices(choices, book.Number, nextBook, view != null, enterContinues: true);
                 if (ending != null) Console.WriteLine($"E. 결말과 크레디트 다시 보기 · {ending.Title}");
-                Console.WriteLine(book.Notes.Length > 0
-                    ? "J. 현장 수첩 펼치기   V 번호. 선택 미리보기"
-                    : "V 번호. 선택 미리보기");
+                if (choices.Length > 0 || nextBook != null)
+                    Console.WriteLine(book.Notes.Length > 0
+                        ? "J. 현장 수첩 펼치기   V 번호. 선택 미리보기"
+                        : "V 번호. 선택 미리보기");
+                else if (book.Notes.Length > 0) Console.WriteLine("J. 현장 수첩 펼치기");
                 if (view != null) Console.WriteLine("N 이름. 바로 대화   P. 장면 카드 열기");
                 if (roadHint?.Invoke(book.Number) is string hint) Console.WriteLine($"T. 길에서 만난 일 · {hint}");
                 string? notice = requestNotice?.Invoke(book.Number,
@@ -130,19 +173,7 @@ internal static class SeasonConsole
                 }
                 if (input.StartsWith("v", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (!int.TryParse(input.AsSpan(1).Trim(), out int index) || index < 1 ||
-                        index > choices.Length + (nextBook != null ? 1 : 0))
-                        Console.WriteLine("V 뒤에 화면의 번호를 쓰세요. 예: V 1");
-                    else if (index > choices.Length)
-                        Console.WriteLine($"[미리보기] 다음 장 · {nextBook!.Title}. 완료 기록을 가지고 첫 현장으로 갑니다.");
-                    else
-                    {
-                        var option = choices[index - 1];
-                        string effect = option.Preview ?? (option.Battle != null ? "현장 전투에 진입합니다."
-                            : option.Set.ContainsKey($"c{book.Number}.done") ? "이 결정으로 장을 마칩니다."
-                            : option.Set.Count > 0 ? "선택한 행동이 조사 기록에 남습니다." : "장면을 살펴봅니다.");
-                        Console.WriteLine($"[미리보기] {option.Label}\n{effect}");
-                    }
+                    Preview(input[1..].Trim(), choices, book.Number, nextBook, view != null);
                     continue;
                 }
                 if (view != null && input.Equals("p", StringComparison.OrdinalIgnoreCase))

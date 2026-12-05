@@ -98,7 +98,9 @@ def test_chapter(exe, source, output, number, targets, limit, mistake=None, town
         assert disk.read_bytes()==original_bytes
         if preview:
             game.send('v 98765\r','범위 밖 미리보기')
-            game.expect('V 뒤에 화면의 번호')
+            game.expect('미리 볼 번호')
+            game.send('0\r','미리보기 번호 교정을 취소하고 현장에 머문다')
+            game.expect('선택:')
             assert disk.read_bytes()==original_bytes
 
         for position, (index, option, state) in enumerate(steps):
