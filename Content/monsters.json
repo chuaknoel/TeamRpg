@@ -101,6 +101,18 @@
     {
       "id": "bell-back",
       "name": "벼락등"
+    },
+    {
+      "id": "flood-drift",
+      "name": "떼풀잔향"
+    },
+    {
+      "id": "flood-chain",
+      "name": "정박줄 메아리"
+    },
+    {
+      "id": "flood-boss",
+      "name": "빈 배를 끄는 잔향"
     }
   ],
   "stats": [
@@ -379,6 +391,75 @@
         "min": 53,
         "max": 80
       }
+    },
+    {
+      "id": "flood-drift",
+      "hp": {
+        "min": 31,
+        "max": 39
+      },
+      "mp": {
+        "min": 2,
+        "max": 6
+      },
+      "attack": {
+        "min": 11,
+        "max": 13
+      },
+      "defense": {
+        "min": 2,
+        "max": 4
+      },
+      "gold": {
+        "min": 62,
+        "max": 82
+      }
+    },
+    {
+      "id": "flood-chain",
+      "hp": {
+        "min": 35,
+        "max": 43
+      },
+      "mp": {
+        "min": 7,
+        "max": 12
+      },
+      "attack": {
+        "min": 11,
+        "max": 15
+      },
+      "defense": {
+        "min": 3,
+        "max": 6
+      },
+      "gold": {
+        "min": 70,
+        "max": 91
+      }
+    },
+    {
+      "id": "flood-boss",
+      "hp": {
+        "min": 70,
+        "max": 77
+      },
+      "mp": {
+        "min": 17,
+        "max": 25
+      },
+      "attack": {
+        "min": 13,
+        "max": 18
+      },
+      "defense": {
+        "min": 4,
+        "max": 7
+      },
+      "gold": {
+        "min": 122,
+        "max": 151
+      }
     }
   ],
   "encounters": [
@@ -638,6 +719,90 @@
         "power": 30,
         "support": "marketTeam"
       }
+    },
+    {
+      "id": "flood-drift",
+      "stats": "flood-drift",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "flood-drift",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "떼풀이 뿌리부터 떠올랐다. 한 덩어리가 다음 물살에 둑턱을 내려친다.",
+        "response": "더 높은 발판으로 옮겨 떼풀을 아래로 보낸다",
+        "counter": "풀 뭉치가 빈 발판을 훑고 지나갔다.",
+        "hit": "떠밀린 떼풀이 발목에 감긴다.",
+        "power": 24,
+        "shelter": {
+          "c7.facility": "cart",
+          "c8.wheel": "yes"
+        },
+        "sheltered": "고정한 우편차 바퀴 뒤로 낮게 숨었다. 떼풀이 빈 차축을 넘는다.",
+        "support": "marketTeam"
+      }
+    },
+    {
+      "id": "flood-chain",
+      "stats": "flood-chain",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "flood-chain",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "닻줄의 오른쪽 고리가 가라앉았다. 놓아둔 줄이 다음 물살에서 거꾸로 당겨진다.",
+        "response": "느슨한 왼쪽 고리를 놓고 얕은 홈으로 건넌다",
+        "counter": "당겨지는 오른쪽 밧줄만 깊은 웅덩이로 돌아갔다.",
+        "hit": "보이지 않던 닻줄이 발판 밑에서 튕겨 올랐다.",
+        "power": 27,
+        "shelter": {
+          "c7.facility": "buoy",
+          "c8.float": "yes"
+        },
+        "sheltered": "우편 부표함의 등과 새 물눈금이 나란히 섰다. 놓인 줄을 미리 피했다.",
+        "support": "marketTeam"
+      }
+    },
+    {
+      "id": "flood-boss",
+      "stats": "flood-boss",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "pool": [
+        {
+          "species": "flood-boss",
+          "weight": 1
+        }
+      ],
+      "forecast": {
+        "tell": "비어 있는 뱃전에 검은 고리가 맺힌다. 밧줄 잔향이 가벼운 배를 다리 앞으로 끌어온다.",
+        "response": "지금 잡은 밧줄을 풀어 빈 뱃머리를 돌린다",
+        "counter": "빈 배가 선회를 마쳤다. 첫 고리가 다리 모서리를 비켜 간다.",
+        "hit": "뒤집힌 빈 배가 난간으로 밀려온다.",
+        "power": 31,
+        "support": "marketTeam"
+      },
+      "nextForecast": {
+        "tell": "빈 배가 돌아간 뒤에도 젖은 줄이 다리 밑을 한 번 더 긁는다. 두 번째 고리는 발목 높이다.",
+        "response": "동료에게 느슨한 줄 끝을 넘기고 발판을 비운다",
+        "counter": "넘겨받은 줄이 난간 위에서 팽팽해졌다. 두 번째 고리가 발밑을 지나간다.",
+        "hit": "두 번째 고리가 젖은 바닥에서 되돌아왔다.",
+        "power": 29,
+        "support": "floodRope"
+      }
     }
   ],
   "support": {
@@ -695,6 +860,51 @@
         "effect": "reduce",
         "reduction": 3,
         "text": "해란이 손수레로 돌아설 자리를 냈다. 반격 위력이 3 줄었다."
+      }
+    ],
+    "floodRope": [
+      {
+        "when": {
+          "c6.role": "observe",
+          "c8.trial": "yes"
+        },
+        "effect": "preview",
+        "text": "모의 운항에서 선이 두 번 흔들렸다. 관측 동료가 두 번째 줄을 먼저 짚는다."
+      },
+      {
+        "when": {
+          "c6.companion": "porter",
+          "c7.facility": "cart",
+          "c8.wheel": "yes"
+        },
+        "effect": "shield",
+        "text": "해란이 고정해 둔 우편차 손잡이에 둘째 고리를 걸었다. 젖은 줄이 발밑에서 멈춘다."
+      },
+      {
+        "when": {
+          "c6.companion": "quarry",
+          "c7.facility": "buoy",
+          "c8.float": "yes"
+        },
+        "effect": "shield",
+        "text": "벼리가 부표등 아래의 얕은 돌벽에 밧줄을 감았다. 둘째 고리가 닿기 전에 빠져나왔다."
+      },
+      {
+        "when": {
+          "c6.role": "cover",
+          "c8.blanket": "yes"
+        },
+        "effect": "reduce",
+        "reduction": 10,
+        "text": "엄호 · 마른 수건으로 밧줄을 감아 쥔다. 되돌아온 줄의 위력이 10 줄었다."
+      },
+      {
+        "when": {
+          "c8.blanket": "yes"
+        },
+        "effect": "reduce",
+        "reduction": 5,
+        "text": "대피소에서 챙긴 마른 수건으로 젖은 손잡이를 감싼다. 마찰이 생겨 밀려오는 힘이 5 줄었다."
       }
     ]
   }
