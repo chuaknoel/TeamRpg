@@ -4,7 +4,7 @@ namespace TeamRpg;
 
 public sealed class EncounterCatalog
 {
-    public sealed record Species(string Id, string Name);
+    public sealed record Species(string Id, string Name, string? Stats = null);
     public sealed record Entry(string Species, int Weight);
     public sealed record RollRange(int Min, int Max)
     {
@@ -16,21 +16,34 @@ public sealed class EncounterCatalog
         internal int Roll(Random random) => random.Next(Min, Max + 1);
     }
     public sealed record StatTable(string Id, RollRange Hp, RollRange Mp, RollRange Attack, RollRange Defense, RollRange Gold);
-    public sealed record Forecast(string Tell, string Response, string Counter, string Hit, int Power,
-        Dictionary<string,string>? Shelter, string? Sheltered)
+    public sealed record SupportRule(Dictionary<string,string> When, string Effect, string Text, int Reduction = 0)
     {
+        internal bool Applies(IReadOnlyDictionary<string,string>? facts) =>
+            facts != null && When.All(pair => facts.TryGetValue(pair.Key, out var value) && value == pair.Value);
+    }
+    public sealed record Forecast(string Tell, string Response, string Counter, string Hit, int Power,
+        Dictionary<string,string>? Shelter, string? Sheltered, string? Support = null)
+    {
+        internal SupportRule[] Rules { get; set; } = [];
+
         public bool IsSheltered(IReadOnlyDictionary<string,string>? facts) =>
             Shelter is { Count: > 0 } && facts != null &&
             Shelter.All(pair => facts.TryGetValue(pair.Key, out var value) && value == pair.Value);
+
+        public SupportRule? FirstSupport(string effect, IReadOnlyDictionary<string,string>? facts) =>
+            Rules.FirstOrDefault(rule => rule.Effect == effect && rule.Applies(facts));
 
         public void Resolve(Player player, bool responded, IReadOnlyDictionary<string,string>? facts)
         {
             if (responded) Console.WriteLine(Counter);
             else if (IsSheltered(facts)) Console.WriteLine(Sheltered);
+            else if (FirstSupport("shield", facts) is { } shield) Console.WriteLine(shield.Text);
             else
             {
+                var reduction = FirstSupport("reduce", facts);
+                if (reduction != null) Console.WriteLine(reduction.Text);
                 Console.WriteLine(Hit);
-                player.TakeDamage(Power);
+                player.TakeDamage(Math.Max(1, Power - (reduction?.Reduction ?? 0)));
             }
         }
 
@@ -43,7 +56,8 @@ public sealed class EncounterCatalog
         }
     }
     public sealed record Encounter(string Id, string Stats, RollRange Count, Entry[] Pool, Forecast? Forecast = null);
-    private sealed record CatalogFile(Species[] Species, StatTable[] Stats, Encounter[] Encounters);
+    private sealed record CatalogFile(Species[] Species, StatTable[] Stats, Encounter[] Encounters,
+        Dictionary<string,SupportRule[]>? Support = null);
     private readonly Dictionary<string, Species> species;
     private readonly Dictionary<string, StatTable> tables;
     private readonly Dictionary<string, Encounter> encounters;
@@ -54,7 +68,7 @@ public sealed class EncounterCatalog
         tables = Index(data.Stats, s => s.Id, "stats");
         encounters = Index(data.Encounters, e => e.Id, "encounters");
         foreach (var s in species.Values)
-            if (string.IsNullOrWhiteSpace(s.Name))
+            if (string.IsNullOrWhiteSpace(s.Name) || s.Stats != null && !tables.ContainsKey(s.Stats))
                 throw Invalid(s.Id);
         foreach (var t in tables.Values)
         {
@@ -68,6 +82,16 @@ public sealed class EncounterCatalog
         {
             CheckRange(e.Count, e.Id + ".count", 1, 12);
             e.Forecast?.Validate(e.Id);
+            if (e.Forecast?.Support is string group)
+            {
+                if (data.Support == null || !data.Support.TryGetValue(group, out var rules) || rules is not { Length: > 0 } ||
+                    rules.Any(r => r == null || r.When is not { Count: > 0 } || string.IsNullOrWhiteSpace(r.Text) ||
+                        r.When.Any(p => string.IsNullOrWhiteSpace(p.Key) || string.IsNullOrWhiteSpace(p.Value)) ||
+                        r.Effect is not ("preview" or "reduce" or "shield") ||
+                        (r.Effect == "reduce" ? r.Reduction is < 1 or > 9999 : r.Reduction != 0)))
+                    throw Invalid(e.Id + ".support." + group);
+                e.Forecast.Rules = rules;
+            }
             if (e.Stats == null || !tables.ContainsKey(e.Stats) || e.Pool == null || e.Pool.Length == 0)
                 throw Invalid(e.Id);
             var members = new HashSet<string>(StringComparer.Ordinal);
@@ -124,7 +148,6 @@ public sealed class EncounterCatalog
     public List<Monster> Roll(string id, Random random)
     {
         if (!encounters.TryGetValue(id, out var encounter)) throw Invalid(id);
-        var stats = tables[encounter.Stats];
         int count = encounter.Count.Roll(random);
         int totalWeight = encounter.Pool.Sum(entry => entry.Weight);
         var result = new List<Monster>(count);
@@ -137,7 +160,9 @@ public sealed class EncounterCatalog
                 if (draw < entry.Weight) { selected = entry; break; }
                 draw -= entry.Weight;
             }
-            result.Add(new Monster(species[selected.Species].Name, stats.Hp.Roll(random), stats.Mp.Roll(random),
+            var creature = species[selected.Species];
+            var stats = tables[creature.Stats ?? encounter.Stats];
+            result.Add(new Monster(creature.Name, stats.Hp.Roll(random), stats.Mp.Roll(random),
                 stats.Attack.Roll(random), stats.Defense.Roll(random), stats.Gold.Roll(random)));
         }
         return result;
