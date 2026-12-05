@@ -9,6 +9,6 @@
     <Reference Include="TeamRpg">
       <HintPath>$(GamePublishDir)/TeamRpg.dll</HintPath>
     </Reference>
-    <None Include="$(GamePublishDir)/Content/*.json" Link="Content/%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
+    <None Include="$(GamePublishDir)/Content/**/*.json" Link="Content/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
   </ItemGroup>
 </Project>

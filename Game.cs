@@ -39,6 +39,7 @@ namespace TeamRpg
         private readonly SaveStore saveStore = new();
         private readonly ChapterTwoProgress chapterTwo = new();
         private readonly ChapterThreeProgress chapterThree = new();
+        private SeasonJourney season = new();
         private string? saveWarning;
 
         private Random random;       // 랜덤 요소를 위한 난수 생성기
@@ -928,6 +929,7 @@ namespace TeamRpg
         // 게임 객체 초기화 메서드
         private void InitializeGameObjects(RestoredGame? restored = null)
         {
+            season = new SeasonJourney(restored?.World.Season);
             var progress = restored?.Campaign ?? new CampaignProgress();
             var book = new FieldCasebook();
             if (restored != null)
@@ -995,13 +997,19 @@ namespace TeamRpg
         {
             var world = new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
                 Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
-                chapterThree.Step, chapterThree.GuideConsent);
+                chapterThree.Step, chapterThree.GuideConsent, season.State);
             bool ok = saveStore.TrySave(player, items, world, out message);
             saveWarning = ok ? null : message;
             return ok;
         }
 
         private void Checkpoint() => SaveSession(out _);
+
+        private void OpenExpedition()
+        {
+            SeasonConsole.Open(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
+                () => SaveSession(out _), FightEncounter, (id, line) => Dialogue.Show(id, line));
+        }
 
         private void VisitSecondChapter()
         {
@@ -1189,6 +1197,9 @@ namespace TeamRpg
 
             if (saveWarning != null)
                 Console.WriteLine($"[저장 실패] {saveWarning}");
+            if (chapterThree.Step == 4)
+                Console.WriteLine($"10. 원정 계속 · {SeasonConsole.Goal(season, chapterThree.Step)}");
+            Console.WriteLine("11. 등록소 분실물함 살피기");
             Console.Write("\n선택: ");
         }
         private int secretCodeCount = 0;
@@ -1227,7 +1238,7 @@ namespace TeamRpg
                 return;
             }
 
-            if (choiceNum < 0 || choiceNum > 9)
+            if (choiceNum < 0 || choiceNum > 11)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("잘못된 선택입니다.");
@@ -1274,6 +1285,13 @@ namespace TeamRpg
                     break;
                 case 9:
                     ChapterThreeConsole.Open(chapterThree, chapterTwo, Chapter.Progress.Recipient, Checkpoint);
+                    break;
+                case 10:
+                    if (chapterThree.Step == 4) OpenExpedition();
+                    else Console.WriteLine("길잡이와 면담을 마치면 다음 원정이 열립니다.");
+                    break;
+                case 11:
+                    OpenDispatchRegistry();
                     break;
                 case 0: // 게임 종료
                     ConfirmExit();
