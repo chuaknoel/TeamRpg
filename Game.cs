@@ -428,6 +428,18 @@ namespace TeamRpg
 
         private void OpenCurrentField()
         {
+            string last = season.State != null ? SeasonConsole.CheckpointSummary(season)
+                : chapterThree.Step >= 3 ? "수문에서 길잡이와 일행 일곱을 데리고 나왔다."
+                : chapterTwo.Step == 4 ? "정착지 공고가 정정되어 수색이 다시 열렸다."
+                : Chapter.Progress.Stage == CampaignStage.Completed ? "첫 보고를 마치고 열람증을 받았다."
+                : Chapter.Progress.Stage switch
+                {
+                    CampaignStage.TagFound => "물가의 갈고리 표식에서 13호 관측패를 회수했다.",
+                    CampaignStage.LedgerRead => "여관에서 마지막 귀환 장부를 대조했다.",
+                    CampaignStage.Accepted => "정착지 상점에서 첫 의뢰를 받았다.",
+                    _ => "첫 원정의 정착지에 도착했다."
+                };
+            Console.WriteLine($"지난 기록 · {last}");
             Console.WriteLine($"지금 할 일 · {CurrentGoal()}");
             switch (Chapter.Progress.Stage)
             {
