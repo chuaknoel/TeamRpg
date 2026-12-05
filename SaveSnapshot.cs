@@ -11,7 +11,8 @@ public sealed record WorldCheckpoint(
     [property: JsonRequired] bool FirstShopVisit = true,
     [property: JsonRequired] int SecretCodeCount = 0,
     int ChapterThreeStep = 0,
-    string? GuideConsent = null);
+    string? GuideConsent = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SeasonState? Season = null);
 
 public sealed record RestoredGame(Player Player, List<Item> Items, CampaignProgress Campaign, WorldCheckpoint World);
 
@@ -28,7 +29,7 @@ internal sealed record SaveSnapshot(
     [property: JsonRequired] string? Armor, [property: JsonRequired] string[] Purchased,
     [property: JsonRequired] WorldCheckpoint World)
 {
-    internal const int CurrentVersion = 2;
+    internal const int CurrentVersion = 3;
 
     internal static SaveSnapshot Capture(Player player, IReadOnlyList<Item> catalog, WorldCheckpoint world)
     {
@@ -43,13 +44,13 @@ internal sealed record SaveSnapshot(
             throw new InvalidDataException("사건 수첩이 없습니다.");
         var orderedCases = world.Cases.OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
-        return new SaveSnapshot(CurrentVersion, stats, inventory, player.equippedWeapon?.Name,
+        return new SaveSnapshot(world.Season == null ? 2 : CurrentVersion, stats, inventory, player.equippedWeapon?.Name,
             player.equippedArmor?.Name, bought, world with { Cases = orderedCases });
     }
 
     internal RestoredGame Restore()
     {
-        if (Version != CurrentVersion)
+        if (Version is not (2 or CurrentVersion))
             throw new InvalidDataException($"지원하지 않는 저장 버전입니다 (v{Version}).");
         if (Player == null || World?.Cases == null || Purchased == null || Inventory == null)
             throw new InvalidDataException("저장에 필수 항목이 누락되었습니다.");
@@ -62,6 +63,7 @@ internal sealed record SaveSnapshot(
         new FieldCasebook().Restore(World.Cases, World.Stage);
         new ChapterThreeProgress().Restore(World.ChapterThreeStep, World.GuideConsent,
             World.ChapterTwoStep, World.ChapterTwoVerdict, World.Recipient);
+        SeasonJourney.Validate(World.Season, World.ChapterThreeStep, World.GuideConsent);
 
         // 복원에 실패해도 현재 세션 및 싱글턴 카탈로그의 구매 플래그를 건드리지 않는다.
         var items = ItemManager.CreateCatalog();

@@ -1,0 +1,90 @@
+using System.Text.Json.Serialization;
+
+namespace TeamRpg;
+
+public sealed record SeasonState(
+    [property: JsonRequired] int Chapter,
+    [property: JsonRequired] string Node,
+    [property: JsonRequired] Dictionary<string, string> Facts);
+
+public sealed class SeasonJourney
+{
+    public SeasonState? State { get; private set; }
+    public SeasonJourney(SeasonState? state = null) => State = state;
+
+    // Checkpoint is authoritative. Output and one-time notifications follow only after a successful write.
+    internal bool Checkpoint(SeasonState proposed, Func<bool> save)
+    {
+        var previous = State;
+        State = proposed;
+        try
+        {
+            if (save()) return true;
+        }
+        catch
+        {
+            State = previous;
+            throw;
+        }
+        State = previous;
+        return false;
+    }
+
+    internal static Dictionary<string, string> Context(SeasonState state, string consent, ReportTarget recipient, string verdict) =>
+        new(state.Facts, StringComparer.Ordinal)
+        {
+            ["guide"] = consent, ["first"] = recipient == ReportTarget.Crown ? "crown" : "family", ["verdict"] = verdict
+        };
+
+    internal static SeasonState Follow(SeasonState current, SeasonChoice choice, string consent)
+    {
+        var facts = new Dictionary<string, string>(current.Facts, StringComparer.Ordinal);
+        foreach (var (key, value) in choice.Set) facts[key] = value;
+        if (choice.Set.TryGetValue("c4.report", out var report))
+        {
+            facts["c4.contact"] = consent switch
+            {
+                "public" when report == "rollcall" => "call",
+                "family" => "family",
+                _ => "none"
+            };
+        }
+        return new SeasonState(current.Chapter, choice.To, facts);
+    }
+
+    internal static void Validate(SeasonState? state, int previousChapterStep, string? consent)
+    {
+        if (state == null) return;
+        var chapters = SeasonCatalog.Load();
+        if (previousChapterStep != 4 || string.IsNullOrEmpty(consent) || state.Facts == null ||
+            string.IsNullOrEmpty(state.Node) || !chapters.TryGetValue(state.Chapter, out var chapter) ||
+            !chapter.Nodes.ContainsKey(state.Node) || state.Facts.Any(pair =>
+                !chapters.Values.Where(c => c.Number <= state.Chapter).Any(c =>
+                    c.Facts.TryGetValue(pair.Key, out var values) && values.Contains(pair.Value))))
+            throw new InvalidDataException("후속 장의 현장 또는 조사 기록이 올바르지 않습니다.");
+        for (int i = 4; i <= state.Chapter; i++)
+        {
+            if (i < state.Chapter || state.Node == chapters[i].End)
+                if (!state.Facts.TryGetValue($"c{i}.done", out var done) || done != "yes")
+                    throw new InvalidDataException("앞 장의 종결 기록이 없습니다.");
+        }
+        bool signed = state.Facts.TryGetValue("c4.report", out var report);
+        bool contacted = state.Facts.TryGetValue("c4.contact", out var contact);
+        if (signed != contacted ||
+            (signed && (contact != (consent == "public" && report == "rollcall" ? "call" :
+                consent == "family" ? "family" : "none") ||
+                !new[] { "c4.clinic", "c4.tags", "c4.echo" }.All(key => state.Facts.ContainsKey(key)))) ||
+            (state.Facts.ContainsKey("c4.done") && !signed))
+            throw new InvalidDataException("4장 확인 자료와 전달 범위가 맞지 않습니다.");
+        if (state.Chapter == 4)
+        {
+            bool needsProof = state.Node is "archive" or "format" or "previewRoll" or "previewSeal";
+            bool needsEcho = state.Node is "format" or "previewRoll" or "previewSeal";
+            if (needsProof && (!state.Facts.ContainsKey("c4.clinic") || !state.Facts.ContainsKey("c4.tags")) ||
+                needsEcho && !state.Facts.ContainsKey("c4.echo") ||
+                state.Node == "king" && !signed ||
+                signed && state.Node is "start" or "clinic" or "tags" or "tags2" or "archive" or "format" or "previewRoll" or "previewSeal")
+                throw new InvalidDataException("4장 현장과 확인한 자료가 맞지 않습니다.");
+        }
+    }
+}
