@@ -26,8 +26,9 @@ def digest(file):
 
 
 class Walk:
-    def __init__(self, exe, out):
+    def __init__(self, exe, out, reference_content=None):
         self.exe = exe
+        self.content = reference_content or exe.parent / 'Content'
         self.root = out
         self.slot = out / 'slot'
         self.clock = time.perf_counter()
@@ -53,9 +54,10 @@ class Walk:
         self.t.send(key, note)
 
     def choose(self, label, note=None):
-        view = self.see(label)
-        option = re.search(r'(\d+)\. (?:(?!\d+\. )[^\r\n])*?' + label, view)
-        assert option, (label, view[-1200:])
+        pattern = r'(\d+)\. (?:(?!\d+\. )[^\r\n])*?' + label
+        # 단서 본문이 같은 어구를 먼저 써도 번호가 출력될 때까지 기다린다.
+        view = self.see(pattern)
+        option = re.search(pattern, view)
         self.press(option[1] + '\r', note or label)
 
     def goal(self, title, detail):
@@ -172,7 +174,7 @@ def transition(w, chapter):
 def early_story(w):
     w.chapter = 2
     menu_objective(w)
-    content = w.exe.parent / 'Content'
+    content = w.content
     testimony = read(content / 'chapter2.ko.json')
     lines = read(content / 'dialogue.ko.json')['lines']
     labels = (testimony['archive']['options'][1], testimony['canal']['options'][2],
@@ -185,7 +187,7 @@ def early_story(w):
         w.choose(cue, label)
     transition(w, 2)
     w.chapter = 3
-    story = read(w.exe.parent / 'Content/chapter3.ko.json')
+    story = read(w.content / 'chapter3.ko.json')
     for key in ('sidepath', 'signal', 'rescue'):
         puzzle = story['puzzles'][key]
         label = puzzle['options'][puzzle['correct']-1]
@@ -223,7 +225,7 @@ def season(w):
     disk = w.slot / 'save.json'
     for n in range(4,27):
         w.chapter = n
-        book = read(w.exe.parent / f'Content/season/ch{n:02}.ko.json')
+        book = read(w.content / f'season/ch{n:02}.ko.json')
         if n > 4:
             view = w.see(r'다음 장 · '+re.escape(book['title'])+'.*선택:')
             if re.search(r'Enter[^\r\n]*(다음 장|이어)|\[Enter로 계속\]', view, re.IGNORECASE):
@@ -281,11 +283,11 @@ def campaign(w):
           receipt=digest(disk),content_assembly=digest(w.exe.with_suffix('.dll'))))
 
 
-def run(exe, out, opening, only_opening):
+def run(exe, out, opening, only_opening, reference_content=None):
     out.mkdir(parents=True, exist_ok=False)
     (out / 'slot').mkdir()
     assert not any((out / 'slot').iterdir())
-    w = Walk(exe, out)
+    w = Walk(exe, out, reference_content)
     try:
         w.begin(opening)
         if not only_opening:
@@ -300,5 +302,6 @@ if __name__ == '__main__':
     cli.add_argument('exe', type=Path); cli.add_argument('output', type=Path)
     cli.add_argument('--opening', choices=['full','quick'], default='full')
     cli.add_argument('--only-opening', action='store_true')
+    cli.add_argument('--reference-content', type=Path, help='보호된 배포본과 대조할 원본 Content 경로')
     a = cli.parse_args()
-    run(a.exe.resolve(), a.output.resolve(), a.opening, a.only_opening)
+    run(a.exe.resolve(), a.output.resolve(), a.opening, a.only_opening, a.reference_content)
