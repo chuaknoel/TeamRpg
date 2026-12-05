@@ -45,11 +45,11 @@
         {"text":"어판장에 두면 해 뜨기 전에도 잴 수 있다. 그물방에 두면 늦은 수선 때 추를 따로 빌리러 갈 일이 없다. 어느 쪽이든 다른 쪽이 쓰러 오는 시간을 열어 둔다."}
       ],
       "choices": [
-        {"id":"wharf","label":"어판장에 저울을 두고 마지막 생선 뒤 수선 시간을 비운다","to":"done","set":{"c15.scale":"fish","c15.done":"yes"}},
-        {"id":"shed","label":"그물방에 저울을 두고 첫 그물 앞에 생선 시간을 비운다","to":"done","set":{"c15.scale":"net","c15.done":"yes"}},
+        {"id":"wharf","label":"어판장에 저울을 두고 마지막 생선 뒤 수선 시간을 비운다","preview":"새벽 어판장에서 먼저 달고 장이 끝나면 수선 시간을 보장합니다.","to":"done","set":{"c15.scale":"fish","c15.done":"yes"}},
+        {"id":"shed","label":"그물방에 저울을 두고 첫 그물 앞에 생선 시간을 비운다","preview":"그물방에 두고 첫 생선이 도착할 때 창구를 엽니다.","to":"done","set":{"c15.scale":"net","c15.done":"yes"}},
         {"id":"trunk","label":"미리의 빈 광주리에 깔렸던 값표를 편다","to":"ticket","set":{"c15.beam":"yes"},"unless":{"c15.ticket":"*"},"result":[{"text":"값표의 물고기는 왼쪽 절반뿐이다. 어머니의 손글씨 «돌아올 때 받을 것». 물고기를 판 값은 어디에도 없다."}]},
         {"id":"drawer","label":"온재의 실꾸리 밑에서 접힌 값을 찾는다","to":"ticket","set":{"c15.weight":"yes"},"unless":{"c15.ticket":"*"},"result":[{"text":"실꾸리 값인 줄 알았던 종이엔 매듭의 오른쪽 절반이 찍혔다. 뒷면에는 «강 건널 때 넘긴 것»."}]},
-        {"id":"stand","label":"나루 인계대에 저울을 놓고 건널 때 사용자를 바꾼다","to":"done","set":{"c15.scale":"bench","c15.done":"yes"},"when":{"c15.ticket":"yes"}}
+        {"id":"stand","label":"나루 인계대에 저울을 놓고 건널 때 사용자를 바꾼다","preview":"두 집 모두 한 번씩 건네는 나루 인계대에 저울이 남습니다.","to":"done","set":{"c15.scale":"bench","c15.done":"yes"},"when":{"c15.ticket":"yes"}}
       ]
     },
     "ticket": {
