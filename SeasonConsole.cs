@@ -25,6 +25,7 @@ internal static class SeasonConsole
 
     private static void Speak(SeasonLine[] lines, string prefix, Dictionary<string,string> context, Action<string,string> speak)
     {
+        using var passage = Dialogue.BeginPassage();
         for (int i = 0; i < lines.Length; i++)
             if (lines[i].Matches(context)) speak($"{prefix}.{i}", lines[i].Text);
     }
