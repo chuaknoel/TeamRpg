@@ -7,7 +7,7 @@ internal static class RoadChecks
     private static readonly Type JournalType = typeof(SaveStore).Assembly.GetType("TeamRpg.RoadJournal", true)!;
     private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    private static object Journal(Dictionary<int, RoadVisit>? saved = null) =>
+    internal static object Journal(Dictionary<int, RoadVisit>? saved = null) =>
         Activator.CreateInstance(JournalType, Instance, null, [saved], null)!;
 
     private static Dictionary<int, RoadVisit>? Visits(object journal) =>
@@ -18,7 +18,7 @@ internal static class RoadChecks
         if (!condition) throw new InvalidDataException("길에서 만난 일 · " + detail);
     }
 
-    private static string Interact(Action action, string input = "")
+    internal static string Interact(Action action, string input = "")
     {
         using var keys = new StringReader(input);
         using var screen = new StringWriter();
@@ -87,7 +87,7 @@ internal static class RoadChecks
         catch (TargetInvocationException e) when (e.InnerException is IOException) { }
         Check(Visits(journal)![5] == pending && File.ReadAllBytes(store.FilePath).SequenceEqual(v5), "저장 예외 후 재시도 가능");
         var result = Open(journal, 6, game.Player, "2", Save);
-        Check(Visits(journal)![5] == new RoadVisit("knot-return", "height"), "원래 장에 한 번 확정");
+        Check(Visits(journal)![5] == new RoadVisit("knot-return", "height") { HelpedIn = 6 }, "제시한 장에 보관하고 실제 도움 장을 기록");
         var scenes = JsonNode.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Content", "road-meetings.ko.json")))!.AsArray();
         var scene = scenes.Single(s => (string?)s!["id"] == "knot-return")!;
         var option = scene["options"]!.AsArray().Single(o => (string?)o!["id"] == "height")!;
@@ -96,6 +96,7 @@ internal static class RoadChecks
         Check(store.TryLoad(out restored, out reason), reason);
         var loaded = Journal(restored!.World.RoadMeetings);
         Check(Open(loaded, 5, game.Player, "", ReadOnly).Contains((string)option["result"]!), "재시작 후 같은 결과");
+        Check(Open(loaded, 6, game.Player, "", ReadOnly).Contains((string)option["result"]!), "늦게 해결한 장에서도 방금 마친 상황 재독");
         string echo = (string)option["echo"]!;
         Check(Recall(loaded, (string)scene["resident"]!).Contains(echo) && !Recall(loaded, "moran").Contains(echo), "당사자에게만 나오는 기억");
 

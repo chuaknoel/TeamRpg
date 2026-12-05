@@ -315,8 +315,8 @@ namespace TeamRpg
         private void InitializeGameObjects(RestoredGame? restored = null)
         {
             season = new SeasonJourney(restored?.World.Season);
-            requests = new RequestJournal(restored?.World.Requests);
             road = new RoadJournal(restored?.World.RoadMeetings);
+            requests = new RequestJournal(restored?.World.Requests) { Road = road, CurrentChapter = () => season.State?.Chapter ?? 4 };
             var progress = restored?.Campaign ?? new CampaignProgress();
             var book = new FieldCasebook();
             if (restored != null)
@@ -448,7 +448,8 @@ namespace TeamRpg
             {
                 SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
                     SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents, VisitRequestBoard,
-                    road.Hint, chapter => road.Open(chapter, player, SaveResult));
+                    road.Hint, chapter => road.Open(chapter, player, SaveResult),
+                    (chapter, completed) => RoadRequests.Notice(road, requests, chapter, completed));
             }
             finally
             {

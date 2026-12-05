@@ -124,6 +124,7 @@ try
     Console.WriteLine("PASS 초반 3편, v1→v4 이어하기·원본 백업, 동시 저장 거절, 실패·예외 복구, 독립 슬롯, 잘못된 진척 거절");
     BoardChecks.Run(args, slot, saved => Journal(saved), States);
     RoadChecks.Run(slot);
+    RoadRequestChecks.Run(slot);
 }
 finally
 {
