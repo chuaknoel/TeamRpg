@@ -1,0 +1,2 @@
+# Short original PCM clips ship inside ordinary source checkouts and offline builds.
+*.wav -filter -diff -merge -text
