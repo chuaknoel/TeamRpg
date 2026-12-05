@@ -23,6 +23,7 @@ internal static class Program
             Music.Muted = args.Contains("--mute", StringComparer.OrdinalIgnoreCase);
             Dialogue.Validate();
             SeasonCatalog.Load();
+            MainEnding.Validate();
             JourneyReview.Validate();
             TownVoices.Validate();
             Game.Instance.Start();

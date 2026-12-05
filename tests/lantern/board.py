@@ -18,13 +18,13 @@ NEW={17:{'token':'split-token','witness':'shift-witness','turn':'return-cradle'}
 def read(path):return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def act(t,exe,disk,number,policy,method=0,save_parts=None):
+def act(t,exe,disk,number,policy,method=0,save_parts=None,quest_id=None):
     before=read(disk);world=before['world'];s=world['season'];facts=s['facts']
     complete=s['chapter'] if facts.get(f"c{s['chapter']}.done")=='yes' else s['chapter']-1
     books=exe.parent/'Content';region=read(books/f"season/ch{s['chapter']:02}.ko.json")['nodes'][s['node']]['title']
     all_people={p['id']:p for f in sorted((books/'residents').glob('*.json')) for p in read(f)}
     quests=read(books/'requests.ko.json')+[q for f in sorted((books/'requests').glob('*.json')) for q in read(f)]
-    wanted=NEW[number][policy] if number==17 else NEW[number]
+    wanted=quest_id or (NEW[number][policy] if number==17 else NEW[number])
     q=next(q for q in quests if q['id']==wanted);route=q['routes'][method];title=q['title']
     prior=world.get('requests',{}); assert q['id'] not in prior
     ctx={**facts,'guide':world['guideConsent'],'verdict':world['chapterTwoVerdict'],'first':'crown' if world['recipient']==0 else 'family'}

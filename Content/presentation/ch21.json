@@ -1,0 +1,102 @@
+{
+  "chapter": 21,
+  "default": {
+    "background": "bowl",
+    "portraits": [],
+    "ambience": "bowl-clink"
+  },
+  "nodes": {
+    "pier": {
+      "background": "fog",
+      "portraits": [
+        "neuti"
+      ],
+      "ambience": "landing-water"
+    },
+    "raft": {
+      "background": "raft",
+      "portraits": [
+        "chaerok"
+      ],
+      "ambience": "raft-timber"
+    },
+    "relay": {
+      "background": "crossing",
+      "portraits": [
+        "neuti",
+        "chaerok"
+      ],
+      "ambience": "relay-bell"
+    },
+    "sling": {
+      "background": "sling",
+      "portraits": [
+        "gyeori",
+        "mujin"
+      ],
+      "ambience": "bowl-clink"
+    },
+    "keptInn": {
+      "background": "inn-table",
+      "portraits": [],
+      "ambience": "bowl-clink"
+    },
+    "keptClinic": {
+      "background": "clinic",
+      "portraits": [
+        "mujin"
+      ],
+      "ambience": "bowl-clink"
+    },
+    "keptRound": {
+      "background": "rounds",
+      "portraits": [
+        "mujin"
+      ],
+      "ambience": "bowl-clink"
+    }
+  },
+  "signals": [],
+  "variants": [
+    {
+      "node": "start",
+      "when": {
+        "c20.light": "pier"
+      },
+      "set": {
+        "background": "fog",
+        "portraits": [
+          "neuti"
+        ],
+        "ambience": "landing-water"
+      }
+    },
+    {
+      "node": "start",
+      "when": {
+        "c20.light": "raft"
+      },
+      "set": {
+        "background": "raft",
+        "portraits": [
+          "chaerok"
+        ],
+        "ambience": "raft-timber"
+      }
+    },
+    {
+      "node": "start",
+      "when": {
+        "c20.light": "pass"
+      },
+      "set": {
+        "background": "crossing",
+        "portraits": [
+          "neuti",
+          "chaerok"
+        ],
+        "ambience": "relay-bell"
+      }
+    }
+  ]
+}

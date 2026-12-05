@@ -395,7 +395,7 @@ namespace TeamRpg
                     InitializeGameObjects(restored);
                     Console.WriteLine(message);
                     Console.WriteLine($"{player.Name} · {player.Job} Lv.{player.Level}의 기록에서 이어갑니다.");
-                    nextField = OpenCurrentField;
+                    nextField = MainEnding.For(season.State) == null ? OpenCurrentField : null;
                     return true;
                 }
                 Console.WriteLine(message);
@@ -689,8 +689,15 @@ namespace TeamRpg
             }
             if (battle.LastSummary != null) Console.WriteLine($"최근 전투 · {battle.LastSummary}");
             Console.WriteLine("원하시는 행동을 선택하세요:");
-            Console.WriteLine(season.NextBook is {} nextBook ? $"12. 다음 장으로 · 제{nextBook.Number}장 {nextBook.Title}"
-                : $"12. 지금 할 일로 · {CurrentGoal()}");
+            var ending = MainEnding.For(season.State);
+            if (ending != null)
+            {
+                Console.WriteLine($"본편 완료 · 〈{ending.Title}〉");
+                Console.WriteLine("E. 결말과 크레디트 다시 보기   12. 주민 부탁 보기");
+            }
+            else
+                Console.WriteLine(season.NextBook is {} nextBook ? $"12. 다음 장으로 · 제{nextBook.Number}장 {nextBook.Title}"
+                    : $"12. 지금 할 일로 · {CurrentGoal()}");
             if (army)
             {
                 Console.WriteLine("1. 작전 상태 확인   2. 장비 점검   3. 군수품 보급소");
@@ -702,7 +709,7 @@ namespace TeamRpg
                 Console.WriteLine("4. 던전 입장   5. 여관 가기   6. 야전수첩");
             }
             Console.WriteLine("7. 제2장 · 두 가지 필체   9. 제3장 · 이름 없는 길잡이");
-            if (chapterThree.Step == 4) Console.WriteLine("10. 원정 계속");
+            if (chapterThree.Step == 4) Console.WriteLine(ending == null ? "10. 원정 계속" : "10. 마지막 현장 돌아보기");
             Console.WriteLine("11. 등록소 분실물함 살피기   15. 주민과 대화   R. 주민 부탁");
             Console.WriteLine("13. 표시 설정   14. 지나온 장 회고");
             Console.WriteLine(army ? "8. 현재 기록 저장   0. 임무 종료" : "8. 현재 기록 저장   0. 게임 종료");
@@ -720,6 +727,14 @@ namespace TeamRpg
                 return true;
             }
             secretCodeCount = 0;
+            if (choice.Trim().Equals("e", StringComparison.OrdinalIgnoreCase) && MainEnding.For(season.State) != null)
+            {
+                MainEnding.Show(season.State!, JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season),
+                    (key, line) => Dialogue.Show(key, line));
+                Console.WriteLine("Enter. 정착지로 돌아가기");
+                Console.ReadLine();
+                return true;
+            }
             if (choice.Trim().Equals("r", StringComparison.OrdinalIgnoreCase))
             {
                 VisitRequestBoard(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
@@ -779,7 +794,10 @@ namespace TeamRpg
                     OpenDispatchRegistry();
                     break;
                 case 12:
-                    if (season.NextBook is {} nextBook)
+                    if (MainEnding.For(season.State) != null)
+                        VisitRequestBoard(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
+                            JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season));
+                    else if (season.NextBook is {} nextBook)
                     {
                         if (season.StartNext(nextBook, () => SaveSession(out _))) OpenExpedition();
                         else Console.WriteLine("저장하지 못해 이전 장에 머뭅니다.");

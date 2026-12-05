@@ -2,9 +2,17 @@ using System.Text.Json;
 
 namespace TeamRpg;
 
-internal sealed record FieldAsset(string Kind, string Label, string? File);
+internal sealed record FieldAsset(string Kind, string Label, string? File, string? Description = null);
 internal sealed record FieldSet(string? Background, string[]? Portraits, string? Ambience);
-internal sealed record FieldLayout(int Chapter, FieldSet Default, Dictionary<string,FieldSet> Nodes, SeasonLine[] Signals);
+internal sealed class FieldVariant : SeasonCondition
+{
+    public required string Node { get; init; }
+    public required FieldSet Set { get; init; }
+}
+internal sealed record FieldLayout(int Chapter, FieldSet Default, Dictionary<string,FieldSet> Nodes, SeasonLine[] Signals)
+{
+    public FieldVariant[] Variants { get; init; } = [];
+}
 internal sealed record FieldView(FieldAsset Background, FieldAsset[] Portraits, FieldAsset? Ambience, string? Signal);
 
 internal static class FieldPresentation
@@ -18,9 +26,10 @@ internal static class FieldPresentation
         var data = catalog.Value;
         if (!data.Layouts.TryGetValue(chapter, out var layout)) return null;
         var scene = layout.Nodes.GetValueOrDefault(node);
-        var portraits = scene?.Portraits ?? layout.Default.Portraits ?? [];
-        var ambience = scene?.Ambience ?? layout.Default.Ambience;
-        return new FieldView(data.Assets[scene?.Background ?? layout.Default.Background!],
+        var variant = layout.Variants.FirstOrDefault(v => v.Node == node && v.Matches(facts))?.Set;
+        var portraits = variant?.Portraits ?? scene?.Portraits ?? layout.Default.Portraits ?? [];
+        var ambience = variant?.Ambience ?? scene?.Ambience ?? layout.Default.Ambience;
+        return new FieldView(data.Assets[variant?.Background ?? scene?.Background ?? layout.Default.Background!],
             portraits.Select(id => data.Assets[id]).ToArray(), ambience == null ? null : data.Assets[ambience],
             layout.Signals.FirstOrDefault(s => s.Matches(facts))?.Text);
     }
@@ -63,20 +72,23 @@ internal static class FieldPresentation
                 layout.Default?.Background == null || layout.Nodes == null || layout.Signals == null ||
                 layout.Nodes.Keys.Any(id => !book.Nodes.ContainsKey(id)))
                 throw new InvalidDataException($"장면 표시 원고의 장과 장소를 확인하세요 · {Path.GetFileName(path)}");
-            foreach (var set in layout.Nodes.Values.Append(layout.Default))
+            if (layout.Variants == null || layout.Variants.Any(v => v == null || string.IsNullOrWhiteSpace(v.Node) ||
+                !book.Nodes.ContainsKey(v.Node) || !ValidCondition(v)))
+                throw new InvalidDataException($"현장 표시 분기의 장소와 조건을 확인하세요 · {Path.GetFileName(path)}");
+            foreach (var set in layout.Nodes.Values.Append(layout.Default).Concat(layout.Variants.Select(v => v.Set)))
             {
                 if (set == null || !IsKind(set.Background, "background") || !IsKind(set.Ambience, "ambience") ||
                     set.Portraits?.Any(id => id == null || !IsKind(id, "portrait")) == true)
                     throw new InvalidDataException($"장면의 배경·초상·환경음 ID를 확인하세요 · {Path.GetFileName(path)}");
             }
-            if (layout.Signals.Any(line => line == null || string.IsNullOrWhiteSpace(line.Text) ||
-                line.When == null || line.Unless == null ||
-                line.When.Any(p => !SeasonCatalog.IsConditionDefined(p.Key,p.Value,false)) ||
-                line.Unless.Any(p => !SeasonCatalog.IsConditionDefined(p.Key,p.Value,true))))
+            if (layout.Signals.Any(line => line == null || string.IsNullOrWhiteSpace(line.Text) || !ValidCondition(line)))
                 throw new InvalidDataException($"장면 표시 조건을 확인하세요 · {Path.GetFileName(path)}");
         }
         return new Catalog(layouts, assets);
 
         bool IsKind(string? id, string kind) => id == null || assets.TryGetValue(id, out var a) && a.Kind == kind;
+        bool ValidCondition(SeasonCondition condition) => condition.When != null && condition.Unless != null &&
+            condition.When.All(p => SeasonCatalog.IsConditionDefined(p.Key,p.Value,false)) &&
+            condition.Unless.All(p => SeasonCatalog.IsConditionDefined(p.Key,p.Value,true));
     }
 }

@@ -1,6 +1,7 @@
 using System.Reflection;
 using TeamRpg;
 
+using var profile = new FinaleChecks.IsolatedProfile();
 var open = typeof(SeasonJourney).Assembly.GetType("TeamRpg.SeasonConsole", true)!.GetMethod("Open")!;
 int passed = 0;
 foreach (var recipient in new[] { ReportTarget.Crown, ReportTarget.Family })
@@ -76,6 +77,8 @@ foreach (string path in Directory.GetFiles(paths, "ch*.json").Order())
         if (journey.State?.Node != "done" || !calls.SequenceEqual(route.Battles) ||
             !expectedState.OrderBy(p => p.Key).SequenceEqual(journey.State.Facts.OrderBy(p => p.Key)))
             throw new Exception($"{chapter}장 {route.Role} · 경로 또는 저장 결과 불일치");
+        if (chapter == 26)
+            FinaleChecks.Run(open, route, third, who, prior, profile.DirectoryName);
         previousRoutes[route.Role] = journey.State.Facts;
     }
     Console.WriteLine($"제{chapter}장 · 콘솔 선택 재생과 이전 장 기록 대조 {cases.Length}/{cases.Length}");
