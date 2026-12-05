@@ -147,6 +147,7 @@ public sealed class EncounterCatalog
     }
 
     public Forecast? ForecastFor(string id) => encounters.TryGetValue(id, out var encounter) ? encounter.Forecast : null;
+    internal bool HasEncounter(string id) => encounters.ContainsKey(id);
     public Forecast? NextForecastFor(string id) => encounters.TryGetValue(id, out var encounter) ? encounter.NextForecast : null;
 
     public List<Monster> Roll(string id, Random random)

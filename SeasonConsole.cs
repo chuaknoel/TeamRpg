@@ -121,7 +121,7 @@ internal static class SeasonConsole
                 return;
             }
             var updated = SeasonJourney.Follow(state, choice, consent);
-            if ((choice.Set.Count != 0 || choice.To != state.Node) && !journey.Checkpoint(updated, checkpoint))
+            if ((choice.Battle != null || choice.Set.Count != 0 || choice.To != state.Node) && !journey.Checkpoint(updated, checkpoint))
             { Console.WriteLine("저장하지 못해 직전 현장으로 돌아갑니다."); return; }
             Speak(choice.Result, $"{key}.{choice.Id}", SeasonJourney.Context(updated, consent, recipient.Value, verdict), speak);
         }

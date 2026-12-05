@@ -3,6 +3,14 @@
   "title": "둘째 솥이 끓는 동안",
   "start": "start",
   "end": "done",
+  "review": {
+    "body": "돌아온 빈 그릇 셋은 종 치는 사람들이 제때 저녁을 못 먹었다는 흔적이었다. 보리와 율이 마지막 배식을 다시 짰다.",
+    "details": [
+      {"text":"보관 단지 덕분에 밤근무 뒤 원하는 때에 식사를 꺼낼 수 있다.","when":{"c12.supper":"jar"}},
+      {"text":"먼저 온 사람도 마지막 사람과 함께 식탁을 치운다.","when":{"c12.supper":"seat"}},
+      {"text":"둘째 종에 솥지기와 종지기가 자리를 바꾸고 설거지도 나눈다.","when":{"c12.supper":"swap"}}
+    ]
+  },
   "completionFacts": ["c12.sample","c12.supper"],
   "facts": {
     "c12.sample": ["spoon","bell"],

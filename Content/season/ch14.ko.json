@@ -3,6 +3,16 @@
   "title": "비 오는 날의 첫 심부름",
   "start": "start",
   "end": "done",
+  "review": {
+    "body": "처음 혼자 심부름에 나선 이슬과 비에 번진 두 주소를 찾아갔다. 이슬은 다음 배에서 내릴 사람에게 길을 가르쳐 주려고 나루에 섰다.",
+    "details": [
+      {"text":"뜨거운 국을 먼저 전하고 묵재와 씨봉투를 새 종이로 접었다.","when":{"c14.delivery":"kitchen"}},
+      {"text":"씨앗을 마른 채로 맡기고 늦게 온 국을 한 번 더 끓였다.","when":{"c14.delivery":"nursery"}},
+      {"text":"간판의 마른 등판을 건너 묵재가 씨봉투를 받고 이슬은 국을 전했다.","when":{"c14.delivery":"relay"}},
+      {"text":"매듭의 수로 읽는 주소표를 이슬과 만들었다.","when":{"c14.mark":"stitch"}},
+      {"text":"눈을 감고 홈을 짚어도 길을 찾을 수 있는 주소패를 깎았다.","when":{"c14.mark":"notch"}}
+    ]
+  },
   "completionFacts": ["c14.lead","c14.delivery"],
   "facts": {
     "c14.lead": ["parcel","route"],

@@ -3,6 +3,14 @@
   "title": "빈방에 켜 둔 등",
   "start": "start",
   "end": "done",
+  "review": {
+    "body": "밤새 돛을 꿰맨 연조에게는 낮잠 잘 그늘이, 등잔을 고치는 단비에게는 밤손님을 받을 자리가 필요했다.",
+    "details": [
+      {"text":"아래층 벽감을 침상으로 쓰고 단비가 문을 받는다.","when":{"c13.lodging":"alcove"}},
+      {"text":"다락의 돛 가리개 아래서 낮잠을 자고 아래층에 손님을 받는다.","when":{"c13.lodging":"loft"}},
+      {"text":"다솜의 고리를 달아 문을 두드리지 않고도 방문 표시를 남긴다.","when":{"c13.lodging":"split"}}
+    ]
+  },
   "completionFacts": ["c13.trial","c13.lodging"],
   "facts": {
     "c13.trial": ["light","sound"],

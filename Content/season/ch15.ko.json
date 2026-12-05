@@ -3,6 +3,14 @@
   "title": "저울 목에 감긴 실",
   "start": "start",
   "end": "done",
+  "review": {
+    "body": "물고기와 그물코가 함께 새겨진 장대저울이 돌아왔다. 미리와 온재가 각각 알아본 흔적과 오늘의 일손을 보고 보관처를 정했다.",
+    "details": [
+      {"text":"어판장에는 늦은 수선공이 쓸 시간이 생겼다.","when":{"c15.scale":"fish"}},
+      {"text":"그물방에는 새벽 생선 장수가 찾아오는 자리가 생겼다.","when":{"c15.scale":"net"}},
+      {"text":"두 반쪽 표를 맞춰 옛 인수증을 읽었다. 나루를 건널 때마다 저울을 맡는 손이 바뀐다.","when":{"c15.scale":"bench"}}
+    ]
+  },
   "completionFacts": ["c15.first","c15.scale"],
   "facts": {
     "c15.first": ["fish","net"],

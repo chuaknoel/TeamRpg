@@ -3,6 +3,14 @@
   "title": "바퀴 한 폭",
   "start": "start",
   "end": "done",
+  "review": {
+    "body": "새 물길의 첫 짐은 마지막 골목에서 걸렸다. 수레 수리공 모란과 염색공 도겸이 함께 쓸 길을 마련했다.",
+    "details": [
+      {"text":"큰 바퀴가 담에 닿지 않도록 골목에 홈을 팠다.","when":{"c11.lane":"curb"}},
+      {"text":"도겸이 올림줄을 당기면 수레가 천 밑을 지난다.","when":{"c11.lane":"hoist"}},
+      {"text":"두 집이 함께 경첩을 돌보는 접이 받침을 달았다.","when":{"c11.lane":"hinge"}}
+    ]
+  },
   "completionFacts": ["c11.first","c11.lane"],
   "facts": {
     "c11.first": ["wheel","cloth"],

@@ -89,6 +89,11 @@ namespace TeamRpg
 
             // 게임 시작 화면 표시
             encounters = EncounterCatalog.Load(GameContentPath.For("monsters.json"));
+            foreach (var book in SeasonCatalog.Load().Values)
+            foreach (var node in book.Nodes.Values)
+            foreach (var choice in node.Choices)
+                if (choice.Battle is string id && !encounters.HasEncounter(id))
+                    throw new InvalidDataException($"{book.Number}장 {node.Title} · 정의되지 않은 조우 '{id}'");
             registry = new DispatchRegistry(saveStore);
             DisplayStartScreen();
 
@@ -400,12 +405,14 @@ namespace TeamRpg
             return true;
         }
 
-        private bool SaveSession(out string message)
-        {
-            var world = new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
+        private WorldCheckpoint CurrentWorld() =>
+            new WorldCheckpoint(Chapter.Progress.Stage, Chapter.Progress.Recipient,
                 Chapter.Casebook.Export(), chapterTwo.Step, chapterTwo.Verdict, shop.FirstVisit, secretCodeCount,
                 chapterThree.Step, chapterThree.GuideConsent, season.State, requests.Snapshot);
-            bool ok = saveStore.TrySave(player, items, world, out message);
+
+        private bool SaveSession(out string message)
+        {
+            bool ok = saveStore.TrySave(player, items, CurrentWorld(), out message);
             saveWarning = ok ? null : message;
             return ok;
         }
@@ -415,8 +422,34 @@ namespace TeamRpg
         private void OpenExpedition()
         {
             retryField = OpenExpedition;
-            SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
-                () => SaveSession(out _), FightEncounter, (id, line) => Dialogue.Show(id, line), VisitResidents);
+            SaveSnapshot? beforeBattle = null;
+            bool Fight(string encounter)
+            {
+                beforeBattle = SaveSnapshot.Capture(player, items, CurrentWorld());
+                if (FightEncounter(encounter)) return true;
+                // 패배는 안전 지점 재도전 화면에서 처리한다.
+                beforeBattle = null;
+                return false;
+            }
+            bool SaveResult()
+            {
+                if (!SaveSession(out _)) return false;
+                beforeBattle = null;
+                return true;
+            }
+            try
+            {
+                SeasonConsole.OpenWithResidents(season, chapterThree, Chapter.Progress.Recipient, chapterTwo.Verdict,
+                    SaveResult, Fight, (id, line) => Dialogue.Show(id, line), VisitResidents);
+            }
+            finally
+            {
+                if (beforeBattle != null)
+                {
+                    InitializeGameObjects(beforeBattle.Restore());
+                    Console.WriteLine("전투 결과를 저장하지 못해 전투 전 물품과 능력치로 돌아왔습니다.");
+                }
+            }
         }
 
         private void VisitResidents(int completed, IReadOnlyDictionary<string,string> facts) =>

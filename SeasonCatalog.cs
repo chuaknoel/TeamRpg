@@ -28,10 +28,12 @@ internal sealed class SeasonChoice : SeasonCondition
 }
 
 internal sealed record SeasonNode(string Title, string Goal, SeasonLine[] Lines, SeasonChoice[] Choices);
+internal sealed record SeasonReview(string Body, SeasonLine[] Details);
 internal sealed record SeasonBook(int Number, string Title, string Start, string End,
     Dictionary<string,string[]> Facts, Dictionary<string,SeasonNode> Nodes)
 {
     public SeasonLine[] Notes { get; init; } = [];
+    public SeasonReview? Review { get; init; }
     public string[] CompletionFacts { get; init; } = [];
 }
 

@@ -3,6 +3,16 @@
   "title": "보증인 없는 날",
   "start": "start",
   "end": "done",
+  "review": {
+    "body": "주소가 없는 짚신장이 산하와 공구간 서기 금설이 집게 하나의 대여를 시험했다. 돌아온 물건이 다음 사람에게 닿을 방법을 마련했다.",
+    "details": [
+      {"text":"짝패를 나눠 들면 이름 없이 빌려 같은 창구에 돌려준다.","when":{"c16.loan":"token"}},
+      {"text":"오늘 본 사람이 인계를 기록하고 낯선 이도 어느 창구에서나 반납한다.","when":{"c16.loan":"witness"}},
+      {"text":"반납함이 배를 타고 두 창구를 오가며 지난 대여를 마친다.","when":{"c16.loan":"turn"}},
+      {"text":"장부 첫 줄은 처음 온 사람도 보증인 없이 쓰도록 안내한다.","when":{"c16.lesson":"name"}},
+      {"text":"장부 첫 줄에는 다음 사용자가 기다리는 시각을 적는다.","when":{"c16.lesson":"time"}}
+    ]
+  },
   "completionFacts": ["c16.trial","c16.loan"],
   "facts": {
     "c16.trial": ["peg","ink"],
@@ -45,10 +55,10 @@
         {"text":"짝패는 이름을 적지 않아도 곧장 쓸 수 있다. 공개 인계장은 아무 창구에서든 누가 받을지 알 수 있지만 그 자리에 지켜볼 사람이 하나 있어야 한다."}
       ],
       "choices": [
-        {"id":"pegRule","label":"짝패로 빌려준다 · 개인 이름 생략, 같은 창구에 반납","to":"done","set":{"c16.loan":"token","c16.done":"yes"}},
-        {"id":"inkRule","label":"열린 장부를 둔다 · 아는 이 없이 현장 목격 한 사람","to":"done","set":{"c16.loan":"witness","c16.done":"yes"}},
+        {"id":"pegRule","label":"짝패로 빌려준다 · 개인 이름 생략, 같은 창구에 반납","preview":"짝표를 나눠 들고 이름을 남기지 않습니다. 빌린 창구가 반납을 받습니다.","to":"done","set":{"c16.loan":"token","c16.done":"yes"}},
+        {"id":"inkRule","label":"열린 장부를 둔다 · 아는 이 없이 현장 목격 한 사람","preview":"현장에 있던 사람이 인계를 적습니다. 다음 손님도 바로 빌릴 수 있습니다.","to":"done","set":{"c16.loan":"witness","c16.done":"yes"}},
         {"id":"east","label":"어제 손님이 돌려줬다는 맞은편 창구까지 걸어간다","to":"east"},
-        {"id":"turnRule","label":"두 창구가 배마다 반납함을 맞바꾼다 · 아무 쪽에 반납","to":"done","set":{"c16.loan":"turn","c16.done":"yes"},"when":{"c16.return":"yes"}}
+        {"id":"turnRule","label":"두 창구가 배마다 반납함을 맞바꾼다 · 아무 쪽에 반납","preview":"두 창구 사이로 반납함이 오갑니다. 물건을 찾으러 강을 다시 건널 일이 줄어듭니다.","to":"done","set":{"c16.loan":"turn","c16.done":"yes"},"when":{"c16.return":"yes"}}
       ]
     },
     "east": {
