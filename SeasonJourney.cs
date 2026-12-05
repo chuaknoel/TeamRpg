@@ -64,9 +64,11 @@ public sealed class SeasonJourney
             throw new InvalidDataException("후속 장의 현장 또는 조사 기록이 올바르지 않습니다.");
         for (int i = 4; i <= state.Chapter; i++)
         {
-            if (i < state.Chapter || state.Node == chapters[i].End)
-                if (!state.Facts.TryGetValue($"c{i}.done", out var done) || done != "yes")
-                    throw new InvalidDataException("앞 장의 종결 기록이 없습니다.");
+            bool finished = state.Facts.GetValueOrDefault($"c{i}.done") == "yes";
+            if ((i < state.Chapter || state.Node == chapters[i].End) && !finished)
+                throw new InvalidDataException("앞 장의 종결 기록이 없습니다.");
+            if (finished && !chapters[i].CompletionFacts.All(state.Facts.ContainsKey))
+                throw new InvalidDataException($"{i}장 종결에 필요한 조사 또는 결정 기록이 없습니다.");
         }
         bool signed = state.Facts.TryGetValue("c4.report", out var report);
         bool contacted = state.Facts.TryGetValue("c4.contact", out var contact);
