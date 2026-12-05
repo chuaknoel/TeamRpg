@@ -21,6 +21,7 @@
     "c16.return": ["yes"],
     "c16.loan": ["token","witness","turn"],
     "c16.lesson": ["name","time"],
+    "c16.pier": ["watch","disperse"],
     "c16.done": ["yes"]
   },
   "notes": [
@@ -86,7 +87,8 @@
       ],
       "choices": [
         {"id":"tomorrow","label":"다음에 처음 올 손님을 위해 장부 첫 줄을 적는다","to":"margin","unless":{"c16.lesson":"*"}},
-        {"id":"listen","label":"닻을 푸는 배에서 산하의 다음 일을 듣는다","to":"farewell"}
+        {"id":"listen","label":"닻을 푸는 배에서 산하의 다음 일을 듣는다","to":"farewell"},
+        {"id":"pier","label":"반납 나루의 물자국을 살핀다 · 선택 탐사","to":"pier","when":{"c16.done":"yes"}}
       ]
     },
     "margin": {
@@ -110,6 +112,34 @@
       ],
       "choices": [
         {"id":"back","label":"오늘 장부를 덮는다","to":"done"}
+      ]
+    },
+    "pier": {
+      "title": "반납 나루의 물자국",
+      "goal": "물자국의 까닭을 알아보거나 장부로 돌아간다.",
+      "lines": [
+        {"text":"마른 바구니 밑에 은빛 꼬리가 지나간다. 손바닥만 한 물비늘등이다. 몸통은 안 보이고 비늘 그림자만 물 위로 솟는다.","unless":{"c16.pier":"*"}},
+        {"text":"짝패의 매끈한 면이 빛나자 꼬리가 그쪽으로 돈다. 산하가 짝패를 수면에서 멀리 옮겨 준다.","when":{"c16.loan":"token"},"unless":{"c16.pier":"*"}},
+        {"text":"인계를 보고 있던 이슬이 물자국 둘을 손으로 짚는다. «앞 물결이 지나가면 뒤가 들려요.»","when":{"c16.loan":"witness"},"unless":{"c16.pier":"*"}},
+        {"text":"금설이 건너온 반납함을 젖은 바닥에 내려놓는다. 통의 널판이 물결을 막아 한 사람 설 자리가 난다.","when":{"c16.loan":"turn"},"unless":{"c16.pier":"*"}},
+        {"text":"뒤집어 놓은 표찰에는 하늘빛이 맺히지 않는다. 물비늘등이 반납함을 지나 부레풀 그늘에 치어들을 모은다. 이슬은 반납 때마다 표찰을 안으로 향하게 둔다.","when":{"c16.pier":"watch"}},
+        {"text":"물비늘등이 떠난 자리에 비늘 그림자 한 점이 남아 있다. 산하가 반납함을 돌 틈에서 반 발 옮긴다. 젖은 꼬리가 또 지나가도 마른 손잡이에는 닿지 않는다.","when":{"c16.pier":"disperse"}}
+      ],
+      "choices": [
+        {"id":"observe","label":"젖은 바닥에서 빛이 옮겨 다니는 방향을 본다 · 관찰","to":"pierTrace","unless":{"c16.pier":"*"}},
+        {"id":"fight","label":"반납함에서 물비늘등을 몰아낸다 · 선택 전투","to":"pier","battle":"pier-ripple","set":{"c16.pier":"disperse"},"unless":{"c16.pier":"*"}},
+        {"id":"back","label":"물가를 떠나 공구간 장부로 돌아간다","to":"done"}
+      ]
+    },
+    "pierTrace": {
+      "title": "표찰에서 달아난 빛",
+      "goal": "금속 표찰을 돌려 물비늘등이 무엇을 쫓는지 확인한다.",
+      "lines": [
+        {"text":"이슬이 구름 사이 해를 손으로 가린다. 은빛 꼬리도 멎는다. 부레풀에 숨어 있던 손톱만 한 빛 두 점이 꼬리 쪽으로 따라온다."}
+      ],
+      "choices": [
+        {"id":"shade","label":"표찰을 안쪽으로 돌리고 부레풀 쪽에 길을 낸다","to":"pier","set":{"c16.pier":"watch"},"unless":{"c16.pier":"*"}},
+        {"id":"back","label":"표찰을 건드리기 전에 반납함으로 돌아간다","to":"pier"}
       ]
     }
   }
