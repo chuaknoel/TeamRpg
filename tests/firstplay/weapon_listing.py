@@ -6,6 +6,14 @@ import re
 from first_run import Walk, has_text, read, stamp, write
 
 
+def sword_entry(catalog):
+    # ConPTY can repaint the name and stats on separate physical lines.
+    text = " ".join(catalog.split())
+    entry = re.search(r"(\d+)\.\s*무딘\s*강철검\s*\|\s*공격력\s*\+3\s*\|\s*0\s*G\s*\[검투사\s*전용\]", text)
+    assert entry, catalog
+    return entry
+
+
 def check(exe, out):
     (out / "slot").mkdir(parents=True, exist_ok=False)
     game = Walk(exe, out)
@@ -17,15 +25,14 @@ def check(exe, out):
         game.choose("무기 상점")
         game.choose("아이템 구매")
         catalog = game.see("구매할 아이템 번호:")
-        sword = re.search(r"(\d+)\. 무딘 강철검[^\r\n]+", catalog)
-        assert sword and has_text(sword[0], "검투사 전용"), catalog
+        sword = sword_entry(catalog)
         assert "낡은 짧은 활" in catalog and "K2" not in catalog
         game.press(sword[1] + "\r", "수렵꾼으로 강철검 선택")
         refusal = game.see("아무 키.*무기 목록")
         assert has_text(refusal, "다른 걸 알아보게"), refusal
         game.press(" ", "안내에 따라 목록으로 복귀")
         again = game.see("구매할 아이템 번호:")
-        assert has_text(again, sword[0]) and "낡은 짧은 활" in again
+        assert sword_entry(again)[1] == sword[1] and "낡은 짧은 활" in again
         game.press("0\r", "무기 구입 종료")
         game.choose("돌아가기")
         game.choose("나가기")
