@@ -79,6 +79,9 @@ jobs:
           $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
           python tests/firstplay/first_run.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/first-full"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Select-String -Quiet -SimpleMatch '음원 또는 출력 장치' "$env:RUNNER_TEMP/first-full/terminal.json") {
+            throw '선택형 배경 음악을 설치하지 않은 첫 실행에 장치 경고가 표시됐습니다.'
+          }
           python tests/firstplay/next_chapter.py "$publish/TeamRpg.exe" "$env:RUNNER_TEMP/first-next"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tests/firstplay/cards.py $publish
