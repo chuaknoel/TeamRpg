@@ -47,28 +47,38 @@ internal static class SeasonConsole
             string key = $"season.{book.Number}.{state.Node}";
             Console.WriteLine($"\n[제{book.Number}장 · {book.Title}] {node.Title}");
             Speak(node.Lines, key, context, speak);
-            Console.WriteLine($"지금 할 일 · {node.Goal}");
             var choices = node.Choices.Where(c => c.Matches(context)).ToArray();
-            for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
             var books = SeasonCatalog.Load();
             bool next = state.Node == book.End && books.ContainsKey(book.Number + 1);
-            if (next) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {books[book.Number + 1].Title}");
-            if (book.Notes.Length > 0) Console.WriteLine("J. 행선지표와 도구 주머니 펼치기");
-            Console.WriteLine("0. 정착지로 돌아가기   S. 표시·소리 설정");
+            void ShowChoices()
+            {
+                Console.WriteLine($"지금 할 일 · {node.Goal}");
+                for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
+                if (next) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {books[book.Number + 1].Title}");
+                if (book.Notes.Length > 0) Console.WriteLine("J. 행선지표와 도구 주머니 펼치기");
+                Console.WriteLine("0. 정착지로 돌아가기   N. 주민과 대화   S. 표시·소리 설정");
+            }
+            ShowChoices();
             int selected;
             while (true)
             {
                 Console.Write("선택: ");
                 string? input = Screen.ReadChoice();
                 if (input == null || input.Trim() == "0") return;
+                if (string.Equals(input.Trim(), "n", StringComparison.OrdinalIgnoreCase))
+                {
+                    int complete = state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes"
+                        ? state.Chapter : state.Chapter - 1;
+                    TownVoices.Open(complete, context);
+                    Console.WriteLine($"현장으로 · {node.Title}");
+                    ShowChoices();
+                    continue;
+                }
                 if (book.Notes.Length > 0 && string.Equals(input.Trim(), "j", StringComparison.OrdinalIgnoreCase))
                 {
                     Console.WriteLine($"[현장 수첩 · {node.Title}]");
                     Speak(book.Notes, $"season.{book.Number}.notes", context, speak);
-                    Console.WriteLine($"지금 할 일 · {node.Goal}");
-                    for (int i = 0; i < choices.Length; i++) Console.WriteLine($"{i + 1}. {choices[i].Label}");
-                    if (next) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {books[book.Number + 1].Title}");
-                    Console.WriteLine("0. 정착지로 돌아가기");
+                    ShowChoices();
                     continue;
                 }
                 if (int.TryParse(input, out selected) && selected >= 1 && selected <= choices.Length + (next ? 1 : 0)) break;

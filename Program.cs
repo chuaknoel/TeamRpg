@@ -21,6 +21,7 @@ internal static class Program
             Music.Muted = args.Contains("--mute", StringComparer.OrdinalIgnoreCase);
             Dialogue.Validate();
             SeasonCatalog.Load();
+            TownVoices.Validate();
             Game.Instance.Start();
             return 0;
         }

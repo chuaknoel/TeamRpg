@@ -187,11 +187,17 @@ namespace TeamRpg
             // 스토리 스킵 옵션 추가
             Screen.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine("\n'G'키를 누르면 일반 직업의 과거 이야기를 건너뜁니다. 칙서는 이어서 진행됩니다.");
+            Console.WriteLine("Q. 칙서 요약을 들고 정착지로 바로 가기");
             Screen.ResetColor();
             Console.WriteLine("아무 키나 누르세요...");
 
             // 키 입력 확인
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
+            if (keyInfo.Key == ConsoleKey.Q || keyInfo.KeyChar == 'ㅂ')
+            {
+                quickArrival = true;
+                return;
+            }
 
             // 입력된 키의 문자를 확인 - 영문 'G', 'g' 또는 한글 'ㅎ' 확인
             bool skipStory = (keyInfo.Key == ConsoleKey.G || keyInfo.KeyChar == 'g' || keyInfo.KeyChar == 'G' || keyInfo.KeyChar == 'ㅎ') && (job != "육군 이등별");
@@ -543,9 +549,13 @@ namespace TeamRpg
                 DisplayMainMenu();
 
                 // 사용자 선택에 따라 처리
-                string? choice = Screen.ReadChoice();
-                if (choice == null) return;
-                ProcessMainMenuChoice(choice);
+                while (true)
+                {
+                    string? choice = Screen.ReadChoice();
+                    if (choice == null) return;
+                    if (ProcessMainMenuChoice(choice)) break;
+                    Console.Write("선택: ");
+                }
                 if (isRunning && player.Health > 0)
                     Checkpoint();
 
@@ -558,6 +568,7 @@ namespace TeamRpg
         }
 
         // 메인 메뉴 표시 메서드
+        private bool quickArrival;
         private bool isFirstTimeInMainMenu = true; // 메인 메뉴 첫 방문 여부 추적
 
         // DisplayMainMenu 메서드 수정
@@ -569,7 +580,13 @@ namespace TeamRpg
             Screen.Clear();
 
             // 첫 방문 시에만 상세한 설명 출력
-            if (isFirstTimeInMainMenu)
+            if (quickArrival)
+            {
+                Dialogue.Say("arrival.brief", 0);
+                quickArrival = false;
+                isFirstTimeInMainMenu = false;
+            }
+            else if (isFirstTimeInMainMenu)
             {
                 // 직업 확인하여 다른 메시지 출력
                 if (player.Job == "육군 이등별")
@@ -610,111 +627,48 @@ namespace TeamRpg
             }
             Screen.ResetColor(); // 색상 초기화
 
-            // 분위기 묘사 후 메인 메뉴 타이틀 표시
+            bool army = player.Job == "육군 이등별";
             Screen.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("========================================");
-
-            // 직업에 따라 다른 타이틀 표시
-            if (player.Job == "육군 이등별")
-            {
-                Console.WriteLine("          제1원정대 군사 통제구역         ");
-            }
-            else
-            {
-                Console.WriteLine("            제1원정대 정착지            ");
-            }
-
-            Console.WriteLine("========================================");
+            Console.WriteLine(army ? "[제1원정대 군사 통제구역]" : "[제1원정대 정착지]");
             Screen.ResetColor();
-
-            // 플레이어 기본 정보 간단 표시
-            Console.WriteLine($"\n{player.Name} ({player.Job}) | 체력: {player.Health}/{player.MaxHealth} | 골드: {player.Gold}G");
-
-            // 메뉴 옵션 표시 (직업에 따라 다른 표현 사용)
-            Console.WriteLine("\n원하시는 행동을 선택하세요:");
-
-            if (player.Job == "육군 이등별")
+            Console.WriteLine($"{player.Name} ({player.Job}) | 체력: {player.Health}/{player.MaxHealth} | 골드: {player.Gold}G");
+            if (saveWarning != null) Console.WriteLine($"[저장 실패] {saveWarning}");
+            if (battle.LastSummary != null) Console.WriteLine($"최근 전투 · {battle.LastSummary}");
+            Console.WriteLine("원하시는 행동을 선택하세요:");
+            Console.WriteLine($"12. 지금 할 일로 · {CurrentGoal()}");
+            if (army)
             {
-                Console.WriteLine("1. 작전 상태 확인");
-                Console.WriteLine("2. 장비 점검");
-                Console.WriteLine("3. 군수품 보급소");
-                Console.WriteLine("4. 작전 구역 진입");
-                Console.WriteLine("5. 숙영지 이동");
-                Console.WriteLine("6. 야전수첩");
-                Console.WriteLine("7. 제2장 · 두 가지 필체");
-                Console.WriteLine("8. 현재 기록 저장");
-                Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
-                Console.WriteLine("0. 임무 종료");
+                Console.WriteLine("1. 작전 상태 확인   2. 장비 점검   3. 군수품 보급소");
+                Console.WriteLine("4. 작전 구역 진입   5. 숙영지 이동   6. 야전수첩");
             }
             else
             {
-                Console.WriteLine("1. 상태 보기");
-                Console.WriteLine("2. 인벤토리");
-                Console.WriteLine("3. 상점");
-                Console.WriteLine("4. 던전 입장");
-                Console.WriteLine("5. 여관 가기");
-                Console.WriteLine("6. 야전수첩");
-                Console.WriteLine("7. 제2장 · 두 가지 필체");
-                Console.WriteLine("8. 현재 기록 저장");
-                Console.WriteLine("9. 제3장 · 이름 없는 길잡이");
-                Console.WriteLine("0. 게임 종료");
+                Console.WriteLine("1. 상태 보기   2. 인벤토리   3. 상점");
+                Console.WriteLine("4. 던전 입장   5. 여관 가기   6. 야전수첩");
             }
-
-            if (saveWarning != null)
-                Console.WriteLine($"[저장 실패] {saveWarning}");
-            if (battle.LastSummary != null)
-                Console.WriteLine($"최근 전투 · {battle.LastSummary}");
-            if (chapterThree.Step == 4)
-                Console.WriteLine($"10. 원정 계속 · {SeasonConsole.Goal(season, chapterThree.Step)}");
-            Console.WriteLine("11. 등록소 분실물함 살피기");
-            Console.WriteLine($"12. 지금 할 일로 · {CurrentGoal()}");
-            Console.WriteLine("13. 표시 설정");
-            Console.WriteLine("14. 지나온 장 회고");
-            Console.Write("\n선택: ");
+            Console.WriteLine("7. 제2장 · 두 가지 필체   9. 제3장 · 이름 없는 길잡이");
+            if (chapterThree.Step == 4) Console.WriteLine("10. 원정 계속");
+            Console.WriteLine("11. 등록소 분실물함 살피기   15. 주민과 대화");
+            Console.WriteLine("13. 표시 설정   14. 지나온 장 회고");
+            Console.WriteLine(army ? "8. 현재 기록 저장   0. 임무 종료" : "8. 현재 기록 저장   0. 게임 종료");
+            Console.Write("선택: ");
         }
         private int secretCodeCount = 0;
         // 메인 메뉴 선택 처리 메서드 수정
-        private void ProcessMainMenuChoice(string choice)
+        private bool ProcessMainMenuChoice(string choice)
         {
             if (choice == "666")
             {
                 secretCodeCount++;
-
-                if (secretCodeCount >= 6)
-                {
-                    TrueEnding();
-                    return;
-                }
-                else
-                {
-
-                    Console.WriteLine();
-                    WaitForKeyPress();
-                    return;
-                }
+                if (secretCodeCount >= 6) TrueEnding();
+                else WaitForKeyPress();
+                return true;
             }
-            else
+            secretCodeCount = 0;
+            if (!int.TryParse(choice, out int choiceNum) || choiceNum < 0 || choiceNum > 15)
             {
-                // 다른 숫자 입력 시 카운트 초기화
-                secretCodeCount = 0;
-            }
-            // 입력값이 숫자인지 확인
-            if (!int.TryParse(choice, out int choiceNum))
-            {
-                Screen.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("잘못된 입력입니다.");
-                Screen.ResetColor();
-                WaitForKeyPress();
-                return;
-            }
-
-            if (choiceNum < 0 || choiceNum > 14)
-            {
-                Screen.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("잘못된 선택입니다.");
-                Screen.ResetColor();
-                WaitForKeyPress();
-                return;
+                Console.WriteLine("화면에 표시된 번호를 입력하세요.");
+                return false;
             }
 
             // 이후 기존 switch 문과 동일
@@ -766,10 +720,15 @@ namespace TeamRpg
                 case 12: OpenCurrentField(); break;
                 case 13: PlaySettings.Open(); break;
                 case 14: JourneyReview.Open(Chapter.Progress, chapterTwo, chapterThree, season); break;
+                case 15:
+                    TownVoices.Open(JourneyReview.Completed(Chapter.Progress, chapterTwo, chapterThree, season),
+                        JourneyReview.Facts(Chapter.Progress, chapterTwo, chapterThree, season));
+                    break;
                 case 0: // 게임 종료
                     ConfirmExit();
                     break;
             }
+            return true;
         }
 
         // 던전 입장 메서드

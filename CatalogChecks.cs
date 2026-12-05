@@ -4,6 +4,7 @@ internal static class CatalogChecks
 {
     internal static void Validate()
     {
+        Dialogue.Text("arrival.brief");
         // These IDs are referenced by game code; extra writer-authored lines and pages are allowed.
         var groups = new (string Name, int Count)[] {
             ("game.displayMainMenu", 3), ("game.rest", 46), ("game.trueEnding", 15),

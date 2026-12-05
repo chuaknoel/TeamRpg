@@ -12,16 +12,28 @@ internal static class JourneyReview
             ?? throw new InvalidDataException("recap.ko.json에서 장별 회고를 읽을 수 없습니다.");
     });
 
-    internal static void Open(CampaignProgress campaign, ChapterTwoProgress two, ChapterThreeProgress three, SeasonJourney season)
+    internal static Dictionary<string,string> Facts(CampaignProgress campaign, ChapterTwoProgress two, ChapterThreeProgress three, SeasonJourney season)
     {
         var facts = new Dictionary<string, string>(season.State?.Facts ?? new());
         if (campaign.Recipient is ReportTarget target) facts["first"] = target == ReportTarget.Crown ? "crown" : "family";
         if (two.Verdict != null) facts["verdict"] = two.Verdict;
         if (three.GuideConsent != null) facts["guide"] = three.GuideConsent;
-        int complete = campaign.Stage == CampaignStage.Completed ? 1 : 0;
-        if (two.Step == 4) complete = 2;
-        if (three.Step == 4) complete = 3;
-        while (complete < entries.Value.Length && facts.GetValueOrDefault($"c{complete + 1}.done") == "yes") complete++;
+        return facts;
+    }
+
+    internal static int Completed(CampaignProgress campaign, ChapterTwoProgress two, ChapterThreeProgress three, SeasonJourney season)
+    {
+        if (season.State is {} state)
+            return state.Facts.GetValueOrDefault($"c{state.Chapter}.done") == "yes" ? state.Chapter : state.Chapter - 1;
+        if (three.Step == 4) return 3;
+        if (two.Step == 4) return 2;
+        return campaign.Stage == CampaignStage.Completed ? 1 : 0;
+    }
+
+    internal static void Open(CampaignProgress campaign, ChapterTwoProgress two, ChapterThreeProgress three, SeasonJourney season)
+    {
+        var facts = Facts(campaign, two, three, season);
+        int complete = Math.Min(entries.Value.Length, Completed(campaign, two, three, season));
         while (true)
         {
             Console.WriteLine("\n[지나온 장 회고]");

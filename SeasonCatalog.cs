@@ -112,6 +112,9 @@ internal static class SeasonCatalog
         return new Definitions(books, facts);
     }
 
+    internal static bool IsConditionDefined(string key, string value, bool allowAny) =>
+        Known(definitions.Value.Facts, key, value, allowAny);
+
     private static bool Known(Dictionary<string,Fact> facts, string key, string value, bool allowAny)
     {
         bool wildcard = allowAny && value == "*";
