@@ -81,6 +81,7 @@ internal static class Dialogue
     {
         string key = ReadKey(id, template, revision);
         bool fresh = !history.Value.Contains(key);
+        delay = PlaySettings.Current.TextSpeed switch { 1 => Math.Max(0, delay / 3), 2 => 0, _ => delay };
         if (fresh && !expand && !Program.FastText && delay > 0 && !Console.IsInputRedirected && !Console.IsOutputRedirected)
         {
             for (int i = 0; i < text.Length; i++)
@@ -108,7 +109,7 @@ internal static class Dialogue
         foreach (var page in pages)
         {
             if (page.Title.Length > 0) Console.WriteLine($"\n━━ {page.Title} ━━");
-            if (!string.IsNullOrEmpty(page.Art)) Console.WriteLine(page.Art);
+            if (!string.IsNullOrEmpty(page.Art)) Screen.Art(page.Art);
             bool expand = false;
             bool fresh = false;
             foreach (var line in page.Lines)

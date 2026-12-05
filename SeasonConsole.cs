@@ -53,12 +53,12 @@ internal static class SeasonConsole
             bool next = state.Node == book.End && books.ContainsKey(book.Number + 1);
             if (next) Console.WriteLine($"{choices.Length + 1}. 다음 장 · {books[book.Number + 1].Title}");
             if (book.Notes.Length > 0) Console.WriteLine("J. 행선지표와 도구 주머니 펼치기");
-            Console.WriteLine("0. 정착지로 돌아가기");
+            Console.WriteLine("0. 정착지로 돌아가기   S. 표시·소리 설정");
             int selected;
             while (true)
             {
                 Console.Write("선택: ");
-                string? input = Console.ReadLine();
+                string? input = Screen.ReadChoice();
                 if (input == null || input.Trim() == "0") return;
                 if (book.Notes.Length > 0 && string.Equals(input.Trim(), "j", StringComparison.OrdinalIgnoreCase))
                 {

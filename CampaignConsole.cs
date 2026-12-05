@@ -59,7 +59,7 @@ internal sealed class CampaignConsole
             foreach (string option in options)
                 Console.WriteLine(option);
             Console.Write("선택: ");
-            string answer = Console.ReadLine()?.Trim() ?? throw new EndOfStreamException();
+            string answer = Screen.ReadChoice()?.Trim() ?? throw new EndOfStreamException();
             if (options.Any(option => option.StartsWith(answer + ". ", StringComparison.Ordinal)))
                 return answer;
             Console.WriteLine("표시된 번호를 입력하세요.");
@@ -75,7 +75,7 @@ internal sealed class CampaignConsole
 
     public void VisitContact()
     {
-        Console.Clear();
+        Screen.Clear();
         Console.WriteLine(text.Title);
         switch (Progress.Stage)
         {
@@ -111,7 +111,7 @@ internal sealed class CampaignConsole
 
     public void VisitLedger()
     {
-        Console.Clear();
+        Screen.Clear();
         Console.WriteLine(Dialogue.Text("campaign.16"));
         if (Progress.Stage != CampaignStage.Available)
         {
@@ -146,7 +146,7 @@ internal sealed class CampaignConsole
     {
         while (true)
         {
-            Console.Clear();
+            Screen.Clear();
             Console.WriteLine($"야전수첩 · {text.Title}");
             Console.WriteLine($"현재 목표 · {Goal}\n");
             Console.WriteLine($"제2장 조사 · {nextChapterGoal}\n");
