@@ -1,0 +1,55 @@
+[
+  {
+    "role": "crown",
+    "recipient": "crown",
+    "verdict": "public",
+    "guide": "public",
+    "commands": [
+      1,
+      1
+    ],
+    "battles": [],
+    "expected": {
+      "c19.view": "bank",
+      "c19.signal": "screen",
+      "c19.done": "yes"
+    }
+  },
+  {
+    "role": "family",
+    "recipient": "family",
+    "verdict": "sealed",
+    "guide": "family",
+    "commands": [
+      2,
+      2
+    ],
+    "battles": [],
+    "expected": {
+      "c19.view": "deck",
+      "c19.signal": "rail",
+      "c19.done": "yes"
+    }
+  },
+  {
+    "role": "private",
+    "recipient": "crown",
+    "verdict": "sealed",
+    "guide": "private",
+    "commands": [
+      2,
+      3,
+      1,
+      2,
+      1,
+      2
+    ],
+    "battles": [],
+    "expected": {
+      "c19.view": "deck",
+      "c19.signal": "echo",
+      "c19.done": "yes",
+      "c19.bow": "fish"
+    }
+  }
+]
