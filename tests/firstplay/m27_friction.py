@@ -1,4 +1,4 @@
-"""M27의 인벤토리 번호 바로잡기와 부탁 검색 결과 복귀를 실제 Windows 콘솔에서 검사한다."""
+"""실제 Windows 콘솔에서 장비·물약 번호 교정, 부탁 검색과 현장 미리보기를 확인한다."""
 import argparse
 from pathlib import Path
 import re
@@ -61,6 +61,36 @@ def listed(screen):
     rows = re.findall(r'(?m)^[ \t]*(\d+)\. (\[[^\]\r\n]+\] [^\r\n]+)', screen)
     assert rows, screen
     return [(number, title.strip()) for number,title in rows]
+
+
+def potion_shop(exe, out):
+    (out/'slot').mkdir(parents=True)
+    game = Walk(exe, out)
+    try:
+        game.begin('quick')
+        disk = game.slot/'save.json'
+        before = read(disk)
+        game.press('3\r', '상점 열기')
+        game.choose('잡화 상점')
+        game.choose('아이템 구매')
+        prompt = '구매할 물약 번호:'
+        menu = game.see(prompt, 12)
+        assert has_text(menu, '1. 엘릭서 - 1000 G') and before['player']['gold'] == 0
+        game.press('99\r', '없는 물약 번호')
+        assert '그런 번호는 목록에 없소' in game.see(prompt, 12)
+        game.press('1\r', '고친 번호로 바로 엘릭서 선택')
+        assert has_text(game.see(prompt, 12), '엘릭서 구매에 1000 G가 부족합니다.')
+        game.press('\x1b', '잔액 부족 후 Esc 한 번으로 잡화 상점에 복귀')
+        assert '아이템 판매' in game.see(r'0\. 돌아가기.*선택:', 12)
+        game.press('\x1b', '상점 목록으로')
+        game.choose('나가기')
+        leave_town(game)
+        after = read(disk)
+        for key in ('player', 'inventory', 'purchased'):
+            assert after[key] == before[key], key
+        return dict(corrected_choice='1', missing_gold=1000, exit_keys=1)
+    finally:
+        game.finish()
 
 
 def board(exe, out, source):
@@ -174,8 +204,8 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     report={'start':stamp(), 'assembly_sha256':digest(exe.with_suffix('.dll'))}
     failed=[]
-    for name, check, extra in [('inventory',inventory,()),('board',board,(args.source.resolve(),)),
-                               ('preview',field_preview,())]:
+    for name, check, extra in [('inventory',inventory,()), ('potion_shop',potion_shop,()),
+                               ('board',board,(args.source.resolve(),)), ('preview',field_preview,())]:
         try:
             report[name]=check(exe, out/name, *extra)
             print('PASS',name,flush=True)
