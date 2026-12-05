@@ -2,6 +2,13 @@ namespace TeamRpg;
 
 internal static class SeasonConsole
 {
+    public static string CheckpointSummary(SeasonJourney journey) 
+    {
+        var (state, book) = Current(journey);
+        if (state.Node == book.End) return $"제{book.Number}장 〈{book.Title}〉을 마쳤다.";
+        return $"제{book.Number}장 〈{book.Title}〉 · {book.Nodes[state.Node].Title}에서 기록을 남겼다.";
+    }
+
     public static string Goal(SeasonJourney journey, int previousStep)
     {
         if (previousStep != 4) return "길잡이에게 전달 범위를 확인하면 후방 진료소로 간다.";

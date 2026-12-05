@@ -11,6 +11,7 @@ namespace TeamRpg
     public class Battle
     {
         private readonly Player player = Game.Instance.player;
+        internal string? LastSummary { get; private set; }
 
         public bool Start() => StartField(null, null);
 
@@ -20,10 +21,25 @@ namespace TeamRpg
             var monsters = Game.Instance.monstersInBattle;
             if (monsters.Count == 0)
                 return false;
+            var knownKeys = monsters.Select(m => "적/" + m.Name).ToHashSet();
+            if (forecast != null) knownKeys.Add("예고/" + forecast.Tell);
+            bool compact = PlaySettings.Current.CompactBattles && knownKeys.All(Dialogue.HasEncounter);
+            int startingHp = player.Health;
+            int startingXp = player.Experience;
+            int startingGold = player.Gold;
+            int potions = player.GetPotionCount("HP") + player.GetPotionCount("MP");
+            if (PlaySettings.Current.CompactBattles && !compact)
+                Console.WriteLine("처음 보는 적 또는 예고 · 상세 전투로 진행합니다.");
 
             //플레이어 혹은 몬스터의 체력이 없어질 때 까지 진행됨
             while (player.Health > 0 && !monsters.All(monster => monster.Health <= 0))
             {
+                if (forecast != null)
+                {
+                    string phaseKey = "예고/" + forecast.Tell;
+                    compact &= Dialogue.HasEncounter(phaseKey);
+                    knownKeys.Add(phaseKey);
+                }
                 //선택된 몬스터 인덱스
                 int selectedIndex = 0;
                 ConsoleKey key;
@@ -39,13 +55,14 @@ namespace TeamRpg
                 }
                 do
                 {
-                    Console.Clear();
+                    if (!compact) Console.Clear();
                     if (forecast?.FirstSupport("preview", facts) is { } preview)
                     {
                         Console.WriteLine(preview.Text);
                         Console.WriteLine($"미리 본 반격 · {forecast.Tell} (위력 {forecast.Power})");
                     }
-                    Console.WriteLine("공격할 몬스터를 선택하세요 (↑ ↓, 엔터):\n");
+                    bool singleTarget = compact && monsters.Count(m => m.Health > 0) == 1;
+                    Console.WriteLine(singleTarget ? "[간결 전투] 남은 대상 한 마리" : "공격할 몬스터를 선택하세요 (↑ ↓, 엔터):\n");
                     
                     for (int i = 0; i < monsters.Count; i++)
                     {
@@ -71,7 +88,7 @@ namespace TeamRpg
                     }
 
                     // 키 입력 대기
-                    key = Console.ReadKey(true).Key;
+                    key = singleTarget ? ConsoleKey.Enter : Console.ReadKey(true).Key;
 
                     //방향키대로 입력
                     //아래키
@@ -128,19 +145,22 @@ namespace TeamRpg
                 }
                 if (monsters.Any(monster => monster.Health > 0))
                 {
-                    if (forecast == null) EnemyTurn(monsters);
+                    if (forecast == null) EnemyTurn(monsters, compact);
                     else
                     {
                         forecast.Resolve(player, responded, facts);
-                        Game.Instance.WaitForKeyPress();
+                        if (!compact && player.IsAlive()) Game.Instance.WaitForKeyPress();
                     }
                 }
                 forecast = nextForecast;
                 nextForecast = null;
             }
 
-            Game.Instance.WaitForKeyPress();
-            Console.Clear();
+            if (!compact && player.IsAlive())
+            {
+                Game.Instance.WaitForKeyPress();
+                Console.Clear();
+            }
 
             // 모든 몬스터가 죽었는지 다시 확인
             if (player.Health > 0 && monsters.All(monster => monster.Health <= 0))
@@ -157,9 +177,13 @@ namespace TeamRpg
                 int manaRecovery = (int)(player.MaxMana * 0.1);
                 player.Heal(healthRecovery);
                 player.RecoverMana(manaRecovery);
+                foreach (var key in knownKeys) Dialogue.RememberEncounter(key);
+                int used = potions - player.GetPotionCount("HP") - player.GetPotionCount("MP");
+                LastSummary = $"승리 · HP {startingHp} → {player.Health} · 경험치 +{player.Experience - startingXp} · 골드 +{player.Gold - startingGold} · 소모품 {used}개 사용";
+                Console.WriteLine(LastSummary);
 
                 monsters.Clear();
-                Game.Instance.WaitForKeyPress();
+                if (!compact) Game.Instance.WaitForKeyPress();
                 return true;
             }
             else if (player.Health <= 0)
@@ -171,7 +195,7 @@ namespace TeamRpg
                 Console.ResetColor();
 
                 monsters.Clear();
-                Game.Instance.WaitForKeyPress();
+                LastSummary = null;
             }
             return false;
         }
@@ -250,7 +274,7 @@ namespace TeamRpg
         }
 
         //적 턴
-        private void EnemyTurn(List<Monster> monsters)
+        private void EnemyTurn(List<Monster> monsters, bool compact)
         {
             Console.WriteLine($"\n적의 턴입니다.");
             foreach (Monster monster in monsters)
@@ -261,7 +285,7 @@ namespace TeamRpg
                     monster.EnemyAttack(player);
             }
 
-            Game.Instance.WaitForKeyPress();
+            if (!compact && player.IsAlive()) Game.Instance.WaitForKeyPress();
         }
     }
 }
