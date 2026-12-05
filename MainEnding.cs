@@ -10,7 +10,7 @@ internal static class MainEnding
 
     private static Script Load()
     {
-        using var input = File.OpenRead(GameContentPath.For("ending.ko.json"));
+        using var input = GameContentPath.Open(GameContentPath.For("ending.ko.json"));
         var text = JsonSerializer.Deserialize<Script>(input, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         var chapters = SeasonCatalog.Load();
         if (text == null || text.Chapter != chapters.Keys.Max() || string.IsNullOrWhiteSpace(text.LegacyFact) ||

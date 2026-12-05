@@ -10,7 +10,7 @@ internal sealed record ChapterThreeText(string Title, Dictionary<string, string>
     public static ChapterThreeText Load()
     {
         string path = Dialogue.Asset("chapter3.ko.json");
-        using var file = File.OpenRead(path);
+        using var file = GameContentPath.Open(path);
         return JsonSerializer.Deserialize<ChapterThreeText>(file, new JsonSerializerOptions(JsonSerializerDefaults.Web))
             ?? throw new InvalidDataException("제3장 원정 기록을 읽을 수 없습니다.");
     }

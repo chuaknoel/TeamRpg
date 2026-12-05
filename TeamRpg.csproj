@@ -7,14 +7,59 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(PlayerEdition)' == 'true'">
+    <DefineConstants>$(DefineConstants);PLAYER_EDITION</DefineConstants>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
     <Compile Remove="tests/**/*.cs" />
+    <Compile Remove="tools/WindowsLauncher.cs" />
     <None Remove="tests/**/*" />
     <Content Remove="tests/**/*" />
     <EmbeddedResource Remove="tests/**/*" />
     <None Update="Content/**/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Content/media/**/*;Content/presentation/*.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <ItemGroup Condition="'$(PlayerEdition)' == 'true'">
+    <Manuscript Include="Content/**/*.json;Content/presentation/*.html" />
+    <None Update="@(Manuscript)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    <None Update="Content/media/**/.gitattributes" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <UsingTask TaskName="CompressManuscriptIndex" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        using (var input = File.OpenRead(Source))
+        using (var output = File.Create(Destination))
+        using (var gzip = new GZipStream(output, CompressionLevel.Optimal))
+            input.CopyTo(gzip);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PackManuscripts" BeforeTargets="AssignTargetPaths" Condition="'$(PlayerEdition)' == 'true'">
+    <PropertyGroup>
+      <ManuscriptStage>$(IntermediateOutputPath)manuscripts</ManuscriptStage>
+      <ManuscriptArchive>$(IntermediateOutputPath)manuscripts.zip</ManuscriptArchive>
+    </PropertyGroup>
+    <RemoveDir Directories="$(ManuscriptStage)" />
+    <Copy SourceFiles="@(Manuscript)" DestinationFiles="@(Manuscript->'$(ManuscriptStage)/%(Identity)')" />
+    <ZipDirectory SourceDirectory="$(ManuscriptStage)/Content" DestinationFile="$(ManuscriptArchive)" Overwrite="true" />
+    <CompressManuscriptIndex Source="$(ManuscriptArchive)" Destination="$(ManuscriptArchive).gz" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(ManuscriptArchive).gz" LogicalName="TeamRpg.Manuscripts" />
+    </ItemGroup>
+  </Target>
 
 </Project>
