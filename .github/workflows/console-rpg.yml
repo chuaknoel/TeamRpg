@@ -44,3 +44,15 @@ jobs:
           dotnet tests/season/bin/Release/net8.0/SeasonRegression.dll
       - name: 읽음 기록·저장 색인과 주민 부탁 회귀 검사
         run: ./tests/aftertide-checks.ps1 -PublishDir "$env:RUNNER_TEMP/rpg-publish"
+      - name: M16 세 반납 기록에서 20장 완주 및 장면 카드 검사
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'rpg-publish'
+          foreach ($policy in 'token','witness','turn') {
+            $proof = Join-Path $env:RUNNER_TEMP "lantern-$policy"
+            python tests/lantern/campaign.py "$publish/TeamRpg.exe" $proof $policy --with-board
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          python tests/lantern/field_card.py $publish "$env:RUNNER_TEMP/lantern-token/chapter17.json"
