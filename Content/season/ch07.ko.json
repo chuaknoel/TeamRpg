@@ -1,5 +1,6 @@
 {
   "number": 7,
+  "completionFacts": ["c7.button", "c7.gutter", "c7.manifest", "c7.facility"],
   "title": "마른 바닥의 우체국",
   "start": "start",
   "end": "done",

@@ -14,7 +14,8 @@ namespace TeamRpg
 
         public bool Start() => StartField(null, null);
 
-        internal bool StartField(EncounterCatalog.Forecast? forecast, IReadOnlyDictionary<string,string>? facts)
+        internal bool StartField(EncounterCatalog.Forecast? forecast, IReadOnlyDictionary<string,string>? facts,
+            EncounterCatalog.Forecast? nextForecast = null)
         {
             var monsters = Game.Instance.monstersInBattle;
             if (monsters.Count == 0)
@@ -42,7 +43,7 @@ namespace TeamRpg
                     if (forecast?.FirstSupport("preview", facts) is { } preview)
                     {
                         Console.WriteLine(preview.Text);
-                        Console.WriteLine($"미리 본 첫 반격 · {forecast.Tell} (위력 {forecast.Power})");
+                        Console.WriteLine($"미리 본 반격 · {forecast.Tell} (위력 {forecast.Power})");
                     }
                     Console.WriteLine("공격할 몬스터를 선택하세요 (↑ ↓, 엔터):\n");
                     
@@ -114,9 +115,9 @@ namespace TeamRpg
 
                 bool sheltered = forecast?.IsSheltered(facts) == true;
                 if (forecast?.FirstSupport("shield", facts) != null)
-                    Console.WriteLine("동료·특기 효과 · 첫 반격 피해 0");
+                    Console.WriteLine("동료·특기 효과 · 이번 반격 피해 0");
                 else if (forecast?.FirstSupport("reduce", facts) is { } aid)
-                    Console.WriteLine($"동료 효과 · 첫 반격 위력 -{aid.Reduction}");
+                    Console.WriteLine($"동료 효과 · 이번 반격 위력 -{aid.Reduction}");
                 bool responded = PlayerTurn(target, forecast, sheltered);
                 if (target.Health <= 0)
                 {
@@ -134,7 +135,8 @@ namespace TeamRpg
                         Game.Instance.WaitForKeyPress();
                     }
                 }
-                forecast = null;
+                forecast = nextForecast;
+                nextForecast = null;
             }
 
             Game.Instance.WaitForKeyPress();
